@@ -4,6 +4,7 @@
 //       [--ignore 选择器] [--shot 选择器]... [--save-baseline 基线.json | --baseline 基线.json] [--allow radius,shadow,...] [--json]
 // 一次可以查多个页面（每个页面模板一个网址）；基线按页面路径分开存在同一个文件里，--save-baseline 只覆盖这次查的页面。
 // --ignore：DESIGN.md 不管的区域（比如展示别的风格的展品），不检查；DESIGN.md"适用范围"里"检查时排除：`选择器`"会自动读取。
+// 每个页面最多 90 秒（STYLE_MIX_PAGE_TIMEOUT 秒数可改），超时、被杀或退出时一并杀掉 Chrome。
 // 需要 Node 22+ 和本机的 Chrome / Chromium / Edge（找不到时设 CHROME_PATH）。不装任何依赖。
 import { spawn } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
@@ -103,7 +104,11 @@ async function launch() {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "style-mix-chrome-"));
   const args = ["--headless=new", "--remote-debugging-port=0", `--user-data-dir=${dir}`, "--no-first-run", "--no-default-browser-check", "--hide-scrollbars", "--mute-audio", "--force-color-profile=srgb"];
   if (process.getuid?.() === 0 || process.env.STYLE_MIX_NO_SANDBOX) args.push("--no-sandbox");
-  const proc = spawn(findChrome(), [...args, "about:blank"], { stdio: "ignore" });
+  // Chrome 自成一个进程组：check.mjs 退出、被杀或超时时整组一起杀掉，不留孤儿进程把 CI 挂住
+  const proc = spawn(findChrome(), [...args, "about:blank"], { stdio: "ignore", detached: process.platform !== "win32" });
+  const kill = () => { try { process.platform === "win32" ? proc.kill("SIGKILL") : process.kill(-proc.pid, "SIGKILL"); } catch {} };
+  process.on("exit", kill);
+  for (const sig of ["SIGTERM", "SIGINT", "SIGHUP"]) process.once(sig, () => { kill(); process.exit(sig === "SIGINT" ? 130 : 143); });
   let port;
   for (let i = 0; i < 100 && !port; i++) {
     await new Promise((r) => setTimeout(r, 100));
@@ -127,7 +132,8 @@ async function launch() {
     ws.send(JSON.stringify({ id: i, method, params }));
   });
   const event = (name, ms = 30000) => new Promise((res, rej) => {
-    const timer = setTimeout(() => rej(new Error(`等待 ${name} 超时`)), ms);
+    // unref：报错退出时不用再空等这个计时器（页面打不开时 load 永远不会来，以前要多等 30 秒才退出）
+    const timer = setTimeout(() => rej(new Error(`等待 ${name} 超时`)), ms).unref();
     const listen = (msg) => (msg.method === name ? (clearTimeout(timer), res(msg.params)) : waiters.push(listen));
     waiters.push(listen);
   });
@@ -136,7 +142,7 @@ async function launch() {
     if (r.exceptionDetails) throw new Error(`页面脚本出错：${r.exceptionDetails.exception?.description ?? r.exceptionDetails.text}`);
     return r.result.value;
   };
-  const close = async () => { ws.close(); proc.kill(); await fs.rm(dir, { recursive: true, force: true }).catch(() => {}); };
+  const close = async () => { ws.close(); kill(); await fs.rm(dir, { recursive: true, force: true }).catch(() => {}); };
   await send("Page.enable");
   return { send, event, evaluate, close };
 }
@@ -604,6 +610,11 @@ async function main() {
   }
   process.exitCode = fails ? 1 : 0;
 }
+
+// 总超时：每个页面 90 秒（STYLE_MIX_PAGE_TIMEOUT 可改，单位秒）。卡住时报错退出，exit 钩子会杀掉 Chrome
+const pages = process.argv.slice(2).filter((a, i, all) => !a.startsWith("--") && !/^--(design|mix|out|baseline|ignore|shot|save-baseline|allow|min-target)$/.test(all[i - 1] ?? "")).length;
+const limit = Math.max(1, pages) * Number(process.env.STYLE_MIX_PAGE_TIMEOUT ?? 90);
+setTimeout(() => { process.stderr.write(`检查超过 ${limit} 秒还没结束，已停止\n`); process.exit(2); }, limit * 1000).unref();
 
 main().catch((error) => {
   process.stderr.write(`${error.message}\n`);

@@ -6,7 +6,9 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { test } from "node:test";
 
-const exec = promisify(execFile);
+// 每次调用 check.mjs 最多 3 分钟；测试超时或取消时 signal 会杀掉子进程（check.mjs 再杀掉自己的 Chrome），node --test 能干净退出
+let signal;
+const exec = (file, args) => promisify(execFile)(file, args, { timeout: 180000, signal });
 const script = new URL("../skill/scripts/check.mjs", import.meta.url).pathname;
 const mix = new URL("../skill/scripts/mix.mjs", import.meta.url).pathname;
 
@@ -76,6 +78,7 @@ async function check(dir, name, html, ...args) {
 const failed = (r) => new Set(r.findings.filter((f) => f.level === "FAIL").map((f) => f.check));
 
 test("browser check passes a page that follows DESIGN.md and fails each broken rule", { timeout: 300000 }, async (t) => {
+  signal = t.signal;
   if (!(await chromeAvailable())) return t.skip("没有 Chrome");
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "style-mix-check-"));
   try {
@@ -105,7 +108,7 @@ test("browser check passes a page that follows DESIGN.md and fails each broken r
     const tiny = broken.findings.find((f) => f.check === "targets");
     assert.match(tiny.msg, /小于 32×32px/);
     assert.ok(tiny.samples.some((x) => x.includes("button")) && !tiny.samples.some((x) => x.includes("p > a")), JSON.stringify(tiny.samples));
-    const loose = await check(dir, "loose", bad, "--design", design, "--min-target", "16");
+    const loose = await check(dir, "loose", page(base, `<button style="width: 20px; height: 20px; padding: 0">×</button>`), "--design", design, "--min-target", "16");
     assert.ok(!failed(loose).has("targets"));
 
     // 多页面：一次查两页，基线按页面分开。旧页面照常比对；新页面只提醒没有基线；再存基线时追加新页面，不丢旧页面
