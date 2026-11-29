@@ -52,9 +52,10 @@ function parseArgs(argv) {
 async function readMix(opts) {
   const file = opts.design ?? (existsSync("DESIGN.md") ? "DESIGN.md" : null);
   const text = file ? await fs.readFile(file, "utf8") : "";
-  const scope = text.match(/^检查时排除：(.+)$/m);
+  // 中文和英文 DESIGN.md（mix.mjs --lang en）各有一种写法
+  const scope = text.match(/^(?:检查时排除：|Exclude from checks:)(.+)$/m);
   if (scope) opts.ignore.push(...[...scope[1].matchAll(/`([^`]+)`/g)].map((x) => x[1]));
-  opts.minTarget ??= Number(text.match(/点按目标：[^\n]*?≥\s*(\d+)/)?.[1] ?? 24);
+  opts.minTarget ??= Number(text.match(/(?:点按目标：|Tap targets:)[^\n]*?≥\s*(\d+)/)?.[1] ?? 24);
   if (opts.mix) return opts.mix.split("+");
   if (!file) throw new Error("没有找到 DESIGN.md；用 --design 指定，或用 --mix 主+副");
   const hit = text.match(/^x-style-mix:\s*"?([a-z-]+)\+([a-z-]+)"?/m) ?? text.match(/<!--\s*style-mix:\s*([a-z-]+)\+([a-z-]+)/);

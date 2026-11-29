@@ -28,10 +28,25 @@ for (const s of data.schools) {
     if (fam === t.display.family && !weights.includes(t.display.weight)) { console.log(`${s.id}: ${g} lacks display weight ${t.display.weight}`); fail++; }
     if (fam === t.display.family && fam !== t.body.family && weights.some((x) => x !== t.display.weight)) { console.log(`${s.id}: ${g} requests weights the display face never uses`); fail++; }
   }
+  // 英文数据（i18n.en）：每个要翻译的字段都在，数组和中文一一对应，不带中文字
+  const en = s.i18n?.en;
+  const han = /[\u4e00-\u9fff]/;
+  const enReq = [["era"], ["essence"], ["intro"], ["colorUsage"], ["motifs"], ["dont"], ["frames"], ["texture", "desc"], ["works"]];
+  const enStruct = [["grid"], ["rules"], ["radius"], ["border"], ["shadow"], ["density"], ["button"], ["reading"], ["dont"], ["motion", "desc"]];
+  const get = (o, path) => path.reduce((x, k) => x?.[k], o);
+  const pairs = [...enReq.map((k) => [k, k]), ...(s.roles.includes("structure") ? enStruct.map((k) => [["structure", ...k], ["structure", ...k]]) : [])];
+  for (const [path] of pairs) {
+    const zh = get(s, path), v = get(en, path);
+    if (v == null) { console.log(`${s.id}: missing i18n.en.${path.join(".")}`); fail++; continue; }
+    if (Array.isArray(zh) && (!Array.isArray(v) || v.length !== zh.length)) { console.log(`${s.id}: i18n.en.${path.join(".")} has ${v.length} items, Chinese has ${zh.length}`); fail++; }
+    if (han.test(JSON.stringify(v))) { console.log(`${s.id}: i18n.en.${path.join(".")} contains Chinese`); fail++; }
+  }
+  for (const w of en?.works ?? []) for (const k of ["artist", "year", "source", "license"]) if (!w[k]) { console.log(`${s.id}: i18n.en.works missing ${k}`); fail++; }
   const p = s.palette;
   const checks = [["ink/bg", p.ink, p.bg, 7], ["ink/surface", p.ink, p.surface, 4.5], ["muted/bg", p.muted, p.bg, 4.5], ["onAccent/accent", p.onAccent, p.accent, 4.5]];
   const out = checks.map(([n, a, b, min]) => { const v = cr(a, b); if (v < min) fail++; return `${n} ${v.toFixed(2)}${v < min ? " FAIL" : ""}`; });
   console.log(s.id.padEnd(15), out.join("  "));
 }
+for (const key of ["groups", "textureKinds", "roles"]) for (const k of Object.keys(data[key])) if (!data.i18n?.en?.[key]?.[k]) { console.log(`missing i18n.en.${key}.${k}`); fail++; }
 console.log(fail ? `${fail} problems` : "ok");
 process.exit(fail ? 1 : 0);

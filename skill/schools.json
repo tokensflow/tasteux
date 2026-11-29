@@ -167,7 +167,72 @@
           "source": "Wikimedia Commons",
           "license": "公有领域"
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "era": "1907–1920s · France",
+          "essence": "Objects broken into facets seen from several angles, then reassembled on a single plane; a restrained palette of ochre, grey and olive.",
+          "intro": "Cubism emerged in Paris around 1907, led by Picasso and Braque. It gave up the single viewpoint, splitting objects into facets shown from several sides at once and fitting them back onto one flat plane.",
+          "colorUsage": "Ochre, grey and olive as overlapping facets, saturation kept low; dark brown for the CTA.",
+          "motifs": [
+            "Faceted guitar and bottle",
+            "Scraps of newspaper collage",
+            "Outlines from several viewpoints",
+            "Construction lines"
+          ],
+          "dont": [
+            "Saturated neon",
+            "Smooth gradients"
+          ],
+          "frames": [],
+          "texture": {
+            "desc": "Fine grain of oil on canvas"
+          },
+          "structure": {
+            "grid": "Faceted grid: sections cut into irregular quadrilaterals that overlap one another",
+            "rules": [
+              "Cut sections into irregular quadrilaterals with clip-path; neighbouring sections overlap at one corner",
+              "Set the headline twice: once straight, once offset as an after-image",
+              "Run thin straight construction lines across several sections, like sketch guides",
+              "Where facets overlap, make them translucent so they mix into a third colour"
+            ],
+            "radius": "0",
+            "border": "1px straight rules",
+            "shadow": "None",
+            "density": "Full",
+            "button": "Primary: a solid --accent block with one corner clipped off by clip-path, no border, no shadow; on hover a translucent --accent2 facet slips out from behind it. Secondary: a 1px --ink straight-line frame",
+            "reading": "No faceted sections and no after-image on the headline; keep only a single 1px construction line through the page header",
+            "dont": [
+              "Single-point perspective",
+              "Rounded corners",
+              "Uniform card grids"
+            ],
+            "motion": {
+              "desc": "Shift: sections slide slightly and settle back together, as if the viewpoint just changed"
+            }
+          },
+          "works": [
+            {
+              "artist": "Juan Gris",
+              "year": "1915",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            },
+            {
+              "artist": "Fernand Léger",
+              "year": "1913",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            },
+            {
+              "artist": "Albert Gleizes",
+              "year": "1912",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "futurism",
@@ -304,7 +369,66 @@
           "source": "Wikimedia Commons",
           "license": "公有领域"
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "era": "1909–1930s · Italy",
+          "essence": "A hymn to speed and machines: repeated traces of motion, radiating lines of force, oblique display type lunging forward.",
+          "intro": "Futurism was born with Marinetti's manifesto in Le Figaro in 1909 and was active mainly in Italy. It worshipped speed, machines and the city, painting motion itself through repeated outlines and lines of force.",
+          "colorUsage": "Orange leads in the direction of travel and carries the CTA; steel blue draws the lines of force; electric yellow only where things move fastest.",
+          "motifs": [
+            "Repeated outlines, like a multiple exposure",
+            "Radiating lines of force",
+            "Speeding cars and trains",
+            "Propellers"
+          ],
+          "dont": [
+            "Soft, muted colour",
+            "Pastoral subjects"
+          ],
+          "frames": [],
+          "texture": {
+            "desc": "Dense diagonal speed lines"
+          },
+          "structure": {
+            "grid": "Momentum grid: every section lines up along the same diagonal vector",
+            "rules": [
+              "Give the headline 2–3 trailing after-images, each fainter than the last, to trace its motion",
+              "Cut sections into parallelograms, all leaning up to the right",
+              "Shoot a few lines of force from one point across the whole page",
+              "Step type sizes from large to small to build depth"
+            ],
+            "radius": "0",
+            "border": "None",
+            "shadow": "Repeated after-images in the direction of motion",
+            "density": "Compact",
+            "button": "Primary: a solid --accent parallelogram (skewX(-12deg) on the box, text skewed back upright), no border; on hover it drags two fading after-images to the right. Secondary: the same shape in solid --ink",
+            "reading": "No after-images on headlines and no parallelogram sections; keep a single line of force in the page header",
+            "dont": [
+              "Static symmetry",
+              "Square, orthogonal grids",
+              "Rounded corners"
+            ],
+            "motion": {
+              "desc": "Dash: slide in fast along the diagonal and leave a trail"
+            }
+          },
+          "works": [
+            {
+              "artist": "Umberto Boccioni",
+              "year": "1913",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            },
+            {
+              "artist": "Umberto Boccioni",
+              "year": "1913",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "suprematism",
@@ -452,7 +576,72 @@
           "source": "Wikimedia Commons",
           "license": "公有领域"
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "era": "1915–1920s · Russia",
+          "essence": "Pure geometric forms floating in a warm white void, scattered along one main diagonal, big blocks against thin bars, no horizon.",
+          "intro": "Kazimir Malevich launched Suprematism in 1915; its icon is the Black Square. It discarded everything figurative, leaving only pure geometric forms floating in white space, in pursuit of the supremacy of pure feeling.",
+          "colorUsage": "The white ground is infinite space; black and red form the floating main shapes; blue appears only as thin bars.",
+          "motifs": [
+            "Black square",
+            "Tilted red rectangle",
+            "Crossing thin bars",
+            "White void"
+          ],
+          "dont": [
+            "Gradients",
+            "Figurative imagery"
+          ],
+          "frames": [],
+          "texture": {
+            "desc": "Fine grain of white canvas"
+          },
+          "structure": {
+            "grid": "No grid: content blocks float on a warm white ground, most of them along one steep main diagonal (about 20–35° from vertical)",
+            "rules": [
+              "A wide warm-white field is the space itself; no columns",
+              "Tilt most colour planes along one shared diagonal (about 20–35° from vertical), let a few cross it at right angles, and allow squares to sit upright; don't give every block its own angle",
+              "One large black square or red rectangle anchors the composition, surrounded by many thin bars; keep mid-sized blocks rare",
+              "Text tilts with the plane it sits on"
+            ],
+            "radius": "0",
+            "border": "None",
+            "shadow": "None",
+            "density": "Sparse",
+            "button": "Primary: a solid --ink or --accent rectangle, no border, no shadow, only one per screen; it may tilt with its plane along the main diagonal. Secondary: a text link under a thin bar of colour",
+            "reading": "Body text runs level, never tilted, and no plane overlaps it; keep one small square and a bar or two in a corner of the page header",
+            "dont": [
+              "Orthogonal grids",
+              "Shadows",
+              "Centred symmetry"
+            ],
+            "motion": {
+              "desc": "Float: slow drift and small rotations, as if weightless"
+            }
+          },
+          "works": [
+            {
+              "artist": "Kazimir Malevich",
+              "year": "1916",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            },
+            {
+              "artist": "Kazimir Malevich",
+              "year": "1915",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            },
+            {
+              "artist": "Olga Rozanova",
+              "year": "1915",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "constructivism",
@@ -597,7 +786,71 @@
           "source": "Wikimedia Commons",
           "license": "公有领域"
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "era": "1915–1930s · Russia",
+          "essence": "Diagonals, momentum and manifesto-sized type: the layout treated as a machine at work.",
+          "intro": "Constructivism rose in Russia in the 1910s, led by Tatlin, Rodchenko and El Lissitzky. It held that art should serve society, and its posters and books are full of diagonals, photomontage and heavy type.",
+          "colorUsage": "Red and black dominate; red carries the diagonal band and the CTA, kraft-paper tan the secondary panels.",
+          "motifs": [
+            "Diagonal band",
+            "Arrows and heavy rules",
+            "Photomontage",
+            "Concentric circles"
+          ],
+          "dont": [
+            "Soft, muted colour"
+          ],
+          "frames": [],
+          "texture": {
+            "desc": "Coarse halftone, like printed photomontage"
+          },
+          "structure": {
+            "grid": "Diagonal grid tilted -8° to -15°, the main axis driving from lower left to upper right",
+            "rules": [
+              "Set the headline in condensed capitals, tilted along the diagonal",
+              "Run one diagonal band of colour across the page",
+              "Use arrows and heavy rules to push the eye toward the CTA",
+              "Crop images into montage blocks"
+            ],
+            "radius": "0",
+            "border": "Heavy black rules, 3–6px",
+            "shadow": "None",
+            "density": "Compact",
+            "button": "Primary: a solid --accent block with condensed capitals in --on-accent, joined on the right by a solid --ink arrow block (a pseudo-element, not box-shadow); no border, no double frame, no bevel. Secondary: a 3px solid --ink frame with --ink text",
+            "reading": "No diagonal band, and headlines sit level; keep the condensed capitals and the heavy black dividing rules",
+            "dont": [
+              "Centred symmetry",
+              "Rounded corners",
+              "Small body text as the hero"
+            ],
+            "motion": {
+              "desc": "Slide in fast along the diagonal and stop dead"
+            }
+          },
+          "works": [
+            {
+              "artist": "El Lissitzky",
+              "year": "1919",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            },
+            {
+              "artist": "El Lissitzky",
+              "year": "1923–25",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            },
+            {
+              "artist": "Lyubov Popova",
+              "year": "1918",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "dada",
@@ -735,7 +988,66 @@
           "source": "Wikimedia Commons",
           "license": "公有领域"
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "era": "1916–1924 · Switzerland / Germany",
+          "essence": "Anti-art: newspaper collage, ransom-note type, rubber stamps everywhere, absurd on purpose.",
+          "intro": "Dada was born in 1916 at the Cabaret Voltaire in Zurich, a revolt against the war and against reason itself. Through collage, readymades and absurd performances it asked what art is, and its typography is deliberately chaotic.",
+          "colorUsage": "Old newsprint ground with mostly black type; red only for stamps and the CTA, yellow for tape and labels.",
+          "motifs": [
+            "Newspaper clippings",
+            "Ransom-note letters",
+            "Rubber stamps",
+            "Machine gears"
+          ],
+          "dont": [
+            "Polished gradients",
+            "Soft pastels"
+          ],
+          "frames": [],
+          "texture": {
+            "desc": "Halftone of old newspaper photos"
+          },
+          "structure": {
+            "grid": "No grid, only collage: clippings piled up at random, their directions and typefaces clashing",
+            "rules": [
+              "Set each word of the headline in a different typeface or size, like a ransom note",
+              "Make sections look like cut-out scraps of paper, each slightly rotated, with a paper drop shadow",
+              "Stamp seals and numbers over the content at random",
+              "Allow one small block of text set vertically or upside down"
+            ],
+            "radius": "0",
+            "border": "1px black frame, or none",
+            "shadow": "2px 2px 0 paper shadow",
+            "density": "Crowded",
+            "button": "A cut-out strip of paper: --surface or --accent ground, 1px --ink frame, 2px 2px 0 paper shadow, rotated ±2°; buttons on the same screen may each use a different typeface",
+            "reading": "No rotation or collage in the body; the paper shadow stays on buttons only. The headline may keep one mixed-typeface moment, and stamps go only in the header or footer",
+            "dont": [
+              "Tidy alignment",
+              "A single typeface",
+              "Symmetry"
+            ],
+            "motion": {
+              "desc": "Jolt: on hover the element jumps to a new angle, breaking the order"
+            }
+          },
+          "works": [
+            {
+              "artist": "Kurt Schwitters",
+              "year": "1922",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            },
+            {
+              "artist": "Francis Picabia",
+              "year": "1915",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "de-stijl",
@@ -887,7 +1199,74 @@
           "source": "Wikimedia Commons",
           "license": "公有领域"
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "era": "1917–1931 · Netherlands",
+          "essence": "Nothing but horizontals, verticals and the three primaries, balanced through asymmetric rectangles.",
+          "intro": "De Stijl was founded in the Netherlands in 1917 by Theo van Doesburg and Piet Mondrian, around the magazine of the same name. It reduced painting to horizontal and vertical lines and the primaries red, yellow and blue, in search of a universal, objective harmony.",
+          "colorUsage": "Most cells stay white or light grey; the primaries fill only about one cell in ten; black appears only in the heavy grid lines and the text.",
+          "motifs": [
+            "Heavy black grid lines",
+            "Asymmetric primary-colour rectangles",
+            "Large white cells",
+            "Paired parallel black lines"
+          ],
+          "dont": [
+            "Gradients",
+            "Secondary colours such as green, purple or orange",
+            "Texture"
+          ],
+          "frames": [],
+          "texture": {
+            "desc": "Flat colour, no texture"
+          },
+          "structure": {
+            "grid": "Asymmetric rectangular division, cells separated by heavy 6–10px black lines",
+            "rules": [
+              "Divide the whole page into rectangles of different sizes with heavy black lines",
+              "Horizontal and vertical only; no diagonals, no curves",
+              "Colour cells cover about a tenth of the page, never more than two tenths; the rest are white and light grey",
+              "Black lines needn't reach the edge: they can stop mid-cell, or run as a parallel pair",
+              "Put text in white cells and let cell size set the hierarchy"
+            ],
+            "radius": "0",
+            "border": "6–10px black lines; the gap between cells is the line",
+            "shadow": "None",
+            "density": "Medium to open",
+            "button": "The button is a colour cell: a solid --accent rectangle whose surrounding black lines are the cell gaps, no rounding, no shadow. Secondary: --ink text in a white cell",
+            "reading": "Keep one set of black-line cells in the page header, set the body in a single large white cell, and leave only one or two small colour cells",
+            "dont": [
+              "Diagonals",
+              "Curves and circles",
+              "Shadows"
+            ],
+            "motion": {
+              "desc": "Cells open and lines grow, horizontally or vertically only; nothing rotates"
+            }
+          },
+          "works": [
+            {
+              "artist": "Piet Mondrian",
+              "year": "1921",
+              "source": "Art Institute of Chicago",
+              "license": "CC0"
+            },
+            {
+              "artist": "Piet Mondrian",
+              "year": "1935",
+              "source": "Art Institute of Chicago",
+              "license": "CC0"
+            },
+            {
+              "artist": "Theo van Doesburg",
+              "year": "1920",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "bauhaus",
@@ -1021,7 +1400,65 @@
           "source": "Wikimedia Commons",
           "license": "公有领域"
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "era": "1919–1933 · Germany",
+          "essence": "Form follows function: elementary geometry, the three primaries and a grid, with type itself as the image.",
+          "intro": "Walter Gropius founded the Bauhaus in Weimar in 1919, a design school that joined art, craft and technology. It insisted that form serve function, building clear order out of type, blocks of colour and elementary geometric shapes.",
+          "colorUsage": "Each primary fills its own solid plane that carries content or a shape; black is only for heavy dividing bars and text, never for outlines.",
+          "motifs": [
+            "Circle, square and triangle",
+            "Heavy black dividing bars",
+            "Headline turned 90°"
+          ],
+          "dont": [
+            "Gradients",
+            "Ornamental patterns"
+          ],
+          "frames": [],
+          "texture": {
+            "desc": "Fine lithographic grain, barely noticeable"
+          },
+          "structure": {
+            "grid": "12-column modular grid; every element sits on a column line",
+            "rules": [
+              "Huge, flush-left headline; it may turn 90° and run up the side",
+              "Divide areas with the three elementary shapes: circle, square, triangle",
+              "Blocks of colour carry content directly; hierarchy never comes from shadows",
+              "Separate with heavy 4–8px black bars"
+            ],
+            "radius": "0 (geometric circles are fine as graphics)",
+            "border": "No outlines; zone with blocks of colour and heavy black bars",
+            "shadow": "None",
+            "density": "Medium",
+            "button": "Primary: a solid --accent rectangle, no border, no shadow; it may carry a solid circle or triangle as an icon. Secondary: --ink text underlined by a 4px heavy black bar",
+            "reading": "Headlines run horizontally, never turned on their side, and no circle-square-triangle zoning; keep the big flush-left headline and the 4–8px black dividing bars",
+            "dont": [
+              "Soft shadows",
+              "Cards with large rounded corners",
+              "Centred, stacked layouts"
+            ],
+            "motion": {
+              "desc": "Mechanical and direct: shapes slide or turn 90°, with no bounce"
+            }
+          },
+          "works": [
+            {
+              "artist": "Wassily Kandinsky",
+              "year": "1923",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            },
+            {
+              "artist": "Paul Klee",
+              "year": "1922",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "art-deco",
@@ -1158,7 +1595,67 @@
           "source": "Wikimedia Commons",
           "license": "公有领域"
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "era": "1920s–1930s · France / USA",
+          "essence": "Machine-age luxury: central symmetry, stepped tiers, sunbursts and fine gold lines.",
+          "intro": "Art Deco takes its name from the 1925 Paris exhibition of decorative arts and flourished between the wars. It married machine-age streamlining with classical symmetry, and lives on in skyscrapers, posters and ocean liners.",
+          "colorUsage": "Light type on a dark ground; gold only for fine lines, frames and the CTA, with small touches of emerald.",
+          "motifs": [
+            "Fan-shaped sunbursts",
+            "Stepped ziggurat silhouettes",
+            "Chevrons",
+            "Double-line frames"
+          ],
+          "dont": [
+            "Hand-drawn brushwork",
+            "Candy colours"
+          ],
+          "frames": [
+            "A fine line around the image, with a centred two-line caption below: a capitalised title over a small subtitle (as in Barbier's fashion plates)"
+          ],
+          "texture": {
+            "desc": "Fine vertical lines, like brushed metal"
+          },
+          "structure": {
+            "grid": "Strict central symmetry: content centred, both sides mirrored",
+            "rules": [
+              "Centre every section and wrap it in a double-line frame",
+              "Build the title area as stepped, stacked tiers",
+              "Separate with sunburst or fan patterns",
+              "Set headlines in capitals with wide letter-spacing"
+            ],
+            "radius": "0 (fans and arches are fine as graphics)",
+            "border": "1px gold line, often doubled",
+            "shadow": "None",
+            "density": "Medium",
+            "button": "Primary: a solid --ink ground with widely spaced --accent capitals, ringed by a fine 1px --accent line; double lines are for section frames only, so a button gets one fine line at most",
+            "reading": "Keep the centred layout and the double-framed title; drop the sunbursts, fan patterns and stepped tiers",
+            "dont": [
+              "Asymmetric, scattered layouts",
+              "Large rounded corners"
+            ],
+            "motion": {
+              "desc": "Slow and stately: fade in while gold lines draw themselves segment by segment"
+            }
+          },
+          "works": [
+            {
+              "artist": "George Barbier",
+              "year": "1924",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            },
+            {
+              "artist": "George Barbier",
+              "year": "1924",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "minimalism",
@@ -1269,7 +1766,52 @@
         "reading": "和展示页一样，本来就安静，留白照旧"
       },
       "frames": [],
-      "works": []
+      "works": [],
+      "i18n": {
+        "en": {
+          "era": "1960s– · USA",
+          "essence": "As little as possible: wide empty space, one fine line, one focal point, and proportion doing all the talking.",
+          "intro": "Minimalism took shape in New York in the 1960s, with Donald Judd and Dan Flavin among its leading figures. Stripping out expression and ornament, it used industrial materials, repeated units and exact edges so the work speaks directly to the real space around it.",
+          "colorUsage": "Close to monochrome; rust red appears in one place only, as a dot or a single line.",
+          "motifs": [
+            "A single fine line",
+            "One square field of colour",
+            "Repeated, evenly spaced units"
+          ],
+          "dont": [
+            "More than one accent colour",
+            "Texture"
+          ],
+          "frames": [],
+          "texture": {
+            "desc": "Matte, perfectly flat"
+          },
+          "structure": {
+            "grid": "Single column, flush left, body text no wider than 60 characters",
+            "rules": [
+              "Empty space takes up more than 60% of the screen",
+              "Divide with 1px hairlines only",
+              "One focal point per screen",
+              "No more than three type sizes"
+            ],
+            "radius": "0",
+            "border": "1px hairline",
+            "shadow": "None",
+            "density": "Sparse",
+            "button": "Primary: a solid --accent rectangle, only one per screen. Secondary: plain text with a 1px underline. No borders, no shadows",
+            "reading": "Already quiet, just like the showcase pages; keep the same empty space",
+            "dont": [
+              "Ornament",
+              "Piles of icons",
+              "Shadows"
+            ],
+            "motion": {
+              "desc": "Almost still: opacity transitions only"
+            }
+          },
+          "works": []
+        }
+      }
     },
     {
       "id": "memphis",
@@ -1382,7 +1924,51 @@
         "reading": "卡片不旋转，背景不散布碎片；保留 3px 描边和硬投影，波浪线只放页眉"
       },
       "frames": [],
-      "works": []
+      "works": [],
+      "i18n": {
+        "en": {
+          "era": "1981–1987 · Italy",
+          "essence": "Clashing colours and things knocked out of line on purpose: squiggles, shattered geometry, heavy black outlines and hard shadows.",
+          "intro": "Memphis was the design group Ettore Sottsass gathered in Milan at the end of 1980; it first showed in 1981 and took its name from a Bob Dylan song. Rejecting modernist good taste, it made furniture and patterns out of clashing colours, squiggles and cheap laminates.",
+          "colorUsage": "Pink, cyan and yellow clash freely; neighbouring blocks needn't agree, and every block gets a black outline.",
+          "motifs": [
+            "Squiggles",
+            "Shattered triangles",
+            "Terrazzo",
+            "Zigzags"
+          ],
+          "dont": [
+            "Muted colour"
+          ],
+          "frames": [],
+          "texture": {
+            "desc": "Sparse large dots and confetti patterns"
+          },
+          "structure": {
+            "grid": "Loose collage: elements deliberately out of line, tilted 2–6°",
+            "rules": [
+              "Give cards a 3px black outline and a 6px hard shadow with no blur",
+              "Rotate cards slightly, neighbours leaning opposite ways",
+              "Scatter squiggles, dots and triangle shards across the background",
+              "Mix square corners with fully rounded ones"
+            ],
+            "radius": "A mix of 0 and 999px",
+            "border": "3px black outline",
+            "shadow": "6px 6px 0 hard shadow, no blur",
+            "density": "Full",
+            "button": "Primary: --accent ground, 3px --ink outline and a 6px 6px 0 hard shadow with no blur, square or fully rounded; on press the shadow shrinks to 2px, as if pushed in",
+            "reading": "No rotated cards and no scattered shards; keep the 3px outline and the hard shadow, with squiggles only in the page header",
+            "dont": [
+              "Strict alignment",
+              "Soft blurred shadows"
+            ],
+            "motion": {
+              "desc": "Bouncy and playful: spring easing, a tilt on press"
+            }
+          },
+          "works": []
+        }
+      }
     },
     {
       "id": "dunhuang",
@@ -1537,7 +2123,77 @@
           "source": "Wikimedia Commons",
           "license": "公有领域"
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "era": "4th–14th century · Gansu, China",
+          "essence": "Earth red, azurite, malachite and ochre on a mottled, faded wall; the ribbons of flying apsaras and the lotus of a caisson ceiling.",
+          "intro": "The murals of the Mogao Caves at Dunhuang were painted from the 4th to the 14th century. Mineral pigments laid on clay walls have shifted colour and weathered over a thousand years, leaving mottled apsaras, caisson ceilings and scenes from the life of the Buddha.",
+          "colorUsage": "An ochre wall as the ground, earth red as the main colour and the CTA, azurite and malachite in pairs on patterns and secondary panels; every colour carries a little fading.",
+          "motifs": [
+            "Ribbons of flying apsaras",
+            "Lotus caisson ceiling",
+            "Flame-pattern halo",
+            "Rows of a thousand Buddhas"
+          ],
+          "dont": [
+            "Fluorescent colours",
+            "Pure white grounds",
+            "Clean, flawless surfaces"
+          ],
+          "frames": [
+            "A round halo framing the central subject",
+            "A narrow decorative band along the bottom of small repeated figures or geometric pattern"
+          ],
+          "texture": {
+            "desc": "Mottled patches and grit of a mural wall"
+          },
+          "structure": {
+            "grid": "Horizontal registers: the page is a stack of full-width bands, with content running side by side inside each band",
+            "rules": [
+              "Build the page from a few full-width bands, separated by a thin coloured line or a narrow ornamental strip",
+              "Inside each band, repeat items of the same kind side by side at equal spacing, like a row of bodhisattvas",
+              "One central subject per screen, framed by a round halo, with secondary content mirrored left and right",
+              "Along the bottom of the page, a narrow strip of small icons or figures, like a procession of donors",
+              "Read narrative content band by band, left to right, each band continuing the story"
+            ],
+            "radius": "0 (round halos are fine as graphics)",
+            "border": "1–2px earth-red or azurite lines between bands",
+            "shadow": "None",
+            "density": "Full",
+            "button": "Primary: a solid --accent bar with a 1px line above and below, like the dividers between mural registers; no shadow, no rounding. Secondary: --ink text in a 1px hairline frame",
+            "reading": "Keep the band sections and thin coloured lines; drop the round halo and the bottom ornamental strip, and set the body inside one full-width band",
+            "dont": [
+              "Diagonal composition",
+              "Random, scattered placement",
+              "Cards with large rounded corners"
+            ],
+            "motion": {
+              "desc": "Pan: content unrolls left to right along its band, like revealing a stretch of mural"
+            }
+          },
+          "works": [
+            {
+              "artist": "Anonymous",
+              "year": "c. 707–710",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            },
+            {
+              "artist": "Anonymous",
+              "year": "Northern Zhou (557–581)",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            },
+            {
+              "artist": "Anonymous",
+              "year": "557–581",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "blue-green",
@@ -1640,7 +2296,53 @@
           "source": "克利夫兰艺术博物馆",
           "license": "CC0"
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "era": "Sui–Tang to Song dynasties · China",
+          "essence": "Azurite and malachite glazed layer on layer over fine outlines of rock and mountain: an ideal landscape on silk.",
+          "intro": "Blue-green landscape painting is built on azurite blue and malachite green. It matured in the Sui and Tang dynasties and peaked with Wang Ximeng's A Thousand Li of Rivers and Mountains in the Northern Song. Painters first outlined rocks and peaks, then glazed them with mineral pigments layer by layer to paint an idealised land.",
+          "colorUsage": "Azurite as the main colour and the CTA, malachite on large panels, ochre touched in at the foot of the hills, fine lines in pale gold.",
+          "motifs": [
+            "Layered peaks",
+            "Fine outlines",
+            "Blue-green glazes",
+            "Pavilions and long scrolls"
+          ],
+          "dont": [
+            "The grey tones of ink painting",
+            "Fluorescent colours",
+            "Western linear perspective"
+          ],
+          "frames": [
+            "Handscroll: an extra-wide band with plain silk-coloured mounting at both ends",
+            "A fine pale-gold line around the painting"
+          ],
+          "texture": {
+            "desc": "Warp and weft of painted silk"
+          },
+          "works": [
+            {
+              "artist": "Attributed to Li Zhaodao",
+              "year": "Song-dynasty copy",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            },
+            {
+              "artist": "Wang Ximeng",
+              "year": "1113",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            },
+            {
+              "artist": "Chen Ruyan",
+              "year": "1300–1370",
+              "source": "Cleveland Museum of Art",
+              "license": "CC0"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "ink",
@@ -1746,7 +2448,53 @@
           "source": "克利夫兰艺术博物馆",
           "license": "CC0"
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "era": "Tang and Song dynasties to today · China",
+          "essence": "Ink in five tones: wide empty space, pale washes, dry-brush strokes, and a single red seal to finish.",
+          "intro": "Ink painting arose in the Tang dynasty and matured in the Song, built on the idea that ink holds five tones. Thick and thin, wet and dry ink carry distance and spirit; the paintings leave great areas of paper blank and often carry inscriptions and red seals.",
+          "colorUsage": "Tones of ink, dark to pale, carry the hierarchy; vermilion only as a seal-sized CTA or mark; azurite very sparingly.",
+          "motifs": [
+            "Distant mountains",
+            "Empty space",
+            "Vermilion seal",
+            "Vertical inscription"
+          ],
+          "dont": [
+            "Saturated colour",
+            "Hard drop shadows",
+            "Edge-to-edge fill"
+          ],
+          "frames": [
+            "Hanging-scroll mounting: a wide margin around the image, with dark brocade bands above and below",
+            "Handscroll: an extra-wide horizontal strip, content unrolling continuously sideways"
+          ],
+          "texture": {
+            "desc": "Pale ink washes on xuan paper, with soft edges"
+          },
+          "works": [
+            {
+              "artist": "Guo Xi",
+              "year": "1072",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            },
+            {
+              "artist": "Anonymous",
+              "year": "1100–1150",
+              "source": "Cleveland Museum of Art",
+              "license": "CC0"
+            },
+            {
+              "artist": "Muqi",
+              "year": "c. 1250–79",
+              "source": "Cleveland Museum of Art",
+              "license": "CC0"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "gongbi",
@@ -1849,7 +2597,53 @@
           "source": "Wikimedia Commons",
           "license": "公有领域"
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "era": "Five Dynasties to Song · China",
+          "essence": "Fine, even outlines, colour built up layer by layer, flowers and birds in exact detail, with wide areas of bare silk.",
+          "intro": "Gongbi bird-and-flower painting peaked in the Five Dynasties and the Song, with Huang Quan and Emperor Huizong among its masters. Even, fine lines outline each form, then colour is washed in layer after layer until every petal and feather can be told apart.",
+          "colorUsage": "Wide areas of bare silk; rouge red as the main colour and the CTA; indigo and gamboge only in small details.",
+          "motifs": [
+            "Cut flowering branches",
+            "Fine, even outlines",
+            "Feather detail",
+            "Inscription and seal"
+          ],
+          "dont": [
+            "Broad brushwork",
+            "Large areas of solid colour",
+            "Hard shadows"
+          ],
+          "frames": [
+            "Round fan: a circular frame holding a single main image",
+            "Album leaf: a square painting with a wide margin of bare silk"
+          ],
+          "texture": {
+            "desc": "Warp and weft of painted silk"
+          },
+          "works": [
+            {
+              "artist": "Li Song",
+              "year": "Southern Song (1127–1279)",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            },
+            {
+              "artist": "Lin Chun",
+              "year": "Southern Song (1127–1279)",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            },
+            {
+              "artist": "Zhao Ji (Emperor Huizong)",
+              "year": "1112",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "ukiyo-e",
@@ -1953,7 +2747,54 @@
           "source": "芝加哥艺术博物馆",
           "license": "CC0"
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "era": "17th–19th century · Edo Japan",
+          "essence": "Colour woodblock: flat areas of colour, fine black outlines, Prussian blue and vermilion, skies and seas shaded in a single colour.",
+          "intro": "Ukiyo-e are the genre pictures of Edo-period Japan, best known as woodblock prints of city life, kabuki and landscapes. Hokusai's Great Wave off Kanagawa printed its towering wave in Prussian blue, and the prints went on to influence the European Impressionists.",
+          "colorUsage": "Prussian blue for the main planes and the CTA, vermilion only in small seal-like patches, ochre for secondary panels.",
+          "motifs": [
+            "Great wave",
+            "Bands of mist-shaped cloud",
+            "Pine branches",
+            "Title cartouche"
+          ],
+          "dont": [
+            "Realistic light and shade",
+            "Neon colours",
+            "3D effects",
+            "Large gradients (only single-colour shading in sky or sea)"
+          ],
+          "frames": [
+            "A band of Prussian blue fading downward along the top (the sky at the top of a Hiroshige print), usable as the header bar",
+            "A tall, narrow colour cartouche on one corner of an image, holding only a short title"
+          ],
+          "texture": {
+            "desc": "Washi fibres with the pressed feel of a woodblock"
+          },
+          "works": [
+            {
+              "artist": "Katsushika Hokusai",
+              "year": "1830–33",
+              "source": "Art Institute of Chicago",
+              "license": "CC0"
+            },
+            {
+              "artist": "Utagawa Hiroshige",
+              "year": "c. 1837–42",
+              "source": "Art Institute of Chicago",
+              "license": "CC0"
+            },
+            {
+              "artist": "Katsushika Hokusai",
+              "year": "c. 1830–33",
+              "source": "Art Institute of Chicago",
+              "license": "CC0"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "baroque",
@@ -2051,7 +2892,50 @@
           "source": "克利夫兰艺术博物馆",
           "license": "CC0"
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "era": "17th century · Europe",
+          "essence": "Chiaroscuro: one strong beam of light picking out the subject from a dark ground; deep red, gold and warm skin.",
+          "intro": "The Baroque rose in 17th-century Rome in pursuit of movement and drama. Caravaggio and Rembrandt pushed chiaroscuro to the limit: a single beam of light finds a figure in the dark, and everything else sinks into shadow.",
+          "colorUsage": "A near-black warm brown ground with light text; deep red for the CTA, gold for fine lines and touches in headlines.",
+          "motifs": [
+            "A single raking light",
+            "Deep red drapery",
+            "Gilded carving",
+            "Dramatic gestures"
+          ],
+          "dont": [
+            "Flat lighting",
+            "Light backgrounds",
+            "Flat vector art"
+          ],
+          "frames": [],
+          "texture": {
+            "desc": "One raking beam of light, the surroundings pressed into dark"
+          },
+          "works": [
+            {
+              "artist": "Rembrandt van Rijn",
+              "year": "1631",
+              "source": "Art Institute of Chicago",
+              "license": "CC0"
+            },
+            {
+              "artist": "Peter Paul Rubens",
+              "year": "1609–10",
+              "source": "Art Institute of Chicago",
+              "license": "CC0"
+            },
+            {
+              "artist": "Caravaggio",
+              "year": "1606–07",
+              "source": "Cleveland Museum of Art",
+              "license": "CC0"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "rococo",
@@ -2151,7 +3035,53 @@
           "source": "芝加哥艺术博物馆",
           "license": "CC0"
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "era": "18th century · France",
+          "essence": "Light and sweet: powder blue, pink, ivory and gold, shell curves and garlands, an afternoon at court.",
+          "intro": "Rococo was the fashion of the 18th-century French court, with Watteau and Fragonard among its painters. Lighter and sweeter than the Baroque, it used pastels, shell-shaped curves and garlands to picture the leisure of the aristocracy.",
+          "colorUsage": "Ivory pink as the ground, powder blue for panels, deep rose for the CTA, gold only for fine scrollwork lines.",
+          "motifs": [
+            "Shell-shaped curves",
+            "Garlands and ribbons",
+            "A swing in the garden",
+            "Gold scrollwork"
+          ],
+          "dont": [
+            "Heavy black lines",
+            "Cold geometry",
+            "Saturated primaries"
+          ],
+          "frames": [
+            "An oval picture (as in Boucher's pastorals)",
+            "A frame of fine gold scrollwork"
+          ],
+          "texture": {
+            "desc": "Soft paper grain"
+          },
+          "works": [
+            {
+              "artist": "François Boucher",
+              "year": "1747",
+              "source": "Art Institute of Chicago",
+              "license": "CC0"
+            },
+            {
+              "artist": "Jean-Antoine Watteau",
+              "year": "1718–21",
+              "source": "Art Institute of Chicago",
+              "license": "CC0"
+            },
+            {
+              "artist": "Jean-Honoré Fragonard",
+              "year": "c. 1767–68",
+              "source": "Art Institute of Chicago",
+              "license": "CC0"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "impressionism",
@@ -2251,7 +3181,50 @@
           "source": "芝加哥艺术博物馆",
           "license": "CC0"
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "era": "1860s–1890s · France",
+          "essence": "Painting light rather than things: broken brushwork, complementary colours side by side, coloured shadows, almost no black.",
+          "intro": "The Impressionists first exhibited together in Paris in 1874, and took their name from Monet's Impression, Sunrise. Painting outdoors, they caught a moment of light with broken strokes and bright complementary colours; even the shadows are coloured.",
+          "colorUsage": "Deep violet-blue instead of black for text, cobalt as the main colour, green and peach as broken dabs in the background.",
+          "motifs": [
+            "Reflections on water",
+            "Broken brushstrokes",
+            "Outdoor sunlight",
+            "Water lilies"
+          ],
+          "dont": [
+            "Pure black",
+            "Hard outlines",
+            "Large flat areas of colour"
+          ],
+          "frames": [],
+          "texture": {
+            "desc": "Broken dabs of colour, like light on water"
+          },
+          "works": [
+            {
+              "artist": "Claude Monet",
+              "year": "1890–91",
+              "source": "Art Institute of Chicago",
+              "license": "CC0"
+            },
+            {
+              "artist": "Claude Monet",
+              "year": "1906",
+              "source": "Art Institute of Chicago",
+              "license": "CC0"
+            },
+            {
+              "artist": "Claude Monet",
+              "year": "1867",
+              "source": "Art Institute of Chicago",
+              "license": "CC0"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "pointillism",
@@ -2353,7 +3326,52 @@
           "source": "芝加哥艺术博物馆",
           "license": "CC0"
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "era": "1886–1900s · France",
+          "essence": "Small dots of pure colour placed side by side for the eye to mix at a distance; bright, calm and orderly.",
+          "intro": "Georges Seurat developed Pointillism in the 1880s; its landmark is A Sunday on La Grande Jatte. Drawing on colour science, it sets small dots of pure colour next to each other on the canvas and lets them blend in the viewer's eye.",
+          "colorUsage": "A light ground scattered with dots in three colours; ultramarine for the CTA and emphasised text; no large blocks of colour.",
+          "motifs": [
+            "Dots of pure colour side by side",
+            "Riverbanks and parasols",
+            "An afternoon in the park",
+            "Figures like silhouettes"
+          ],
+          "dont": [
+            "Large flat blocks of colour",
+            "Heavy black outlines",
+            "Muddy mixed colour"
+          ],
+          "frames": [
+            "A dark border painted in dots around the picture (the border Seurat added to La Grande Jatte)"
+          ],
+          "texture": {
+            "desc": "Dense dots of pure colour"
+          },
+          "works": [
+            {
+              "artist": "Georges Seurat",
+              "year": "1884–86",
+              "source": "Art Institute of Chicago",
+              "license": "CC0"
+            },
+            {
+              "artist": "Paul Signac",
+              "year": "1886",
+              "source": "Art Institute of Chicago",
+              "license": "CC0"
+            },
+            {
+              "artist": "Henri-Edmond Cross",
+              "year": "1891–92",
+              "source": "Art Institute of Chicago",
+              "license": "CC0"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "art-nouveau",
@@ -2446,7 +3464,48 @@
           "source": "芝加哥艺术博物馆",
           "license": "CC0"
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "era": "1890–1910 · Europe",
+          "essence": "Organic whiplash curves: flowers, tendrils and halo frames in soft gold and sage green.",
+          "intro": "Art Nouveau swept Europe between 1890 and 1910; Mucha's posters and the Paris Métro entrances are its emblems. It drew whiplash curves out of plant forms and carried art into architecture, furniture and everyday objects.",
+          "colorUsage": "Olive-black for text, sage green as the main colour, dark gold for fine lines and ornamental frames, a little rose as an accent.",
+          "motifs": [
+            "Whiplash curves",
+            "Flowers and tendrils",
+            "Halo frames",
+            "Peacock feathers"
+          ],
+          "dont": [
+            "Hard right-angle cuts",
+            "Neon colours",
+            "Cold geometry"
+          ],
+          "frames": [
+            "A round halo behind the figure's head",
+            "A tall panel with a semicircular arch at the top (Mucha's Seasons)",
+            "A border of plant ornament all around"
+          ],
+          "texture": {
+            "desc": "Warm paper grain of a lithographic poster"
+          },
+          "works": [
+            {
+              "artist": "Alphonse Mucha",
+              "year": "1896–97",
+              "source": "Art Institute of Chicago",
+              "license": "CC0"
+            },
+            {
+              "artist": "Alphonse Mucha",
+              "year": "1897",
+              "source": "Art Institute of Chicago",
+              "license": "CC0"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "fauvism",
@@ -2546,7 +3605,50 @@
           "source": "Wikimedia Commons",
           "license": "公有领域"
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "era": "1905–1910 · France",
+          "essence": "Colour needn't look real: vermilion against emerald, cobalt against orange, broad flat strokes, feeling over likeness.",
+          "intro": "The Fauves appeared at the 1905 Salon d'Automne in Paris, and a critic dubbed them wild beasts for their colour. With Matisse and Derain in the lead, colour stopped imitating reality and expressed emotion directly.",
+          "colorUsage": "Complementaries collide head-on: a vermilion CTA on an emerald panel; deep purple instead of black for text; cobalt for outlines.",
+          "motifs": [
+            "Non-naturalistic colour (green faces, red trees)",
+            "Heavy outlines",
+            "Broad flat areas",
+            "Complementary colours side by side"
+          ],
+          "dont": [
+            "Naturalistic local colour",
+            "Grey tones",
+            "Delicate light and shade"
+          ],
+          "frames": [],
+          "texture": {
+            "desc": "Patches of rough brushwork, colours colliding"
+          },
+          "works": [
+            {
+              "artist": "Henri Matisse",
+              "year": "1905",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            },
+            {
+              "artist": "Henri Matisse",
+              "year": "1906",
+              "source": "Art Institute of Chicago",
+              "license": "CC0"
+            },
+            {
+              "artist": "André Derain",
+              "year": "1906",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "expressionism",
@@ -2645,7 +3747,50 @@
           "source": "Wikimedia Commons",
           "license": "公有领域"
         }
-      ]
+      ],
+      "i18n": {
+        "en": {
+          "era": "1905–1920s · Germany",
+          "essence": "Anxiety voiced through distorted forms and harsh colour; rough, woodcut-like gouges, a city tilting over.",
+          "intro": "Expressionism emerged in Germany around 1905, with Die Brücke and Der Blaue Reiter as its key groups. It distorted forms, amplified jarring colour and used rough, woodcut-like lines to voice anxiety and inner experience.",
+          "colorUsage": "A sickly yellow-green for the ground and panels, blood red for the CTA, purple to darken the corners; the colours are never reconciled.",
+          "motifs": [
+            "Warped streets and buildings",
+            "Woodcut gouges",
+            "Sharp shadows",
+            "Faces like a scream"
+          ],
+          "dont": [
+            "Soft harmony",
+            "Refined detail",
+            "Calm symmetry"
+          ],
+          "frames": [],
+          "texture": {
+            "desc": "Rough diagonal strokes, like woodcut gouges"
+          },
+          "works": [
+            {
+              "artist": "Ernst Ludwig Kirchner",
+              "year": "1913",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            },
+            {
+              "artist": "Franz Marc",
+              "year": "1911",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            },
+            {
+              "artist": "Ernst Ludwig Kirchner",
+              "year": "1914",
+              "source": "Wikimedia Commons",
+              "license": "Public domain"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "surrealism",
@@ -2713,7 +3858,31 @@
         "cartoon"
       ],
       "frames": [],
-      "works": []
+      "works": [],
+      "i18n": {
+        "en": {
+          "era": "1924–1940s · France",
+          "essence": "Dream logic: precisely rendered objects in impossible scenes, long shadows, empty horizons and a graded sky.",
+          "intro": "Surrealism was born with André Breton's manifesto of 1924, shaped by Freud's theory of dreams. Dalí and Magritte placed precisely rendered objects in impossible scenes to show the logic of the unconscious.",
+          "colorUsage": "Sand as the ground, sky blue for panels, deep blue for the CTA; amber only on lit surfaces.",
+          "motifs": [
+            "An empty horizon",
+            "Long cast shadows",
+            "Floating objects",
+            "Melting clocks"
+          ],
+          "dont": [
+            "Cluttered collage",
+            "Rough brushwork",
+            "Flat decoration"
+          ],
+          "frames": [],
+          "texture": {
+            "desc": "Sky colour fading from top to bottom"
+          },
+          "works": []
+        }
+      }
     },
     {
       "id": "pop",
@@ -2780,12 +3949,66 @@
         "photorealistic"
       ],
       "frames": [],
-      "works": []
+      "works": [],
+      "i18n": {
+        "en": {
+          "era": "1950s–1960s · UK / USA",
+          "essence": "Comics and advertising carried into the gallery: Ben-Day dots, heavy black outlines, flat primaries and repetition.",
+          "intro": "Pop Art began in Britain in the 1950s and peaked in the United States in the 1960s, with Warhol and Lichtenstein as its stars. It brought advertising, comics and everyday goods into the gallery, imitating mass production with screen printing and Ben-Day dots.",
+          "colorUsage": "Flat red, yellow and blue; yellow may fill large grounds; every block gets a heavy black outline.",
+          "motifs": [
+            "Ben-Day dots",
+            "Speech balloons",
+            "Comic panels",
+            "Repetition"
+          ],
+          "dont": [
+            "Muted colour",
+            "Fine lines",
+            "Soft gradients"
+          ],
+          "frames": [],
+          "texture": {
+            "desc": "Ben-Day dots, each dot clearly visible"
+          },
+          "works": []
+        }
+      }
     }
   ],
   "groups": {
     "east": "东方",
     "classic": "西方古典",
     "modern": "二十世纪"
+  },
+  "i18n": {
+    "en": {
+      "roles": {
+        "structure": "Structure school: sets layout, type, corners, borders, shadows and motion",
+        "surface": "Surface school: sets colour, texture, motifs and the image medium"
+      },
+      "groups": {
+        "east": "East Asian",
+        "classic": "Western classical",
+        "modern": "Twentieth century"
+      },
+      "textureKinds": {
+        "none": "No texture, completely flat",
+        "grain": "Fine noise grain, like a lithograph",
+        "paper": "Fibrous paper grain on a warm ground",
+        "halftone": "Halftone print, a grid of round dots",
+        "lines": "Fine parallel lines, like brushed metal or engraved hatching",
+        "dots": "A sparse pattern of large dots",
+        "wash": "Ink wash, soft-edged pools of pale ink",
+        "dapple": "Broken dabs of colour, accents layered into flecks of light",
+        "stipple": "Dense dots of pure colour, mixed by the eye",
+        "vignette": "A single raking light, the edges pressed into dark",
+        "sky": "Sky colour fading from top to bottom",
+        "speed": "Dense diagonal speed lines",
+        "silk": "Warp and weft of painted silk",
+        "gouge": "Rough diagonal strokes, like woodcut gouges",
+        "fresco": "Mottled patches and grit of a mural wall"
+      }
+    }
   }
 }

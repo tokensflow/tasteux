@@ -9,7 +9,7 @@ metadata:
 
 流派数据在本目录的 `schools.json`，混合规则在 `references/mixing.md`。不要凭记忆描述流派，所有颜色、字体、规则都从数据里取。
 
-两个脚本，都只要 Node 22+，不装依赖：
+两个脚本，都只要 Node 22+，不装依赖（`scripts/style.mjs` 是 mix.mjs 用的规则模块，不单独运行）：
 
 - `scripts/mix.mjs` 按 mixing.md 把选定的流派算成完整的 DESIGN.md（含代码提示词和生图提示词）。正文和 tasteux.com 工作台导出的一致；另外带 Google Stitch 格式的 YAML 前言（颜色、字体、圆角和组件 token），能通过 `npx @google/design.md lint DESIGN.md`，Stitch、Impeccable 等读 DESIGN.md 的工具可以直接用。生图提示词会去掉题跋、题签、剪报这类会被画成乱码文字的母题。
 - `scripts/check.mjs` 在本机 Chrome 里按 DESIGN.md 检查页面，见"验收"。
@@ -21,6 +21,7 @@ node <本目录>/scripts/mix.mjs 包豪斯 野兽派 --subject "a poster for an 
 ```
 
 - 参数顺序就是主、副：先写管布局的，再写管颜色的。流派可以写中文名、英文名或 id；只写一个就是纯粹形态；第三个只贡献母题。
+- `--lang en` 输出英文的 DESIGN.md 和代码提示词（用户用英文交流、或网站是英文时用）；前言、组合和检查方式不变，生图提示词本来就是英文。英文版的排除行写作 `Exclude from checks: \`选择器\``，迭代记录表头是 `| Date | This round | Rules departed from |`。
 - `--json` 只输出主副、质感强度、强调色、禁忌、负向词和各强调色上能放什么，适合检查。
 - 流派名不存在时脚本报错并列出现有流派。推荐最接近的一个，等用户确认。
 - 前言里的 `x-style-mix: "主+副"` 记录组合，check.mjs 和下一轮迭代都靠它认出组合，不要删。

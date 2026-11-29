@@ -150,6 +150,12 @@ test("browser check passes a page that follows DESIGN.md and fails each broken r
     const scoped = await check(dir, "scoped", minimal, "--mix", "minimalism+fauvism", "--ignore", ".glass");
     assert.deepEqual(extra(scoped), ["--accent3"]);
     assert.ok(!failed(scoped).has("glass"));
+    // 英文 DESIGN.md（mix.mjs --lang en）的排除行和点按门槛一样被读到
+    const designEn = path.join(dir, "DESIGN.en.md");
+    await fs.writeFile(designEn, `${(await exec(process.execPath, [mix, "bauhaus", "fauvism", "--lang", "en"])).stdout}\nExclude from checks: \`.glass\`\n`);
+    const scopedEn = await check(dir, "scoped-en", minimal, "--design", designEn, "--mix", "minimalism+fauvism");
+    assert.deepEqual(extra(scopedEn), ["--accent3"]);
+    assert.match(scopedEn.verdict, /不检查 \.glass/);
   } finally {
     await fs.rm(dir, { recursive: true, force: true });
   }

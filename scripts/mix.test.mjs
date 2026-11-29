@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
 import { promisify } from "node:util";
 import { test } from "node:test";
 
@@ -113,4 +115,93 @@ test("accessibility never promises 4.5:1 text on an accent that cannot reach it"
 
 test("an unknown school fails and lists the available ones", async () => {
   await assert.rejects(run("赛博朋克"), (error) => error.code === 1 && /现有流派：.*包豪斯/.test(error.stderr));
+});
+
+// ---------- 英文输出（--lang en）：工作台英文版和英文 DESIGN.md 用 ----------
+const data = JSON.parse(await fs.readFile(new URL("../skill/schools.json", import.meta.url), "utf8"));
+const { createStyle } = await import("../skill/scripts/style.mjs");
+const style = createStyle(data);
+const han = /[\u4e00-\u9fff]/;
+
+test("every English combination is free of Chinese and keeps the same skeleton as the Chinese one", () => {
+  for (const S of data.schools) for (const F of data.schools) {
+    const en = style.designDoc(style.resolve([S.id, F.id], "en"), "a bookstore poster", "en");
+    const zh = style.designDoc(style.resolve([S.id, F.id]), "a bookstore poster");
+    const where = `${S.id}+${F.id}`;
+    assert.doesNotMatch(en, han, `${where}: ${en.match(new RegExp(`.{0,40}${han.source}.{0,10}`))?.[0]}`);
+    // 前言（Stitch 读的部分）除名字、描述、注释和语言行外完全一样；check.mjs 认的组合也一样
+    const front = (doc) => doc.split("\n---\n")[0].split("\n").filter((l) => !/^(name|description|x-style-mix-lang):/.test(l)).map((l) => l.replace(/ #.*$/, ""));
+    assert.deepEqual(front(en), front(zh), where);
+    assert.match(en, /^x-style-mix-lang: en$/m);
+    assert.doesNotMatch(zh, /x-style-mix-lang/);
+    // 生图提示词本来就是英文，两种语言一样
+    const image = (doc) => doc.split(/### (?:生图用|Image prompt)\n/)[1].split("\n```\n")[0];
+    assert.equal(image(en), image(zh), where);
+  }
+});
+
+test("English DESIGN.md has the Chinese sections in the same order, without Chinese font fallbacks", () => {
+  const en = style.designDoc(style.resolve(["constructivism", "ukiyo-e"], "en"), undefined, "en");
+  const heads = (doc) => doc.match(/^#{2,3} .+$/gm);
+  const zh = style.designDoc(style.resolve(["constructivism", "ukiyo-e"]));
+  assert.equal(heads(en).length, heads(zh).length);
+  assert.deepEqual(heads(en), ["## Label", "## Thesis", "## Scope", "## Color", "## Typography", "## Layout", "## Page types", "## Texture", "## Motifs", "## Originals", "## Motion", "## Don't", "## Accessibility", "## Prompts", "### Code prompt", "### Image prompt", "## Iteration log"]);
+  assert.match(en, /font-family: "Oswald", sans-serif;/);
+  assert.doesNotMatch(en, /PingFang|Noto Sans SC/);
+  // check.mjs 读这三样
+  assert.match(en, /Exclude from checks: `\.gallery`/);
+  assert.match(en, /^- Tap targets: [^\n]*≥ 32×32px/m);
+  assert.match(en, /^\| Date \| This round \| Rules departed from \|$/m);
+  // 数据里的英文真的进了输出：规则、按钮、原作的英文作者和收藏方
+  assert.match(en, /Run one diagonal band of colour across the page/);
+  assert.match(en, /- Buttons: Primary: a solid --accent block/);
+  assert.match(en, /\*Under the Wave off Kanagawa\*, Katsushika Hokusai, 1830–33\. Art Institute of Chicago, CC0\./);
+  assert.match(style.codePrompt(style.resolve(["bauhaus", "baroque"], "en")), /^Build the page with this design system: Bauhaus structure × Baroque colour and texture\./);
+});
+
+test("English notes, accessibility grades and errors follow the Chinese logic", async () => {
+  const m = style.resolve(["ukiyo-e", "ink"], "en");
+  assert.equal(m.S.id, "minimalism");
+  assert.deepEqual(m.notes, ["Ukiyo-e and Chinese Ink Wash can only act as surface, so Minimalism takes the structure; Chinese Ink Wash only contributes motifs."]);
+  const a = style.a11y(style.resolve(["bauhaus", "baroque"], "en"));
+  assert.match(a.find((x) => x.startsWith("- --accent2 ")), /colour blocks and illustration only, never text/);
+  const j = await json("bauhaus", "fauvism", "--lang", "en");
+  assert.equal(j.lang, "en");
+  assert.ok(j.dont.includes("Grey tones") && !j.dont.some((d) => han.test(d)));
+  await assert.rejects(run("cyberpunk", "--lang", "en"), (error) => error.code === 1 && /Available schools: .*Bauhaus \(bauhaus\)/.test(error.stderr));
+});
+
+test("style.mjs is a pure module the site can import, and pick falls back to Chinese", async () => {
+  const src = await fs.readFile(new URL("../skill/scripts/style.mjs", import.meta.url), "utf8");
+  assert.doesNotMatch(src, /^import\b|\bnode:|\brequire\(|\bprocess\./m);
+  const s = data.schools.find((x) => x.id === "ukiyo-e");
+  assert.equal(style.pick(s, "colorUsage", "en"), s.i18n.en.colorUsage);
+  assert.equal(style.pick(s, "colorUsage"), s.colorUsage);
+  assert.equal(style.pick(s, "name", "en"), "Ukiyo-e");
+  assert.equal(style.pick({ ...s, i18n: { en: {} } }, "intro", "en"), s.intro);
+});
+
+test("Stitch's linter accepts Chinese and English DESIGN.md", { timeout: 180000 }, async (t) => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "style-mix-lint-"));
+  try {
+    const files = [];
+    for (const [args, name] of [[["constructivism", "ukiyo-e"], "zh"], [["constructivism", "ukiyo-e", "--lang", "en"], "en"], [["memphis", "pop", "--lang", "en"], "en-pill"], [["blue-green", "--lang", "en"], "en-pure"]]) {
+      const file = path.join(dir, `${name}.md`);
+      await fs.writeFile(file, await run(...args));
+      files.push(file);
+    }
+    for (const file of files) {
+      let out;
+      try {
+        out = (await exec("npx", ["-y", "@google/design.md@0.4.0", "lint", "--format", "json", file], { timeout: 120000 })).stdout;
+      } catch (error) {
+        if (!error.stdout) return t.skip(`拿不到 @google/design.md：${error.message.split("\n")[0]}`);
+        out = error.stdout;
+      }
+      const bad = JSON.parse(out).findings.filter((f) => f.severity !== "info");
+      assert.deepEqual(bad, [], path.basename(file));
+    }
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
 });
