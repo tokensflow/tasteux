@@ -8,7 +8,9 @@ import { IMAGE_WIDTHS } from "../site/images.mjs";
 
 const exec = promisify(execFile);
 const root = fileURLToPath(new URL("../", import.meta.url));
-const assetFiles = ["app.js", "catalog.mjs", "images.mjs", "fonts.mjs", "hero.mjs", "install.mjs", "palette.mjs", "style.css", "preview.css", "favicon.svg"];
+const assetFiles = ["app.js", "catalog.mjs", "images.mjs", "fonts.mjs", "hero.mjs", "install.mjs", "palette.mjs", "style.mjs", "style.css", "preview.css", "favicon.svg"];
+// 不在 site/ 里的资源：工作台直接用 skill 的混合规则实现，和 mix.mjs 同一份代码
+const ASSET_SOURCES = { "style.mjs": "skill/scripts/style.mjs" };
 const hash = (parts) => {
   const digest = createHash("sha256");
   for (const part of parts) {
@@ -26,7 +28,7 @@ export async function buildAssets(output, data) {
     throw new Error("生成响应式图片需要本地 ImageMagick（magick）和 WebP 编码器（cwebp）；请安装后重试。网站运行时不依赖这两个工具。");
   }
   const pipeline = Buffer.concat([await fs.readFile(fileURLToPath(import.meta.url)), ...tools.map((tool) => Buffer.from(tool.stdout))]);
-  const sources = await Promise.all(assetFiles.map((file) => fs.readFile(path.join(root, "site", file))));
+  const sources = await Promise.all(assetFiles.map((file) => fs.readFile(path.join(root, ASSET_SOURCES[file] ?? path.join("site", file)))));
   const originals = await Promise.all(data.schools.map(async (school) => {
     if (!/^[a-z0-9-]+$/.test(school.id)) throw new Error(`无效图片 ID：${school.id}`);
     return fs.readFile(path.join(root, "site/img", `${school.id}.jpg`));

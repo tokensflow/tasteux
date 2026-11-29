@@ -2,7 +2,8 @@ import { plateMarkup, structurePickerMarkup, surfacePickerMarkup, groupPickerMar
 import { imageUrls, setImageSource, clearImageSource, fallbackImage } from "./images.mjs";
 import { createFontLoader, fontsHref } from "./fonts.mjs";
 import { heroMarkup, enhanceHero } from "./hero.mjs";
-import { contrast, readableOn, paletteVars } from "./palette.mjs";
+import { contrast, paletteVars } from "./palette.mjs";
+import { createStyle } from "./style.mjs";
 import { INSTALL_TARGETS as TARGETS, installCommand, targetButtonsMarkup, skillVersionsMarkup } from "./install.mjs";
 
 const DATA_URL = "../skill/schools.json";
@@ -12,10 +13,12 @@ const PV_WIDTH = 900;
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const uniq = (list) => [...new Set(list)];
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const behavior = reduceMotion ? "auto" : "smooth";
 
+// 页面语言：/en/ 的 <html lang="en"> 让工作台界面和导出都用英文
+const LANG = document.documentElement.lang === "en" ? "en" : "zh";
+let style = null;
 let schools = [];
 let structures = [];
 let byId = {};
@@ -29,42 +32,16 @@ const state = { s: DEFAULT_MIX[0], f: DEFAULT_MIX[1], target: TARGETS[0].id };
 
 // ---------- 混合规则（与 skill/references/mixing.md 一致） ----------
 const clause = (text) => text.split(/[，。；：]/)[0];
-const stem = (w) => w.replace(/(ists|ism|ist|ic|al|s|y)$/, "");
-const words = (text) => text.toLowerCase().split(/[^a-z]+/).filter(Boolean).map(stem);
 
-function conflicts(term, imagery) {
-  const w = words(term);
-  return w.every((x) => imagery.has(x)) || imagery.has(stem(term.toLowerCase().replace(/[^a-z]/g, "")));
-}
 
-function imageryWords(F) {
-  const list = words(`${F.medium} ${F.motifsEn.join(" ")}`);
-  const raw = `${F.medium} ${F.motifsEn.join(" ")}`.toLowerCase().split(/[^a-z]+/).filter(Boolean);
-  const joined = raw.slice(1).map((x, i) => stem(raw[i] + x));
-  return new Set([...list, ...joined]);
-}
 const isStructure = (s) => s.roles.includes("structure");
+// 混合与导出全部交给 skill 的 style.mjs，工作台和 mix.mjs 的输出逐字一致
+const mix = (S, F) => style.mix(S, F, LANG);
+const subjectText = () => $("subject").value.trim() || DEFAULT_SUBJECT;
+const codePrompt = (m) => style.codePrompt(m);
+const imagePrompt = (m) => style.imagePrompt(m, subjectText());
+const designDoc = (m) => style.designDoc(m, subjectText());
 
-function mix(S, F) {
-  const st = S.structure;
-  const level = Math.min(F.texture.level, st.textureCap);
-  const imagery = imageryWords(F);
-  return {
-    S,
-    F,
-    pure: S.id === F.id,
-    level,
-    capped: F.texture.level > st.textureCap,
-    kind: level > 0 ? F.texture.kind : "none",
-    accents: ["accent", "accent2", "accent3"].slice(0, st.accentSlots),
-    dont: uniq([...st.dont, ...F.dont]),
-    negative: uniq([...st.negative, ...F.negative]).filter((n) => !conflicts(n, imagery)),
-    thesis:
-      S.id === F.id
-        ? `${S.name}的纯粹形态：${S.essence}`
-        : `${S.name}搭骨架：${clause(st.grid)}；${F.name}上颜色：${clause(F.colorUsage)}。`,
-  };
-}
 
 const fontStack = (family, zh) => `"${family}", ${zh}`;
 
@@ -141,98 +118,12 @@ function thumb(S, F) {
 }
 
 // ---------- 提示词 ----------
-const ROLE_WORDS = "规则里的颜色词只表示角色：黑线 = --line，黑字 = --ink，白格 = --bg，彩色格 = 强调色。";
 
-function rootVars(m) {
-  const p = m.F.palette;
-  const vars = [
-    ["--bg", p.bg],
-    ["--surface", p.surface],
-    ["--ink", p.ink],
-    ["--muted", p.muted],
-    ["--line", p.line],
-    ["--accent", p.accent],
-    ["--on-accent", p.onAccent],
-    ...m.accents.slice(1).map((k) => [`--${k}`, p[k]]),
-  ];
-  return [":root {", ...vars.map(([k, v]) => `  ${k}: ${v};`), "}"];
-}
 
-const accentRule = (m) =>
-  m.accents.length < 3 && !m.pure
-    ? `只使用 ${m.accents.length} 个强调色（${m.S.name}的规矩）。上面的用法如果提到更多颜色，以这一条为准。`
-    : `只使用 ${m.accents.length} 个强调色。`;
 
 // ---------- 每个强调色上能放什么（与 skill/scripts/mix.mjs 一致） ----------
-const LARGE = "24px 以上或 18.7px 以上粗体的大字";
-function onAccentRule(p, k) {
-  const [name, c] = [["--ink", contrast(p.ink, p[k])], ["--on-accent", contrast(p.onAccent, p[k])]].sort((x, y) => y[1] - x[1])[0];
-  const r = c.toFixed(2);
-  if (c >= 4.5) return `--${k} 上的文字用 ${name}（${r}:1）`;
-  if (c >= 3) return `--${k} 上只放 ${LARGE}或图标，用 ${name}（${r}:1）；正文和小字不放在 --${k} 上`;
-  return `--${k} 只做色块和插图，不放文字（最高 ${r}:1）`;
-}
-function accentTextRule(p, k) {
-  const c = contrast(p[k], p.bg);
-  const r = c.toFixed(2);
-  if (c >= 4.5) return `--${k} 可以直接做 --bg 上的文字色（${r}:1）`;
-  if (c >= 3) return `--${k} 在 --bg 上只做 ${LARGE}、图标和边框（${r}:1）`;
-  return `--${k} 不做 --bg 上的文字色（${r}:1），链接和强调文字用 --ink 加下划线或粗细区分`;
-}
-function a11y(m) {
-  const p = m.F.palette;
-  return [
-    `- 正文与背景对比度 ≥ 4.5:1（--ink / --bg ${contrast(p.ink, p.bg).toFixed(2)}:1，--muted / --bg ${contrast(p.muted, p.bg).toFixed(2)}:1）。`,
-    `- --accent 上的文字用 --on-accent（${contrast(p.onAccent, p.accent).toFixed(2)}:1）。`,
-    ...m.accents.slice(1).map((k) => `- ${onAccentRule(p, k)}。`),
-    ...m.accents.map((k) => `- ${accentTextRule(p, k)}。`),
-    "- 焦点环 2px，颜色在 --ink 和 --accent 里选与所在背景对比度 ≥ 3:1 的那个。即使主流派禁止描边，焦点环也必须保留。",
-  ];
-}
 
-function codePrompt(m) {
-  const { S, F } = m;
-  const st = S.structure;
-  const t = st.type;
-  return [
-    m.pure
-      ? `请按下面的设计系统实现页面：${S.name}（${S.en}）。`
-      : `请按下面的设计系统实现页面：${S.name}（${S.en}）的结构 × ${F.name}（${F.en}）的色彩与质感。`,
-    m.thesis,
-    "",
-    "【CSS 变量】",
-    ...rootVars(m),
-    `用色：${F.colorUsage}`,
-    accentRule(m),
-    "",
-    "【字体】",
-    `标题：${t.display.family} ${t.display.weight}${t.display.transform === "uppercase" ? "，全大写" : ""}，字距 ${t.display.tracking}`,
-    `正文：${t.body.family} ${t.body.weight}`,
-    `中文回退：${t.zh}`,
-    `Google Fonts：${t.google.join(" / ")}`,
-    "",
-    "【布局】",
-    `栅格：${st.grid}`,
-    ...st.rules.map((r) => `- ${r}`),
-    ...(m.pure ? [] : [ROLE_WORDS]),
-    `圆角 ${st.radius}；边框 ${st.border}；阴影 ${st.shadow}；密度 ${st.density}`,
-    "",
-    `【质感】${m.kind === "none" ? "无，纯平面" : `${F.texture.desc}，强度 ${m.level.toFixed(2)}（0–1），只铺在背景上，不盖住文字`}`,
-    `【母题】${F.motifs.join("、")}。首先用在主视觉和插图里；${m.pure ? "" : "和骨架规则不冲突时，"}也可以做成界面上的单个图形，但不要铺成重复的底纹，不改变上面的布局规则。`,
-    `【动效】${st.motion.desc}，${st.motion.duration} ${st.motion.easing}。按下时也要有反馈；用键盘快捷键触发的状态切换不加过渡，遵守 prefers-reduced-motion。`,
-    `【禁止】${m.dont.join("、")}。不要使用渐变文字、默认玻璃卡片、通用圆角阴影卡片网格。`,
-    "【无障碍】",
-    ...a11y(m),
-  ].join("\n");
-}
 
-function imagePrompt(m) {
-  const subject = $("subject").value.trim() || DEFAULT_SUBJECT;
-  const { S, F } = m;
-  const composition = m.pure ? S.structure.composition : S.structure.composition.replace(/\bblack\b/g, "dark");
-  const body = [subject, F.medium, composition, `palette of ${F.colorWords.join(", ")}`, `featuring ${F.motifsEn.join(", ")}`].join(", ");
-  return `${body}\n\nNegative: ${m.negative.join(", ")}`;
-}
 
 // ---------- 图鉴 ----------
 const ZH_DIGITS = "零一二三四五六七八九";
@@ -573,80 +464,6 @@ async function copy(button) {
 }
 
 // ---------- 带走成品：DESIGN.md ----------
-function designDoc(m) {
-  const { S, F } = m;
-  const st = S.structure;
-  const t = st.type;
-  const label = duties(m).flatMap(({ s, role, items }) => [
-    `**${s.name} ${s.en}**${role ? ` · ${role}` : ""} · ${s.era}`,
-    "",
-    s.intro,
-    "",
-    "这次负责：",
-    ...items.map(([text, note = ""]) => `- ${text}${note}`),
-    "",
-  ]);
-  return [
-    m.pure ? `# ${S.name} 原样` : `# ${S.name} × ${F.name}`,
-    "",
-    "## 展签",
-    m.pure ? `${S.name} ${S.en} 原样` : `主 · ${S.name} ${S.en}，副 · ${F.name} ${F.en}`,
-    "",
-    ...label,
-    "## 主张",
-    m.thesis,
-    "",
-    "## 色彩",
-    "```css",
-    ...rootVars(m),
-    "```",
-    `用法：${F.colorUsage}`,
-    accentRule(m),
-    "",
-    "## 字体",
-    `- 标题：font-family: ${fontStack(t.display.family, t.zh)}；字重 ${t.display.weight}；${t.display.transform === "uppercase" ? "全大写；" : ""}字距 ${t.display.tracking}`,
-    `- 正文：font-family: ${fontStack(t.body.family, t.zh)}；字重 ${t.body.weight}`,
-    "- 中文标题：拉丁标题字体没有中文字形，中文会落到回退字体，所以中文标题单独指定 700–900 字重，和拉丁标题的分量一致；字距不要用负值",
-    `- Google Fonts：${t.google.join(" / ")}`,
-    "",
-    "## 布局",
-    `- 栅格：${st.grid}`,
-    "- 规则：",
-    ...st.rules.map((r) => `  - ${r}`),
-    ...(m.pure ? [] : [`  - ${ROLE_WORDS}`]),
-    `- 圆角：${st.radius}；边框：${st.border}；阴影：${st.shadow}；密度：${st.density}`,
-    "",
-    "## 质感",
-    `${F.texture.desc}，强度 ${m.level}`,
-    "强度是质感的浓淡（0–1），按观感理解：0.15 几乎看不见，0.3 能看出，0.5 明显，0.6 很重。不同质感换算成 CSS 不透明度时系数可以不同，以观感为准。质感层铺在页面底色上、正文下层，不进卡片，不压文字。强度上限由主流派的 textureCap 决定，比如极简主义最多 0.15，几乎看不见。",
-    "",
-    "## 母题",
-    F.motifs.join("、"),
-    "母题首先用在主视觉和插图里。纯粹形态或没有冲突时，母题也可以做成界面上的单个图形（比如包豪斯的圆、方、三角），但不要铺成重复的底纹。有冲突时按 mixing.md 第 4 条只放进插图。",
-    "",
-    "## 动效",
-    `${st.motion.desc}，${st.motion.duration} ${st.motion.easing}。按下时也要有反馈。用键盘快捷键触发的状态切换不加过渡，遵守 prefers-reduced-motion。`,
-    "",
-    "## 禁止",
-    ...m.dont.map((d) => `- ${d}`),
-    "",
-    "## 无障碍",
-    ...a11y(m),
-    "",
-    "## 提示词",
-    "",
-    "### 写代码用",
-    "```text",
-    codePrompt(m),
-    "```",
-    "",
-    "### 生图用",
-    "```text",
-    imagePrompt(m),
-    "```",
-    "",
-  ].join("\n");
-}
 
 // ---------- 带走成品：书店示例页 ----------
 function splitSelectors(text) {
@@ -854,8 +671,9 @@ function bind() {
 async function main() {
   try {
     const data = await (await fetch(DATA_URL)).json();
-    schools = data.schools;
-    groups = data.groups;
+    style = createStyle(data);
+    schools = data.schools.map((s) => style.localize(s, LANG));
+    groups = LANG === "en" ? { ...data.groups, ...data.i18n?.en?.groups } : data.groups;
   } catch {
     $("label").innerHTML = `<div><h4>暂时没有读到流派数据</h4><p class="thesis">请刷新重试，或先阅读下方图鉴和教程。本地预览请先运行 node scripts/build-site.mjs，再运行 python3 scripts/preview.py；直接双击 HTML 不能读取流派数据。</p></div>`;
     return;
