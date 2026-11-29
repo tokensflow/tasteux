@@ -55,10 +55,17 @@ const sitemap = await (await get("/sitemap.xml")).text();
 const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
 const zhUrls = ["/", ...FEATURED_IDS.map((id) => `/schools/${id}/`), "/guides/art-movement-web-design/", "/about/", "/privacy/"];
 assert.deepEqual([...urls].sort(), [...zhUrls, ...zhUrls.map((url) => `/en${url}`)].map((url) => origin + url).sort());
+// sitemap、canonical、hreflang 和站内链接都必须指向直接返回 200 的网址：任何一跳重定向都会被 Search Console 记成“重定向页面”。
+const targets = new Set(urls);
 for (const url of urls) {
-  const page = await (await get(url)).text();
+  const page = await (await get(url, { redirect: "manual" })).text();
   assert.ok(page.includes(`rel="canonical" href="${url}"`));
+  for (const [, href] of page.matchAll(/(?:rel="canonical"|hreflang="[^"]+"|<a [^>]*?) href="([^"#][^"]*)"/g)) {
+    const target = new URL(href, url);
+    if (target.origin === origin) targets.add(target.href.split("#")[0]);
+  }
 }
+for (const url of targets) await get(url, { redirect: "manual" });
 assert.ok((await (await get("/robots.txt")).text()).includes(`Sitemap: ${origin}/sitemap.xml`));
 const llms = await get("/llms.txt");
 assert.ok((await llms.text()).includes("npx skills add tokensflow/tasteux"));

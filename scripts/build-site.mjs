@@ -332,7 +332,8 @@ ${FEATURED_IDS.map((id) => `- [${byId[id].name}网页设计](${ORIGIN}${schoolPa
 `);
   await fs.writeFile(path.join(output, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);
   if (ADSENSE_CLIENT) await fs.writeFile(path.join(output, "ads.txt"), `google.com, ${ADSENSE_CLIENT.replace(/^ca-/, "")}, DIRECT, f08c47fec0942fa0\n`);
-  await fs.writeFile(path.join(output, "_redirects"), "/site / 301\n/site/ / 301\n/site/* /:splat 301\n");
+  // 旧的 /site/ 路径一跳直达最终网址（不经过 /index.html 再 307），Search Console 不会看到重定向链。
+  await fs.writeFile(path.join(output, "_redirects"), "/site / 301\n/site/ / 301\n/site/index.html / 301\n/site/* /:splat 301\n");
   return pages;
 }
 

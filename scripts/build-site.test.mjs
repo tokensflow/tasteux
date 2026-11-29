@@ -131,7 +131,7 @@ test("sitemap lists only canonical content pages and robots advertises it", asyn
   const robots = await fs.readFile(path.join(output, "robots.txt"), "utf8");
   assert.ok(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
   assert.ok(!robots.includes("Disallow:"));
-  assert.equal(await fs.readFile(path.join(output, "_redirects"), "utf8"), "/site / 301\n/site/ / 301\n/site/* /:splat 301\n");
+  assert.equal(await fs.readFile(path.join(output, "_redirects"), "utf8"), "/site / 301\n/site/ / 301\n/site/index.html / 301\n/site/* /:splat 301\n");
 });
 
 test("internal links and assets resolve in the deployable output", async () => {
