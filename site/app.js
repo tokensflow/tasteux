@@ -739,3 +739,28 @@ async function main() {
 }
 
 main();
+
+// 滚动镜头兜底：浏览器不支持 CSS scroll-driven animations 时，按滚动位置写 0–1 的进度变量。
+(() => {
+  if (CSS.supports("animation-timeline: scroll()") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const root = document.documentElement;
+  const bench = document.getElementById("workbench");
+  const plates = document.getElementById("plates");
+  if (!bench || !plates) return;
+  root.classList.add("cam-js");
+  const clamp = (v) => Math.min(1, Math.max(0, v));
+  // 元素顶边从视口底进入到走完 frac 个视口高时，进度从 0 到 1
+  const entry = (el, from, to) => { const vh = innerHeight; const p = (vh - el.getBoundingClientRect().top) / vh; return clamp((p - from) / (to - from)); };
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const vh = innerHeight, y = scrollY;
+    root.style.setProperty("--cam-hero", clamp(y / (1.1 * vh)).toFixed(4));
+    root.style.setProperty("--cam-words", clamp((y - 0.1 * vh) / (0.7 * vh)).toFixed(4));
+    root.style.setProperty("--cam-bench", entry(bench, 0, 0.6).toFixed(4));
+    root.style.setProperty("--cam-plates", entry(plates, 0, 0.7).toFixed(4));
+  };
+  addEventListener("scroll", () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+  addEventListener("resize", update);
+  update();
+})();
