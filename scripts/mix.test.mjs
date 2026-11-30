@@ -165,6 +165,10 @@ test("English notes, accessibility grades and errors follow the Chinese logic", 
   assert.deepEqual(m.notes, ["Ukiyo-e and Chinese Ink Wash are surface-only movements, so Minimalism provides the structure; Chinese Ink Wash contributes motifs only."]);
   const a = style.a11y(style.resolve(["bauhaus", "baroque"], "en"));
   assert.match(a.find((x) => x.startsWith("- --accent2 ") || x.startsWith("- Reserve --accent2 ")), /color blocks and illustrations only—never text/);
+  // 3–4.5:1 这一档：accent2 上只放大字或图标，它本身仍可单独当色块（不能写成只能当大字的底）
+  const mid = style.a11y(style.resolve(["constructivism", "ukiyo-e"], "en")).find((x) => x.includes("on --accent2") || x.includes("On --accent2"));
+  assert.equal(mid, "- On --accent2, use only large text (24px+, or 18.7px+ bold) or icons, in --ink (4.04:1); never body or small text.");
+  await assert.rejects(run("--lang", "en"), (error) => error.code === 1 && /mix\.mjs <movement> \[movement\]/.test(error.stderr));
   const j = await json("bauhaus", "fauvism", "--lang", "en");
   assert.equal(j.lang, "en");
   assert.ok(j.dont.includes("Gray tones") && !j.dont.some((d) => han.test(d)));

@@ -23,7 +23,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (!["zh", "en"].includes(lang)) fail("--lang 只接受 zh 或 en");
   const subject = value("--subject");
   const names = args.filter((a, i) => !a.startsWith("--") && !["--subject", "--lang"].includes(args[i - 1]));
-  if (!names.length) fail(lang === "en" ? "Usage: node scripts/mix.mjs <school> [school] [school] [--subject \"image subject\"] [--lang en] [--json]" : "用法：node scripts/mix.mjs <流派> [流派] [流派] [--subject \"生图主题\"] [--lang en] [--json]");
+  if (!names.length) fail(lang === "en" ? "Usage: node scripts/mix.mjs <movement> [movement] [movement] [--subject \"image subject\"] [--lang en] [--json]" : "用法：node scripts/mix.mjs <流派> [流派] [流派] [--subject \"生图主题\"] [--lang en] [--json]");
   let m;
   try {
     m = resolve(names, lang);

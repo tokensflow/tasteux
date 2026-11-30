@@ -129,7 +129,7 @@ export function createStyle(data) {
     const r = c.toFixed(2);
     if (en) {
       if (c >= 4.5) return `Text on --${k} uses ${name} (${r}:1)`;
-      if (c >= 3) return `Use --${k} only behind ${LARGE.en} or icons in ${name} (${r}:1); never place body or small text on --${k}`;
+      if (c >= 3) return `On --${k}, use only ${LARGE.en} or icons, in ${name} (${r}:1); never body or small text`;
       return `Reserve --${k} for color blocks and illustrations only—never text (${r}:1 max)`;
     }
     if (c >= 4.5) return `--${k} 上的文字用 ${name}（${r}:1）`;
