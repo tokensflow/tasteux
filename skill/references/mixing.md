@@ -95,7 +95,8 @@
 
 规则（mix.mjs 写进 DESIGN.md"动效"）：
 
-- 只在展示页；阅读页和一切要读、要操作的区域静止。元素露出 90% 时落定；比视口高的区块在滚动 60vh 以内落定，用长度区间（`cover 0vh cover 60vh`），`entry` 百分比在长区块上会失效。
+- 只在展示页；阅读页和一切要读、要操作的区域静止。矮元素在 `cover 45%` 前落定；比视口高的区块在滚动 60vh 以内落定，用长度区间（`cover 0vh cover 60vh`），`entry` 百分比在长区块上会失效。
+- 速度上限（viki 看 v2 未来主义时说\"在抖\"：75vw 的冲入挤在 entry 0% entry 90% 里，小卡片每滚 1px 横移 2–11px，加上斜切换号）：每滚动 1px 最多移动 1px；矮于约 40vh 的元素用 `cover 0% cover 45%` 这类固定区间，不用 `entry 0% entry 90%`；进场横移 ≤ 14vw；过冲不换倾斜方向，最多 3°。check.mjs 按 100px 一步滚动整页，相邻两步之间移动超过 120px 的元素报 camera WARN。
 - 幅度上限按方式不同：glide 主视觉景物前 110vh 里 1 → 2.4、标题 1.9 → 1、进场 0.82 → 1 缩放和 ≤ 12vh 位移、开门拉幕最多一屏高；pullback 1.06 → 1、≤ 4vh；split 错开 ≤ 8vh；jolt 旋转 ≤ ±6°。
 - 只动 transform 和 opacity，用 `animation-timeline: scroll()` / `view()` 加 rAF 兜底写 0–1 进度变量。
 - 原作只能缩放和平移（用 `scale`、`translate` 属性），不能淡入淡出：原作不加半透明。

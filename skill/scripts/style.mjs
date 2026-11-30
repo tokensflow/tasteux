@@ -244,14 +244,16 @@ export function createStyle(data) {
     if (mode === "none") return [en ? "- Scroll camera: none; no page gets scroll-driven camera motion." : "- 滚动镜头：不用，任何页面都不做随滚动的镜头。"];
     if (en) return [
       `- Scroll camera (showcase pages only, ${mode}): ${mo.cameraMove}. Amplitude: ${CAMERA[mode].en}.`,
-      "- It moves only between sections and settles before anything is read or used: an element comes to rest once it is 90% in view (animation-range ending at entry 90%), and a section taller than the viewport settles within 60vh of scrolling (a length range such as cover 0vh cover 60vh; entry % breaks on tall sections). Nothing inside forms, tools or other controls moves. Reading pages stay still.",
+      "- It moves only between sections and settles before anything is read or used. Elements shorter than about 40vh use a fixed range such as animation-range: cover 0% cover 45% (never entry 0% entry 90%, which squeezes the move into a few dozen pixels of scroll on small cards); a section taller than the viewport settles within 60vh of scrolling (a length range such as cover 0vh cover 60vh; entry % breaks on tall sections). Nothing inside forms, tools or other controls moves. Reading pages stay still.",
+      "- Speed, not just size: nothing moves more than 1px per px of scroll (divide the travel by the scroll length of its animation-range). Entrances travel at most 14vw sideways. An overshoot keeps the same lean (no skew or rotation sign flip such as −26° → +7°) and goes at most 3° past rest; otherwise fast wheel scrolling reads as shaking.",
       "- Animate only transform and opacity (or the scale and translate properties) with CSS animation-timeline: scroll() / view(), plus a requestAnimationFrame fallback that writes 0–1 progress variables.",
       "- Originals (figure[data-original]) may only scale and translate, via the scale and translate properties so they compose with other transforms; never fade them.",
       "- Wrap it all in @media (prefers-reduced-motion: no-preference) so the page is static under reduced motion. Give every section with moving or scaled children overflow-x: clip (not hidden, which breaks sticky children).",
     ];
     return [
       `- 滚动镜头（只在展示页，${mode}）：${mo.cameraMove}。幅度：${CAMERA[mode].zh}。`,
-      "- 镜头只在区块之间运动，读文字、用控件之前必须停稳：元素露出 90% 时落定（animation-range 结束在 entry 90%）；比视口高的区块在滚动 60vh 以内落定（用长度区间，比如 cover 0vh cover 60vh；entry 百分比在长区块上会失效）。表单、工具等可操作区域里面什么都不动。阅读页完全静止。",
+      "- 镜头只在区块之间运动，读文字、用控件之前必须停稳。矮于约 40vh 的元素用固定区间，比如 animation-range: cover 0% cover 45%（不要用 entry 0% entry 90%：小卡片上整个位移会挤进几十像素的滚动里）；比视口高的区块在滚动 60vh 以内落定（用长度区间，比如 cover 0vh cover 60vh；entry 百分比在长区块上会失效）。表单、工具等可操作区域里面什么都不动。阅读页完全静止。",
+      "- 不只限幅度，还要限速度：任何元素每滚动 1px 最多移动 1px（位移除以它 animation-range 对应的滚动距离）。进场横移不超过 14vw。过冲保持同一个倾斜方向（不能像 −26° → +7° 那样斜切或旋转换号），超出落定位置最多 3°；否则滚轮一快就像在抖。",
       "- 只动 transform 和 opacity（或 scale、translate 属性），用 CSS animation-timeline: scroll() / view()，再加一个 requestAnimationFrame 兜底，写 0–1 的进度变量。",
       "- 原作（figure[data-original]）只能缩放和平移，用 scale、translate 属性以便和别的变换叠加；不能淡入淡出。",
       "- 整套写在 @media (prefers-reduced-motion: no-preference) 里，减少动态效果时页面静止。含运动或缩放子元素的区块加 overflow-x: clip（不用 hidden，否则 sticky 子元素失效）。",

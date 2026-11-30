@@ -235,7 +235,11 @@ test("each structure decides its scroll camera, and every output says icons are 
   assert.doesNotMatch(cam("bauhaus"), /2\.4/, "grids never get the big push");
   assert.match(cam("suprematism", "zh"), /^- 滚动镜头（只在展示页，glide）：沿陡斜的主对角线（约 28°）整体滑入/);
   const motion = doc("art-deco", "ukiyo-e").split("## Motion")[1].split("\n## ")[0];
-  assert.match(motion, /90% in view.*60vh/);
+  assert.match(motion, /shorter than about 40vh use a fixed range such as animation-range: cover 0% cover 45% \(never entry 0% entry 90%.*60vh/);
+  // 速度上限（v2 未来主义\"在抖\"）：每滚 1px 最多 1px，进场横移 ≤ 14vw，过冲不换倾斜方向、≤ 3°
+  assert.match(motion, /no more than 1px per px of scroll|nothing moves more than 1px per px of scroll/);
+  assert.match(motion, /at most 14vw sideways.*same lean.*at most 3°/);
+  assert.match(doc("futurism", "ukiyo-e", "zh"), /每滚动 1px 最多移动 1px.*进场横移不超过 14vw.*最多 3°/);
   assert.match(motion, /Originals \(figure\[data-original\]\) may only scale and translate.*never fade them/);
   assert.match(motion, /prefers-reduced-motion: no-preference.*overflow-x: clip/);
   // 图标：DESIGN.md 和代码提示词都写内联 SVG，输出里没有任何能显示成 emoji 的字符（规则用码位写）

@@ -23,7 +23,7 @@ const WIDTHS = [
   { width: 1440, height: 900, mobile: false },
   { width: 390, height: 844, mobile: true },
 ];
-const CHECKS = ["contrast", "radius", "shadow", "gradient", "glass", "palette", "fonts", "overflow", "targets", "structure", "images", "originals", "focus", "motion", "baseline", "buttons", "nav", "texture", "emoji", "scroll"];
+const CHECKS = ["contrast", "radius", "shadow", "gradient", "glass", "palette", "fonts", "overflow", "targets", "structure", "images", "originals", "focus", "motion", "baseline", "buttons", "nav", "texture", "emoji", "scroll", "camera"];
 
 // ---------- 参数 ----------
 function parseArgs(argv) {
@@ -642,6 +642,39 @@ async function checkPage(b, target, opts, spec, out, baseline, saved) {
       });
       if (wide) findings.push({ check: "overflow", level: "FAIL", msg: t(`While scrolling, the page gets ${wide.over}px wider than the viewport (at scrollY ${wide.y}); give sections with scaled children overflow-x: clip`, `滚动到 ${wide.y}px 时页面比视口宽 ${wide.over}px；含缩放子元素的区块加 overflow-x: clip`), samples: [`${wide.parent} > ${wide.el}`], width: view.width });
     }
+    // 镜头速度：按 100px 一步滚完整页，记录带变换或动画的元素在文档里的位置；相邻两步之间移动超过 120px（每滚 1px 走 1.2px 以上）就像在抖
+    const fast = await b.evaluate(async (ignore) => {
+      const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const name = (n) => `${n.parentElement && n.parentElement !== document.body ? `${n.parentElement.tagName.toLowerCase()}${n.parentElement.id ? `#${n.parentElement.id}` : n.parentElement.classList.length ? `.${n.parentElement.classList[0]}` : ""} > ` : ""}${n.tagName.toLowerCase()}${n.id ? `#${n.id}` : n.classList.length ? `.${[...n.classList].slice(0, 2).join(".")}` : ""}`;
+      const moving = (n) => { const cs = getComputedStyle(n); return cs.transform !== "none" || cs.translate !== "none" || cs.scale !== "none" || cs.rotate !== "none"; };
+      const skip = ignore.length ? ignore.join(", ") : null;
+      const out = new Map();
+      let prev = new Map(), prevY = null;
+      const max = Math.min(document.documentElement.scrollHeight, 30000);
+      for (let y = 0; y <= max; y += 100) {
+        scrollTo(0, y);
+        await frame();
+        const now = new Map();
+        for (const n of document.body.querySelectorAll("*")) {
+          if (!moving(n) || (skip && n.closest(skip))) continue;
+          const r = n.getBoundingClientRect();
+          if (r.width < 2 || r.height < 2) continue;
+          now.set(n, [r.left, r.top + scrollY]);
+        }
+        const d = prevY == null ? 0 : scrollY - prevY;
+        if (d >= 20) for (const [n, [x1, y1]] of now) {
+          const p = prev.get(n);
+          if (!p) continue;
+          const per100 = (Math.hypot(x1 - p[0], y1 - p[1]) * 100) / d;
+          if (per100 > 120 && !(out.get(n)?.px >= per100)) out.set(n, { px: Math.round(per100), at: Math.round(scrollY) });
+        }
+        prev = now; prevY = scrollY;
+      }
+      scrollTo(0, 0);
+      await frame();
+      return [...out].sort((a, b) => b[1].px - a[1].px).slice(0, 5).map(([n, v]) => `${name(n)} ${v.px}px / 100px @ ${v.at}`);
+    }, spec.ignore);
+    if (fast.length) findings.push({ check: "camera", level: "WARN", msg: t(`${fast.length} elements move more than 120px per 100px of scroll and will look like shaking; cap travel at 1px per px of scroll (small elements: animation-range cover 0% cover 45%, entrances ≤ 14vw)`, `${fast.length} 个元素每滚 100px 移动超过 120px，滚轮一快就像在抖；每滚 1px 最多移动 1px（小元素用 animation-range: cover 0% cover 45%，进场横移 ≤ 14vw）`), samples: fast, width: view.width });
     if (!view.mobile) {
       // 键盘焦点：按 Tab 走前 12 个可聚焦元素，每个都要有看得见的焦点环
       const bad = [];
