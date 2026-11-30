@@ -196,12 +196,14 @@ export function createStyle(data) {
       // 字体加载：同一个字体族在不同地方用不同的 font-display 各加载一次，页面滚到一半标题会换字体
       fontLoad: "整站只用一种 font-display（推荐 swap），每个字体族只请求一次：在每个页面的 <head> 里用同一条 Google Fonts 链接加载，并 preconnect fonts.gstatic.com；不要在某个区块或懒加载的模块里再请求一次",
       subject: "{主题：按场景写一个具体画面}",
+      icons: "图标一律用内联 SVG（stroke 或 fill 用 currentColor），不用能显示成 emoji 的字符：↗ ↘ ↔ ↩ ▶ ◀ ✔ ✖ ☀ ⚠ ❤ © ® ™ ⬆ ➡ 这类在 iPhone 上会变成彩色 emoji 方块，加 U+FE0E 也不可靠。→ ← ↑ ↓ ✓ ★ 不在 emoji 列表里，可以当文字用。",
     },
     en: {
       roleWords: "Color names in these layout rules denote semantic roles only: \"black\" lines = --line, \"black\" text = --ink, \"white\" cells = --bg, and \"color\" cells = the accent tokens.",
       target: "- Tap targets: interactive controls on mobile ≥ 32×32px (buttons, nav links, tabs, artwork source links, and carousel dots); inline links within body paragraphs are exempt.",
       fontLoad: "Use a single font-display strategy site-wide (swap recommended) and request each font family only once: load the same Google Fonts stylesheet in the <head> of every page with a preconnect to fonts.gstatic.com, and never re-request a family inside a section or lazy-loaded module",
       subject: "{subject: one concrete scene for this use}",
+      icons: "Icons are always inline SVG (stroke or fill in currentColor), never emoji-capable characters: ↗ ↘ ↔ ↩ ▶ ◀ ✔ ✖ ☀ ⚠ ❤ © ® ™ ⬆ ➡ and the like turn into color emoji squares on iPhone, and U+FE0E does not reliably prevent it. → ← ↑ ↓ ✓ ★ are not emoji-capable and may stay as text.",
     },
   };
   // 全大写、窄体只对拉丁字母有意义；中文大标题的做法写死，免得各自发挥。英文输出不写中文排版
@@ -226,6 +228,35 @@ export function createStyle(data) {
   const motion = (st, en) => en
     ? `${st.motion.desc} (${st.motion.duration} ${st.motion.easing}). Provide tactile feedback on press. Skip transitions for keyboard-shortcut state changes, and respect prefers-reduced-motion.`
     : `${st.motion.desc}，${st.motion.duration} ${st.motion.easing}。按下时也要有反馈。用键盘快捷键触发的状态切换不加过渡，遵守 prefers-reduced-motion。`;
+  // 滚动镜头：展示页随滚动运动的镜头。每个骨架在 structure.motion.camera 里定方式（glide / pullback / split / jolt / none），cameraMove 写具体怎么动
+  const CAMERA = {
+    glide: {
+      en: "hero scenery scales 1 → 2.4 over the first 110vh; section headings pull back from 1.9 → 1; sections enter at scale 0.82 → 1 with up to 12vh translate; door or curtain reveals at most one viewport tall",
+      zh: "主视觉景物在前 110vh 里从 1 放大到 2.4；区块标题从 1.9 拉回 1；区块进场 0.82 → 1 缩放，位移不超过 12vh；开门、拉幕这类揭开最多一屏高",
+    },
+    pullback: { en: "scale 1.06 → 1 and at most 4vh translate per section; the grid itself never moves", zh: "每个区块 1.06 → 1 缩放、位移不超过 4vh；网格本身不动" },
+    split: { en: "facets part by at most 8vh, alternating direction from one section to the next, with no zoom", zh: "碎面错开不超过 8vh，相邻区块方向交替，不做缩放" },
+    jolt: { en: "steps() timing, rotation within ±6°, no smooth zoom or glide", zh: "用 steps() 计时，旋转不超过 ±6°，不做平滑的推拉和滑行" },
+  };
+  function camera(m, en) {
+    const mo = m.S.structure.motion;
+    const mode = mo.camera ?? "none";
+    if (mode === "none") return [en ? "- Scroll camera: none; no page gets scroll-driven camera motion." : "- 滚动镜头：不用，任何页面都不做随滚动的镜头。"];
+    if (en) return [
+      `- Scroll camera (showcase pages only, ${mode}): ${mo.cameraMove}. Amplitude: ${CAMERA[mode].en}.`,
+      "- It moves only between sections and settles before anything is read or used: an element comes to rest once it is 90% in view (animation-range ending at entry 90%), and a section taller than the viewport settles within 60vh of scrolling (a length range such as cover 0vh cover 60vh; entry % breaks on tall sections). Nothing inside forms, tools or other controls moves. Reading pages stay still.",
+      "- Animate only transform and opacity (or the scale and translate properties) with CSS animation-timeline: scroll() / view(), plus a requestAnimationFrame fallback that writes 0–1 progress variables.",
+      "- Originals (figure[data-original]) may only scale and translate, via the scale and translate properties so they compose with other transforms; never fade them.",
+      "- Wrap it all in @media (prefers-reduced-motion: no-preference) so the page is static under reduced motion. Give every section with moving or scaled children overflow-x: clip (not hidden, which breaks sticky children).",
+    ];
+    return [
+      `- 滚动镜头（只在展示页，${mode}）：${mo.cameraMove}。幅度：${CAMERA[mode].zh}。`,
+      "- 镜头只在区块之间运动，读文字、用控件之前必须停稳：元素露出 90% 时落定（animation-range 结束在 entry 90%）；比视口高的区块在滚动 60vh 以内落定（用长度区间，比如 cover 0vh cover 60vh；entry 百分比在长区块上会失效）。表单、工具等可操作区域里面什么都不动。阅读页完全静止。",
+      "- 只动 transform 和 opacity（或 scale、translate 属性），用 CSS animation-timeline: scroll() / view()，再加一个 requestAnimationFrame 兜底，写 0–1 的进度变量。",
+      "- 原作（figure[data-original]）只能缩放和平移，用 scale、translate 属性以便和别的变换叠加；不能淡入淡出。",
+      "- 整套写在 @media (prefers-reduced-motion: no-preference) 里，减少动态效果时页面静止。含运动或缩放子元素的区块加 overflow-x: clip（不用 hidden，否则 sticky 子元素失效）。",
+    ];
+  }
   const texture = (m, en) => en
     ? (m.kind === "none" ? "None, completely flat" : `${m.F.texture.desc}, strength ${m.level}${m.capped ? ` (${m.F.name}'s ${m.F.texture.level}, capped at ${m.S.structure.textureCap} by ${m.S.name})` : ""}`)
     : (m.kind === "none" ? "无，纯平面" : `${m.F.texture.desc}，强度 ${m.level}${m.capped ? `（${m.F.name} ${m.F.texture.level} 被${m.S.name}上限 ${m.S.structure.textureCap} 截断）` : ""}`);
@@ -292,7 +323,8 @@ export function createStyle(data) {
         `[Motifs] ${m.motifs.join(", ")}. ${motifRule(m, true)}`,
         ...(F.frames?.length ? [`[UI frames] ${F.frames.join("; ")}`] : []),
         ...(F.works?.length ? [`[Hero visual] Prefer public-domain ${F.name} originals first (see "Originals" in DESIGN.md), credited with source and license; no filters, texture, or cropped inscriptions.`] : S.works?.length && !m.pure ? [`[Hero visual] ${F.name} has no public-domain originals, so generate the hero with the image prompt. Do not use ${S.name} originals instead: the surface movement owns the visuals.`] : []),
-        `[Motion] ${motion(st, true)}`,
+        `[Motion] ${motion(st, true)}`, ...camera(m, true),
+        `[Icons] ${T.en.icons}`,
         `[Don't] ${m.dont.join(", ")}. Avoid gradient text, default glassmorphic cards, or generic rounded card grids with soft drop shadows.`,
         "[Accessibility]", ...a11y(m, "en"), L.target,
       ].join("\n");
@@ -315,7 +347,8 @@ export function createStyle(data) {
       `【母题】${m.motifs.join("、")}。${motifRule(m)}`,
       ...(F.frames?.length ? [`【界面框式】${F.frames.join("；")}`] : []),
       ...(F.works?.length ? [`【主视觉】优先用${F.name}的公有领域原作（见 DESIGN.md「原作」），写明出处和许可，不加滤镜、不铺质感、不裁题款。`] : S.works?.length && !m.pure ? [`【主视觉】${F.name}没有公有领域原作，主视觉用生图提示词生成；不要拿${S.name}的原作代替，画面归表皮流派管。`] : []),
-      `【动效】${motion(st)}`,
+      `【动效】${motion(st)}`, ...camera(m, false),
+      `【图标】${T.zh.icons}`,
       `【禁止】${m.dont.join("、")}。不要使用渐变文字、默认玻璃卡片、通用圆角阴影卡片网格。`,
       "【无障碍】", ...a11y(m, "zh"), L.target,
     ].join("\n");
@@ -457,7 +490,8 @@ export function createStyle(data) {
       "## Motifs", m.motifs.join(", "), motifRule(m, true), "",
       ...(F.frames?.length ? ["UI frames (apply directly to header bars, card borders, or image frames; omit from image prompts):", ...F.frames.map((x) => `- ${x}`), ""] : []),
       ...originals(m, true),
-      "## Motion", motion(st, true), "",
+      "## Motion", motion(st, true), ...camera(m, true), "",
+      "## Icons", T.en.icons, "",
       "## Don't", ...m.dont.map((d) => `- ${d}`), "- Gradient text, default glassmorphic cards, or generic rounded card grids with soft drop shadows", "",
       "## Accessibility", ...a11y(m, "en"), L.target, "",
       "## Prompts", "", "### Code prompt", "```text", codePrompt(m, "en"), "```", "",
@@ -507,7 +541,8 @@ export function createStyle(data) {
       "## 母题", m.motifs.join("、"), motifRule(m), "",
       ...(F.frames?.length ? ["界面框式（可以直接做成顶栏、卡片边框、图片框，不进生图提示词）：", ...F.frames.map((x) => `- ${x}`), ""] : []),
       ...originals(m),
-      "## 动效", motion(st), "",
+      "## 动效", motion(st), ...camera(m, false), "",
+      "## 图标", T.zh.icons, "",
       "## 禁止", ...m.dont.map((d) => `- ${d}`), "- 渐变文字、默认玻璃卡片、通用圆角阴影卡片网格", "",
       "## 无障碍", ...a11y(m, "zh"), L.target, "",
       "## 提示词", "", "### 写代码用", "```text", codePrompt(m, "zh"), "```", "",

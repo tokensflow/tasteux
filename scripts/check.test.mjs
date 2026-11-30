@@ -59,6 +59,12 @@ const slab = (top) => page(`${base} main { position: relative; z-index: 1; } .sl
 const stamped = page(`${base} .hang { grid-column: 1 / -1; position: relative; }`, `<div class="hang">${art}<svg aria-hidden="true" width="40" height="40" style="position: absolute; left: 10px; top: 10px"><circle r="20" cx="20" cy="20" fill="var(--accent)"/></svg><div style="position: absolute; left: 0; width: 100%; bottom: 12px; height: 6px; background: var(--accent)"></div></div>`);
 // tasteux.com 上的误报：吸顶导航（--bg 底）、移到屏幕外的跳转链接、导航下面的反相区块、收起的 <details> 里的文字，都不能量成压在导航上
 const chrome = page(`${base} .bar { position: fixed; top: 0; left: 0; right: 0; height: 54px; background: var(--bg); z-index: 5; } .skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: var(--bg); } .inv { grid-column: 1 / -1; background: var(--ink); color: var(--bg); padding: 0 16px; } body { padding-top: 0; }`, `<details><summary>More</summary><dl style="background: var(--ink)"><dt style="color: var(--bg)">Hidden term</dt></dl></details>`).replace("<body>", '<body><a class="skip" href="#main">Skip to content</a><div class="bar"></div><div class="inv" style="position: relative; z-index: 6; margin-top: 60px"></div><div class="inv" style="position: absolute; top: 10px; left: 0; right: 0; z-index: 1">Under the header</div>');
+// 滚动镜头：滚到中段才放大撑出视口的元素（首屏量不到）；区块加 overflow-x: clip 就不报
+const zoom = (clip) => page(`${base} .cam { grid-column: 1 / -1; margin-top: 2400px; height: 300px; ${clip ? "overflow-x: clip;" : ""} } .cam div { width: 100%; height: 100%; background: var(--surface); }`, `<section class="cam"><div class="lens"></div></section><script>addEventListener("scroll", () => { document.querySelector(".lens").style.transform = scrollY > 1200 ? "scale(1.4)" : "none"; });</script>`);
+// emoji 字形：↗ 和 ::after 里的 ▶ 要报，→ 和 ✓（不是 Emoji=Yes）不报
+const glyph = (text, after = "") => page(`${base} .go::after { content: "${after}"; }`, `<p class="go">${text}</p>`);
+// 只在滚动驱动动画运行时才压在原作上的卡片：按规则写在 no-preference 里，静止状态下没有压盖，不能报
+const drifting = page(`${base} .hang { grid-column: 1 / -1; margin-bottom: 3000px; } .drift { height: 60px; background: var(--surface); } @media (prefers-reduced-motion: no-preference) { .drift { animation: drift linear both; animation-timeline: scroll(root); } } @keyframes drift { from, to { transform: translateY(140px); } }`, `<div class="hang"><div class="drift">Card</div>${art}</div>`);
 const minimal = page(`${base} .glass { backdrop-filter: blur(8px); background: var(--accent2); }`, `<div class="glass">玻璃</div>`);
 
 async function chromeAvailable() {
@@ -152,6 +158,14 @@ test("browser check passes a page that follows DESIGN.md and fails each broken r
     assert.ok(!failed(await check(dir, "slab-away", slab("3000px"), "--design", design)).has("contrast"));
     const bar = await check(dir, "chrome", chrome, "--design", design);
     assert.ok(!failed(bar).has("contrast"), JSON.stringify(bar.findings.filter((f) => f.check === "contrast"), null, 2));
+    const scrolled = (await check(dir, "zoom", zoom(false), "--design", design)).findings.filter((f) => f.check === "overflow");
+    assert.ok(scrolled.some((f) => f.level === "FAIL" && /While scrolling/.test(f.msg) && f.samples[0].includes("lens")), JSON.stringify(scrolled));
+    assert.ok(!failed(await check(dir, "zoom-clip", zoom(true), "--design", design)).has("overflow"));
+    const emoji = (await check(dir, "emoji", glyph("Try this pair ↗ or → next ✓", "▶"), "--design", design)).findings.find((f) => f.check === "emoji");
+    assert.ok(emoji && emoji.level === "FAIL" && emoji.samples.length === 1 && /↗ U\+2197, ▶ U\+25B6$/.test(emoji.samples[0]), JSON.stringify(emoji));
+    assert.ok(!failed(await check(dir, "emoji-ok", glyph("Next → ← ↑ ↓ ✓ ★ 2026 #1"), "--design", design)).has("emoji"));
+    const drift = await check(dir, "drift", drifting, "--design", design);
+    assert.ok(!failed(drift).has("originals"), JSON.stringify(drift.findings.filter((f) => f.check === "originals")));
     // 原作和图注上压了东西要报；good 页面里铺在底下的质感层不算
     const stamp = (await check(dir, "stamped", stamped, "--design", design)).findings.find((f) => f.check === "originals" && f.level === "FAIL");
     assert.ok(stamp && stamp.samples.includes("main > div.hang > svg over img") && !stamp.samples.some((x) => x.includes("circle")) && stamp.samples.some((x) => x.endsWith("figcaption")), JSON.stringify(stamp));

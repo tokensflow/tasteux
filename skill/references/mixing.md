@@ -9,7 +9,7 @@
 | 栅格、构图、布局规则 | 主流派 | `structure.grid` `structure.composition` `structure.rules` |
 | 字体 | 主流派 | `structure.type` |
 | 圆角、边框、阴影、密度 | 主流派 | `structure.radius` `structure.border` `structure.shadow` `structure.density` |
-| 动效 | 主流派 | `structure.motion` |
+| 动效、滚动镜头 | 主流派 | `structure.motion`（`camera`、`cameraAxis`） |
 | 按钮写法 | 主流派 | `structure.button` |
 | 阅读页变体 | 主流派 | `structure.reading` |
 | 调色板与用色方式 | 副流派 | `palette` `colorUsage` `colorWords` |
@@ -81,3 +81,25 @@
 - **按钮**：`structure.button` 写明这个骨架的按钮怎么用它自己的边框和阴影规则，比如构成主义是实心色块加一个实心箭头块，不是"粗黑线 3–6px"套在按钮外面。任何骨架都不用立体斜面（inset、outset、ridge、groove）、双线边框、内阴影，或描边外再套一圈 outline：这些是 Win95 和早期 Bootstrap 的样子。颜色按第 1 条归副流派。
 - **页面类型**：骨架的布局规则是为展示页写的。阅读页（文档、教程、关于、隐私、条款、文章）用 `structure.reading` 的安静变体：色彩、字体、圆角、边框、按钮、导航和页脚和展示页完全一样，去掉斜带、倾斜标题、碎面这类招牌动作，正文单栏，质感强度减半。招牌动作只在首页和展示页出现，才显得是设计过的；每一页都套一遍，就成了模板。导航和页脚全站一套。
 - **字体加载**：整站只用一种 font-display，每个字体族只请求一次。同一个字体族先用 optional、后用 swap 各加载一次时，页面滚到一半标题会换字体。
+
+## 9. 滚动镜头
+
+展示页可以随滚动做视频式的镜头。怎么动由骨架决定，写在 `structure.motion.camera` 和 `cameraMove`，不要临场判断（依据是 tasteux.com 的 5 张首页预览）：
+
+- `glide`：有中轴或纵深线索的骨架沿自己的轴滑行或推进：装饰艺术沿中轴推向中心再拉回，至上主义沿 28° 对角线滑入，未来主义从左侧冲入带过冲和残影，构成主义沿主轴推进，敦煌沿横带横移。
+- `pullback`：网格类骨架（包豪斯、风格派、极简主义）最多在区块进场时短促拉远，网格本身不动。
+- `split`：立体主义离开时碎面裂开，进场时从交替错位锁回。
+- `jolt`：达达、孟菲斯是跳动不是滑行，用 steps() 一顿一顿地拍上去，不做平滑推拉。
+- `none`：不做镜头（目前没有骨架用它，留给以后）。
+
+规则（mix.mjs 写进 DESIGN.md"动效"）：
+
+- 只在展示页；阅读页和一切要读、要操作的区域静止。元素露出 90% 时落定；比视口高的区块在滚动 60vh 以内落定，用长度区间（`cover 0vh cover 60vh`），`entry` 百分比在长区块上会失效。
+- 幅度上限按方式不同：glide 主视觉景物前 110vh 里 1 → 2.4、标题 1.9 → 1、进场 0.82 → 1 缩放和 ≤ 12vh 位移、开门拉幕最多一屏高；pullback 1.06 → 1、≤ 4vh；split 错开 ≤ 8vh；jolt 旋转 ≤ ±6°。
+- 只动 transform 和 opacity，用 `animation-timeline: scroll()` / `view()` 加 rAF 兜底写 0–1 进度变量。
+- 原作只能缩放和平移（用 `scale`、`translate` 属性），不能淡入淡出：原作不加半透明。
+- 全部包在 `prefers-reduced-motion: no-preference` 里。含运动或缩放子元素的区块加 `overflow-x: clip`（不是 hidden，sticky 子元素要继续工作）；check.mjs 分段滚动整页，任何位置出现横向溢出都报 overflow FAIL。
+
+## 10. 图标
+
+图标一律用内联 SVG。Unicode 里 Emoji=Yes 的字符（↗ ↘ ↔ ↩ ▶ ◀ ✔ ✖ ☀ ⚠ ❤ © ® ™ ⬆ ➡ 等）在 iPhone 上会显示成彩色 emoji 方块，加 U+FE0E 也不可靠；→ ← ↑ ↓ ✓ ★ 不是 Emoji=Yes，可以当文字。check.mjs 的 emoji 检查会报。

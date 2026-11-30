@@ -65,6 +65,10 @@ x-style-mix: "{主.id}+{副.id}"
 
 ## 动效
 {motion.desc}，{duration} {easing}。按下时也要有反馈。用键盘快捷键触发的状态切换不加过渡，遵守 prefers-reduced-motion。
+- 滚动镜头：按 `structure.motion.camera` 和 mixing.md 第 9 条写（写 cameraMove 和对应幅度，none 写不用），后面跟停稳、只动 transform/opacity、原作只缩放平移、减少动态效果时静止、overflow-x: clip 几条。
+
+## 图标
+图标一律用内联 SVG，不用能显示成 emoji 的字符（见 mixing.md 第 10 条）。
 
 ## 禁止
 {主.structure.dont + 副.dont，逐条}

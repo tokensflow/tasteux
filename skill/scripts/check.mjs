@@ -23,7 +23,7 @@ const WIDTHS = [
   { width: 1440, height: 900, mobile: false },
   { width: 390, height: 844, mobile: true },
 ];
-const CHECKS = ["contrast", "radius", "shadow", "gradient", "glass", "palette", "fonts", "overflow", "targets", "structure", "images", "originals", "focus", "motion", "baseline", "buttons", "nav", "texture"];
+const CHECKS = ["contrast", "radius", "shadow", "gradient", "glass", "palette", "fonts", "overflow", "targets", "structure", "images", "originals", "focus", "motion", "baseline", "buttons", "nav", "texture", "emoji"];
 
 // ---------- 参数 ----------
 function parseArgs(argv) {
@@ -470,16 +470,21 @@ function audit(spec) {
     const cap = fig.querySelector("figcaption");
     // 原作和图注上不能压任何东西：在重叠区域的中心点看绘制顺序，画在原作或图注上面的外部元素（装饰、印章、色条、文字）都报
     const over = new Set();
+    // 先粗筛出和原作有重叠的元素，再把原作滚到视口中间、在那个滚动位置重新量两者的位置：滚动驱动的动画会让两次测量之间的变换不一样
     for (const target of [img, cap].filter(Boolean)) {
-      const tr = abs(target);
+      const coarse = abs(target);
       const hit = [];
       for (const el of shown) {
         if (fig.contains(el) || el.contains(fig) || hit.some((x) => x.contains(el))) continue;
-        const r = abs(el);
+        const near = abs(el);
+        if (Math.min(near.right, coarse.right) - Math.max(near.left, coarse.left) < 2 || Math.min(near.bottom, coarse.bottom) - Math.max(near.top, coarse.top) < 2) continue;
+        scrollTo(0, Math.max(0, (coarse.top + coarse.bottom) / 2 - innerHeight / 2));
+        const tr = target.getBoundingClientRect(), r = el.getBoundingClientRect();
         const w = Math.min(r.right, tr.right) - Math.max(r.left, tr.left);
         const h = Math.min(r.bottom, tr.bottom) - Math.max(r.top, tr.top);
-        if (w < 2 || h < 2 || !inView(Math.max(r.left, tr.left) + w / 2)) continue;
-        const stack = stackAt(Math.max(r.left, tr.left) + w / 2, Math.max(r.top, tr.top) + h / 2);
+        const x = Math.max(r.left, tr.left) + w / 2, y = Math.max(r.top, tr.top) + h / 2;
+        if (w < 2 || h < 2 || !inView(x) || y < 0 || y >= innerHeight) continue;
+        const stack = document.elementsFromPoint(x, y);
         const mine = stack.findIndex((n) => n === target || target.contains(n));
         const theirs = stack.findIndex((n) => n === el || el.contains(n));
         if (theirs >= 0 && (mine < 0 || theirs < mine)) hit.push(el), over.add(`${sel(el)} ${t("over", "压在")} ${target === img ? "img" : "figcaption"}`);
@@ -491,6 +496,22 @@ function audit(spec) {
 
   probeStyle.remove();
   scrollTo(0, 0);
+
+  // emoji 字形：Unicode Emoji=Yes 的字符（↗ ▶ ✔ ⚠ © ™ ➡ 等）在 iPhone 上会变成彩色 emoji 方块，加 U+FE0E 也不可靠，一律报。
+  // 数字、# 和 * 虽然也是 Emoji=Yes，但默认按文字显示，不算；→ ← ↑ ↓ ✓ ★ 不是 Emoji=Yes，也不算。量的是渲染出来的文字：文本节点、::before / ::after 的 content、按钮的 value
+  const emojiRe = /(?![0-9#*])\p{Emoji}/gu;
+  const glyphs = [];
+  for (const el of shown) {
+    const texts = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent);
+    for (const pseudo of ["::before", "::after"]) {
+      const c = getComputedStyle(el, pseudo).content;
+      if (c && c !== "none" && c !== "normal") texts.push(c.replace(/^"|"$/g, ""));
+    }
+    if (el.matches("input[type=button], input[type=submit], input[type=reset]")) texts.push(el.value);
+    const found = [...new Set(texts.join(" ").match(emojiRe) ?? [])];
+    if (found.length) glyphs.push(`${sel(el)} ${found.map((c) => `${c} U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")}`).join(", ")}`);
+  }
+  if (glyphs.length) add("emoji", "FAIL", t(`${glyphs.length} elements show emoji-capable characters, which iPhone renders as color emoji; use inline SVG icons (→ ← ↑ ↓ are fine as text)`, `${glyphs.length} 个元素里有会显示成 emoji 的字符，iPhone 上是彩色 emoji 方块；图标改用内联 SVG（→ ← ↑ ↓ 可以当文字用）`), glyphs);
 
   // 页面结构
   if (!document.documentElement.lang) add("structure", "FAIL", t("<html> has no lang", "<html> 没有 lang"));
@@ -584,7 +605,35 @@ async function checkPage(b, target, opts, spec, out, baseline, saved) {
       await shoot(b, file, clip);
       shots.push(file);
     }
-    for (const f of await b.evaluate(audit, { ...spec, mobile: view.mobile })) findings.push({ ...f, width: view.width });
+    // 规则检查在静止状态下量：滚动驱动的镜头按规则只在 prefers-reduced-motion: no-preference 下运行，模拟 reduce 后元素都在落定的位置，
+    // 对比度和原作压盖不会量到动画半途的位置。截图和滚动溢出仍按正常动效
+    await b.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+    const audited = await b.evaluate(audit, { ...spec, mobile: view.mobile });
+    await b.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
+    for (const f of audited) findings.push({ ...f, width: view.width });
+    // 滚动途中的横向溢出：滚动驱动的镜头、视差会在页面中段把元素放大撑出视口，首屏量不到。按半屏一步滚完整页，每一步都量
+    if (!audited.some((f) => f.check === "overflow")) {
+      const wide = await b.evaluate(async () => {
+        const step = Math.max(200, Math.round(innerHeight / 2));
+        const frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        let worst = null;
+        for (let y = 0; y <= document.documentElement.scrollHeight; y += step) {
+          scrollTo(0, y);
+          await frame();
+          const over = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+          if (over > 1 && (!worst || over > worst.over)) {
+            const vw = document.documentElement.clientWidth;
+            const el = [...document.body.querySelectorAll("*")].filter((n) => n.getBoundingClientRect().right > vw + 1).pop();
+            const name = (n) => n ? `${n.tagName.toLowerCase()}${n.id ? `#${n.id}` : n.classList.length ? `.${[...n.classList].slice(0, 2).join(".")}` : ""}` : "?";
+            worst = { over, y: scrollY, el: name(el), parent: name(el?.parentElement) };
+          }
+        }
+        scrollTo(0, 0);
+        await frame();
+        return worst;
+      });
+      if (wide) findings.push({ check: "overflow", level: "FAIL", msg: t(`While scrolling, the page gets ${wide.over}px wider than the viewport (at scrollY ${wide.y}); give sections with scaled children overflow-x: clip`, `滚动到 ${wide.y}px 时页面比视口宽 ${wide.over}px；含缩放子元素的区块加 overflow-x: clip`), samples: [`${wide.parent} > ${wide.el}`], width: view.width });
+    }
     if (!view.mobile) {
       // 键盘焦点：按 Tab 走前 12 个可聚焦元素，每个都要有看得见的焦点环
       const bad = [];

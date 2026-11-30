@@ -20,6 +20,10 @@ for (const s of data.schools) {
   for (const k of req) if (s[k] == null) { console.log(`${s.id}: missing ${k}`); fail++; }
   if (!data.textureKinds[s.texture.kind]) { console.log(`${s.id}: bad texture ${s.texture.kind}`); fail++; }
   if (s.roles.includes("structure")) for (const k of sreq) if (s.structure?.[k] == null) { console.log(`${s.id}: missing structure.${k}`); fail++; }
+  // 滚动镜头：每个骨架都要定 glide / pullback / split / jolt / none；除 none 外都要写镜头怎么动（中英文）
+  const cam = s.structure?.motion;
+  if (cam && !["glide", "pullback", "split", "jolt", "none"].includes(cam.camera)) { console.log(`${s.id}: structure.motion.camera must be glide, pullback, split, jolt or none`); fail++; }
+  if (cam && (cam.camera !== "none") !== Boolean(cam.cameraMove)) { console.log(`${s.id}: structure.motion.cameraMove is required unless camera is "none"`); fail++; }
   // Google Fonts 只请求用得到的字重：只当标题字体的族只要标题字重；document.fonts.check 在多请求的字重没加载时会误报
   const t = s.structure?.type;
   for (const g of t?.google ?? []) {
@@ -34,7 +38,7 @@ for (const s of data.schools) {
   const enReq = [["era"], ["essence"], ["intro"], ["colorUsage"], ["motifs"], ["dont"], ["frames"], ["texture", "desc"], ["works"]];
   const enStruct = [["grid"], ["rules"], ["radius"], ["border"], ["shadow"], ["density"], ["button"], ["reading"], ["dont"], ["motion", "desc"]];
   const get = (o, path) => path.reduce((x, k) => x?.[k], o);
-  const pairs = [...enReq.map((k) => [k, k]), ...(s.roles.includes("structure") ? enStruct.map((k) => [["structure", ...k], ["structure", ...k]]) : [])];
+  const pairs = [...enReq.map((k) => [k, k]), ...(s.roles.includes("structure") ? [...enStruct, ...(cam?.cameraMove ? [["motion", "cameraMove"]] : [])].map((k) => [["structure", ...k], ["structure", ...k]]) : [])];
   for (const [path] of pairs) {
     const zh = get(s, path), v = get(en, path);
     if (v == null) { console.log(`${s.id}: missing i18n.en.${path.join(".")}`); fail++; continue; }

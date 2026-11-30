@@ -148,7 +148,7 @@ test("English DESIGN.md has the Chinese sections in the same order, without Chin
   const heads = (doc) => doc.match(/^#{2,3} .+$/gm);
   const zh = style.designDoc(style.resolve(["constructivism", "ukiyo-e"], "zh"));
   assert.equal(heads(en).length, heads(zh).length);
-  assert.deepEqual(heads(en), ["## Label", "## Thesis", "## Scope", "## Color", "## Typography", "## Layout", "## Page types", "## Texture", "## Motifs", "## Originals", "## Motion", "## Don't", "## Accessibility", "## Prompts", "### Code prompt", "### Image prompt", "## Iteration log"]);
+  assert.deepEqual(heads(en), ["## Label", "## Thesis", "## Scope", "## Color", "## Typography", "## Layout", "## Page types", "## Texture", "## Motifs", "## Originals", "## Motion", "## Icons", "## Don't", "## Accessibility", "## Prompts", "### Code prompt", "### Image prompt", "## Iteration log"]);
   assert.match(en, /font-family: "Oswald", sans-serif;/);
   assert.doesNotMatch(en, /PingFang|Noto Sans SC/);
   // check.mjs 读这三样
@@ -221,6 +221,32 @@ test("the dapple texture is scaled down like the other saturated textures", asyn
     const css = await fs.readFile(new URL(file, import.meta.url), "utf8");
     const k = Number(css.match(/data-texture="dapple"\][^{]*\{[^}]*opacity: calc\(var\(--tex-level\) \* ([\d.]+)\)/)[1]);
     assert.ok(k <= 0.3, `${file}: ${k}`);
+  }
+});
+
+test("each structure decides its scroll camera, and every output says icons are inline SVG", () => {
+  const doc = (S, F, lang = "en") => style.designDoc(style.resolve([S, F], lang), undefined, lang);
+  const cam = (S, lang) => doc(S, "ukiyo-e", lang).match(/^- (?:Scroll camera|滚动镜头)[^\n]*/m)[0];
+  // 来自 tasteux.com 五张预览：装饰艺术沿中轴推进，达达一顿一顿地拍上去，立体主义碎面裂开，包豪斯只拉远
+  assert.match(cam("art-deco"), /\(showcase pages only, glide\): pushes in along the central axis.*2\.4/);
+  assert.match(cam("dada"), /jolt\): clippings are slapped on in steps\(5–7\).*rotation within ±6°/);
+  assert.match(cam("cubism"), /split\): facets split apart on exit/);
+  assert.match(cam("bauhaus"), /pullback\): .*scale 1\.06 → 1/);
+  assert.doesNotMatch(cam("bauhaus"), /2\.4/, "grids never get the big push");
+  assert.match(cam("suprematism", "zh"), /^- 滚动镜头（只在展示页，glide）：沿陡斜的主对角线（约 28°）整体滑入/);
+  const motion = doc("art-deco", "ukiyo-e").split("## Motion")[1].split("\n## ")[0];
+  assert.match(motion, /90% in view.*60vh/);
+  assert.match(motion, /Originals \(figure\[data-original\]\) may only scale and translate.*never fade them/);
+  assert.match(motion, /prefers-reduced-motion: no-preference.*overflow-x: clip/);
+  // 图标：DESIGN.md 和代码提示词都写内联 SVG；除了这条规则本身，输出里没有能显示成 emoji 的字符
+  const emoji = /(?![0-9#*])\p{Emoji}/u;
+  for (const lang of ["en", "zh"]) for (const S of data.schools) for (const F of data.schools) {
+    const m = style.resolve([S.id, F.id], lang);
+    for (const text of [style.designDoc(m, "a bookstore poster", lang), style.codePrompt(m, lang)]) {
+      assert.match(text, /inline SVG|内联 SVG/);
+      const rest = text.split("\n").filter((l) => !/inline SVG|内联 SVG/.test(l)).join("\n");
+      assert.doesNotMatch(rest, emoji, `${S.id}+${F.id} ${lang}: ${rest.match(new RegExp(`.{0,30}${emoji.source}`, "u"))?.[0]}`);
+    }
   }
 });
 
