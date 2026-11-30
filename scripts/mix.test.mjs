@@ -238,14 +238,16 @@ test("each structure decides its scroll camera, and every output says icons are 
   assert.match(motion, /90% in view.*60vh/);
   assert.match(motion, /Originals \(figure\[data-original\]\) may only scale and translate.*never fade them/);
   assert.match(motion, /prefers-reduced-motion: no-preference.*overflow-x: clip/);
-  // 图标：DESIGN.md 和代码提示词都写内联 SVG；除了这条规则本身，输出里没有能显示成 emoji 的字符
+  // 图标：DESIGN.md 和代码提示词都写内联 SVG，输出里没有任何能显示成 emoji 的字符（规则用码位写）
   const emoji = /(?![0-9#*])\p{Emoji}/u;
   for (const lang of ["en", "zh"]) for (const S of data.schools) for (const F of data.schools) {
     const m = style.resolve([S.id, F.id], lang);
     for (const text of [style.designDoc(m, "a bookstore poster", lang), style.codePrompt(m, lang)]) {
       assert.match(text, /inline SVG|内联 SVG/);
-      const rest = text.split("\n").filter((l) => !/inline SVG|内联 SVG/.test(l)).join("\n");
-      assert.doesNotMatch(rest, emoji, `${S.id}+${F.id} ${lang}: ${rest.match(new RegExp(`.{0,30}${emoji.source}`, "u"))?.[0]}`);
+      // 网站工作台会把提示词原样显示出来，所以连这条规则本身也不能写出 emoji 字符
+      assert.doesNotMatch(text, emoji, `${S.id}+${F.id} ${lang}: ${text.match(new RegExp(`.{0,30}${emoji.source}`, "u"))?.[0]}`);
+      assert.match(text, /U\+2194–U\+2199/);
+      assert.match(text, /one scroll per page|一页只有一个滚动/i);
     }
   }
 });

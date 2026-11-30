@@ -23,7 +23,7 @@ const WIDTHS = [
   { width: 1440, height: 900, mobile: false },
   { width: 390, height: 844, mobile: true },
 ];
-const CHECKS = ["contrast", "radius", "shadow", "gradient", "glass", "palette", "fonts", "overflow", "targets", "structure", "images", "originals", "focus", "motion", "baseline", "buttons", "nav", "texture", "emoji"];
+const CHECKS = ["contrast", "radius", "shadow", "gradient", "glass", "palette", "fonts", "overflow", "targets", "structure", "images", "originals", "focus", "motion", "baseline", "buttons", "nav", "texture", "emoji", "scroll"];
 
 // ---------- 参数 ----------
 function parseArgs(argv) {
@@ -512,6 +512,14 @@ function audit(spec) {
     if (found.length) glyphs.push(`${sel(el)} ${found.map((c) => `${c} U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0")}`).join(", ")}`);
   }
   if (glyphs.length) add("emoji", "FAIL", t(`${glyphs.length} elements show emoji-capable characters, which iPhone renders as color emoji; use inline SVG icons (→ ← ↑ ↓ are fine as text)`, `${glyphs.length} 个元素里有会显示成 emoji 的字符，iPhone 上是彩色 emoji 方块；图标改用内联 SVG（→ ← ↑ ↓ 可以当文字用）`), glyphs);
+
+  // 一页一个滚动：main 里自己能竖向滚动的元素会困住滚轮（吸顶舞台、max-height 的 pre）。模态对话框和只横向滚动的代码行除外
+  const traps = shown.filter((el) => {
+    if (!el.closest("main") || el.closest("dialog, [role=dialog], [aria-modal=true]")) return false;
+    const oy = styles.get(el).overflowY;
+    return (oy === "auto" || oy === "scroll") && el.scrollHeight > el.clientHeight + 1;
+  });
+  if (traps.length) add("scroll", "FAIL", t(`${traps.length} elements inside main scroll on their own and trap the wheel; let the content grow with the page (only horizontal code lines and modal dialogs may scroll)`, `main 里有 ${traps.length} 个元素自己滚动，会困住滚轮；让内容随页面变长（只有代码行横向滚动和模态对话框除外）`), traps.map((el) => `${sel(el)} ${el.clientHeight}/${el.scrollHeight}px, overflow-y: ${styles.get(el).overflowY}`));
 
   // 页面结构
   if (!document.documentElement.lang) add("structure", "FAIL", t("<html> has no lang", "<html> 没有 lang"));

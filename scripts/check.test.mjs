@@ -65,6 +65,9 @@ const zoom = (clip) => page(`${base} .cam { grid-column: 1 / -1; margin-top: 240
 const glyph = (text, after = "") => page(`${base} .go::after { content: "${after}"; }`, `<p class="go">${text}</p>`);
 // 只在滚动驱动动画运行时才压在原作上的卡片：按规则写在 no-preference 里，静止状态下没有压盖，不能报
 const drifting = page(`${base} .hang { grid-column: 1 / -1; margin-bottom: 3000px; } .drift { height: 60px; background: var(--surface); } @media (prefers-reduced-motion: no-preference) { .drift { animation: drift linear both; animation-timeline: scroll(root); } } @keyframes drift { from, to { transform: translateY(140px); } }`, `<div class="hang"><div class="drift">Card</div>${art}</div>`);
+// 一页一个滚动：max-height 加 overflow-y: auto 的面板困住滚轮要报；只横向滚动的代码行和模态对话框不报
+const tall = "<p>line</p>".repeat(30);
+const nested = (panel) => page(`${base} .panel { grid-column: 1 / -1; max-height: 120px; overflow-y: auto; overscroll-behavior: contain; } pre { grid-column: 1 / -1; overflow-x: auto; white-space: pre; }`, `${panel ? `<div class="panel">${tall}</div>` : ""}<pre>${"x".repeat(400)}</pre><dialog open style="max-height: 120px; overflow-y: auto">${tall}</dialog>`);
 const minimal = page(`${base} .glass { backdrop-filter: blur(8px); background: var(--accent2); }`, `<div class="glass">玻璃</div>`);
 
 async function chromeAvailable() {
@@ -164,6 +167,9 @@ test("browser check passes a page that follows DESIGN.md and fails each broken r
     const emoji = (await check(dir, "emoji", glyph("Try this pair ↗ or → next ✓", "▶"), "--design", design)).findings.find((f) => f.check === "emoji");
     assert.ok(emoji && emoji.level === "FAIL" && emoji.samples.length === 1 && /↗ U\+2197, ▶ U\+25B6$/.test(emoji.samples[0]), JSON.stringify(emoji));
     assert.ok(!failed(await check(dir, "emoji-ok", glyph("Next → ← ↑ ↓ ✓ ★ 2026 #1"), "--design", design)).has("emoji"));
+    const trap = (await check(dir, "nested", nested(true), "--design", design)).findings.filter((f) => f.check === "scroll");
+    assert.ok(trap.length && trap.every((f) => f.level === "FAIL" && f.samples.length === 1 && f.samples[0].includes("div.panel")), JSON.stringify(trap));
+    assert.ok(!failed(await check(dir, "nested-ok", nested(false), "--design", design)).has("scroll"));
     const drift = await check(dir, "drift", drifting, "--design", design);
     assert.ok(!failed(drift).has("originals"), JSON.stringify(drift.findings.filter((f) => f.check === "originals")));
     // 原作和图注上压了东西要报；good 页面里铺在底下的质感层不算

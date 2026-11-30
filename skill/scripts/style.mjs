@@ -196,14 +196,14 @@ export function createStyle(data) {
       // 字体加载：同一个字体族在不同地方用不同的 font-display 各加载一次，页面滚到一半标题会换字体
       fontLoad: "整站只用一种 font-display（推荐 swap），每个字体族只请求一次：在每个页面的 <head> 里用同一条 Google Fonts 链接加载，并 preconnect fonts.gstatic.com；不要在某个区块或懒加载的模块里再请求一次",
       subject: "{主题：按场景写一个具体画面}",
-      icons: "图标一律用内联 SVG（stroke 或 fill 用 currentColor），不用能显示成 emoji 的字符：↗ ↘ ↔ ↩ ▶ ◀ ✔ ✖ ☀ ⚠ ❤ © ® ™ ⬆ ➡ 这类在 iPhone 上会变成彩色 emoji 方块，加 U+FE0E 也不可靠。→ ← ↑ ↓ ✓ ★ 不在 emoji 列表里，可以当文字用。",
+      icons: "图标一律用内联 SVG（stroke 或 fill 用 currentColor），不用 Unicode 里 Emoji=Yes 的字符（比如 U+00A9, U+00AE, U+203C, U+2049, U+2122, U+2139, U+2194–U+2199, U+21A9, U+21AA, U+25B6, U+25C0, U+2600, U+26A0, U+2714, U+2716, U+2764, U+27A1, U+2B05–U+2B07 里的箭头、播放键、对勾、版权和商标符号）：它们在 iPhone 上会变成彩色 emoji 方块，加 U+FE0E 也不可靠。→ ← ↑ ↓ ✓ ★ 不是 Emoji=Yes，可以当文字用。",
     },
     en: {
       roleWords: "Color names in these layout rules denote semantic roles only: \"black\" lines = --line, \"black\" text = --ink, \"white\" cells = --bg, and \"color\" cells = the accent tokens.",
       target: "- Tap targets: interactive controls on mobile ≥ 32×32px (buttons, nav links, tabs, artwork source links, and carousel dots); inline links within body paragraphs are exempt.",
       fontLoad: "Use a single font-display strategy site-wide (swap recommended) and request each font family only once: load the same Google Fonts stylesheet in the <head> of every page with a preconnect to fonts.gstatic.com, and never re-request a family inside a section or lazy-loaded module",
       subject: "{subject: one concrete scene for this use}",
-      icons: "Icons are always inline SVG (stroke or fill in currentColor), never emoji-capable characters: ↗ ↘ ↔ ↩ ▶ ◀ ✔ ✖ ☀ ⚠ ❤ © ® ™ ⬆ ➡ and the like turn into color emoji squares on iPhone, and U+FE0E does not reliably prevent it. → ← ↑ ↓ ✓ ★ are not emoji-capable and may stay as text.",
+      icons: "Icons are always inline SVG (stroke or fill in currentColor), never characters that are Emoji=Yes in Unicode (for example the arrows, play buttons, check marks, copyright and trademark signs in U+00A9, U+00AE, U+203C, U+2049, U+2122, U+2139, U+2194–U+2199, U+21A9, U+21AA, U+25B6, U+25C0, U+2600, U+26A0, U+2714, U+2716, U+2764, U+27A1, U+2B05–U+2B07): iPhone renders them as color emoji squares, and U+FE0E does not reliably prevent it. → ← ↑ ↓ ✓ ★ are not Emoji=Yes and may stay as text.",
     },
   };
   // 全大写、窄体只对拉丁字母有意义；中文大标题的做法写死，免得各自发挥。英文输出不写中文排版
@@ -291,11 +291,13 @@ export function createStyle(data) {
   function pageTypes(st, en) {
     if (en) return [
       "- Showcase pages (home, landing pages, portfolios, and movement showcases): apply every layout rule above.",
+      "- One scroll per page: nothing inside main scrolls on its own (no overflow-y: auto or scroll with a max-height, no overscroll-behavior: contain panels that trap the wheel). Let tall content grow with the page; only horizontal scrolling of code lines and modal dialogs are exempt.",
       `- Reading pages (docs, guides, about, privacy, terms, and articles): keep the same color tokens, typography, corner radius, borders, and button styles as showcase pages; ${lc(st.reading)}. Use a single column of 60–75 characters per line (35–45 for Chinese), cut texture strength in half, and never layer hero art or ornament over body text.`,
       "- Consistent chrome site-wide: keep the same navigation and footer items, order, and wording across every page (translated only between locales).",
     ];
     return [
       "- 展示页（首页、落地页、作品或流派展示页）：用上面全部布局规则。",
+      "- 一页只有一个滚动：main 里的元素不自己滚动（不用 overflow-y: auto / scroll 配 max-height，也不用 overscroll-behavior: contain 把滚轮困住），长内容随页面一起变长；只有代码行的横向滚动和模态对话框除外。",
       `- 阅读页（文档、教程、关于、隐私、条款、文章）：色彩、字体、圆角、边框、按钮和展示页完全一样；${st.reading}。正文单栏，每行 35–45 个汉字或 60–75 个字母，质感强度减半，主视觉和装饰不压正文。`,
       "- 导航和页脚全站一套：同样的条目、顺序和写法，只在各语言版本里翻译。",
     ];

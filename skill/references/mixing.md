@@ -80,6 +80,7 @@
 
 - **按钮**：`structure.button` 写明这个骨架的按钮怎么用它自己的边框和阴影规则，比如构成主义是实心色块加一个实心箭头块，不是"粗黑线 3–6px"套在按钮外面。任何骨架都不用立体斜面（inset、outset、ridge、groove）、双线边框、内阴影，或描边外再套一圈 outline：这些是 Win95 和早期 Bootstrap 的样子。颜色按第 1 条归副流派。
 - **页面类型**：骨架的布局规则是为展示页写的。阅读页（文档、教程、关于、隐私、条款、文章）用 `structure.reading` 的安静变体：色彩、字体、圆角、边框、按钮、导航和页脚和展示页完全一样，去掉斜带、倾斜标题、碎面这类招牌动作，正文单栏，质感强度减半。招牌动作只在首页和展示页出现，才显得是设计过的；每一页都套一遍，就成了模板。导航和页脚全站一套。
+- **一页一个滚动**：main 里的元素不自己滚动（不用 overflow-y: auto / scroll 配 max-height，也不用 overscroll-behavior: contain），只有代码行横向滚动和模态对话框除外；check.mjs 的 scroll 检查会报。
 - **字体加载**：整站只用一种 font-display，每个字体族只请求一次。同一个字体族先用 optional、后用 swap 各加载一次时，页面滚到一半标题会换字体。
 
 ## 9. 滚动镜头
@@ -102,4 +103,4 @@
 
 ## 10. 图标
 
-图标一律用内联 SVG。Unicode 里 Emoji=Yes 的字符（↗ ↘ ↔ ↩ ▶ ◀ ✔ ✖ ☀ ⚠ ❤ © ® ™ ⬆ ➡ 等）在 iPhone 上会显示成彩色 emoji 方块，加 U+FE0E 也不可靠；→ ← ↑ ↓ ✓ ★ 不是 Emoji=Yes，可以当文字。check.mjs 的 emoji 检查会报。
+图标一律用内联 SVG。Unicode 里 Emoji=Yes 的字符（比如 U+00A9, U+00AE, U+203C, U+2049, U+2122, U+2139, U+2194–U+2199, U+21A9, U+21AA, U+25B6, U+25C0, U+2600, U+26A0, U+2714, U+2716, U+2764, U+27A1, U+2B05–U+2B07）在 iPhone 上会显示成彩色 emoji 方块，加 U+FE0E 也不可靠；→ ← ↑ ↓ ✓ ★ 不是 Emoji=Yes，可以当文字。check.mjs 的 emoji 检查会报。
