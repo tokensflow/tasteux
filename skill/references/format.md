@@ -1,6 +1,6 @@
 # 输出格式（手算时用）
 
-`scripts/mix.mjs` 按这份格式输出。没有 Node、需要手算时，照这里逐项填写。
+`scripts/mix.mjs --lang zh` 按这份格式输出（不带 `--lang` 时输出英文版，节名见 SKILL.md）。没有 Node、需要手算时，照这里逐项填写。
 
 ## 1. 展签
 

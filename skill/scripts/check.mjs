@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// 在真实浏览器里按 DESIGN.md 检查页面：1440px 和 390px 截图，加上对比度、圆角、阴影、配色、字体、溢出、焦点环、减少动态效果和 SEO 保留检查。
-// 用法：node scripts/check.mjs <网址或 HTML 文件>... [--design DESIGN.md | --mix 主+副] [--out 截图目录]
-//       [--ignore 选择器] [--shot 选择器]... [--save-baseline 基线.json | --baseline 基线.json] [--allow radius,shadow,...] [--json]
+// Checks pages against DESIGN.md in a real browser: screenshots at 1440px and 390px, plus contrast, radius, shadow, palette, fonts, overflow, focus rings, reduced motion and an SEO baseline.
+// Usage: node scripts/check.mjs <url or HTML file>... [--design DESIGN.md | --mix structure+surface] [--out dir]
+//        [--ignore selector] [--shot selector]... [--save-baseline file.json | --baseline file.json] [--allow radius,shadow,...] [--lang en|zh] [--json]
+// Reports in English; a Chinese DESIGN.md (mix.mjs --lang zh) or --lang zh switches the report to Chinese.
 // 一次可以查多个页面（每个页面模板一个网址）；基线按页面路径分开存在同一个文件里，--save-baseline 只覆盖这次查的页面。
 // --ignore：DESIGN.md 不管的区域（比如展示别的风格的展品），不检查；DESIGN.md"适用范围"里"检查时排除：`选择器`"会自动读取。
 // 每个页面最多 90 秒（STYLE_MIX_PAGE_TIMEOUT 秒数可改），超时、被杀或退出时一并杀掉 Chrome。
@@ -14,6 +15,10 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { linearRgb, resolve } from "./mix.mjs";
 
+// 报告语言：英文优先；中文 DESIGN.md 或 --lang zh 时用中文
+let ZH = false;
+const t = (en, zh) => (ZH ? zh : en);
+
 const WIDTHS = [
   { width: 1440, height: 900, mobile: false },
   { width: 390, height: 844, mobile: true },
@@ -24,7 +29,7 @@ const CHECKS = ["contrast", "radius", "shadow", "gradient", "glass", "palette", 
 function parseArgs(argv) {
   const opts = { allow: new Set(), ignore: [], shots: [], targets: [] };
   const take = (i) => {
-    if (argv[i + 1] == null) throw new Error(`${argv[i]} 需要一个值`);
+    if (argv[i + 1] == null) throw new Error(t(`${argv[i]} needs a value`, `${argv[i]} 需要一个值`));
     return argv[i + 1];
   };
   for (let i = 0; i < argv.length; i++) {
@@ -35,15 +40,18 @@ function parseArgs(argv) {
     else if (a === "--out") opts.out = take(i++);
     else if (a === "--baseline") opts.baseline = take(i++);
     else if (a === "--ignore") opts.ignore.push(take(i++));
+    else if (a === "--lang") opts.lang = take(i++);
     else if (a === "--min-target") opts.minTarget = Number(take(i++));
     else if (a === "--shot") opts.shots.push(take(i++));
     else if (a === "--save-baseline") opts.saveBaseline = take(i++);
     else if (a === "--allow") take(i++).split(",").forEach((x) => opts.allow.add(x.trim()));
-    else if (a.startsWith("--")) throw new Error(`不认识的参数：${a}`);
+    else if (a.startsWith("--")) throw new Error(t(`Unknown option: ${a}`, `不认识的参数：${a}`));
     else opts.targets.push(a);
   }
-  if (!opts.targets.length) throw new Error("用法：node scripts/check.mjs <网址或 HTML 文件>... [--design DESIGN.md | --mix 主+副] [--out 目录] [--ignore 选择器] [--shot 选择器] [--save-baseline 文件 | --baseline 文件] [--allow 项目] [--min-target 32] [--json]");
-  for (const x of opts.allow) if (!CHECKS.includes(x)) throw new Error(`--allow 只接受：${CHECKS.join(", ")}`);
+  if (opts.lang && !["en", "zh"].includes(opts.lang)) throw new Error("--lang accepts en or zh");
+  if (opts.lang) ZH = opts.lang === "zh";
+  if (!opts.targets.length) throw new Error(t("Usage: node scripts/check.mjs <url or HTML file>... [--design DESIGN.md | --mix structure+surface] [--out dir] [--ignore selector] [--shot selector] [--save-baseline file | --baseline file] [--allow checks] [--min-target 32] [--lang en|zh] [--json]", "用法：node scripts/check.mjs <网址或 HTML 文件>... [--design DESIGN.md | --mix 主+副] [--out 目录] [--ignore 选择器] [--shot 选择器] [--save-baseline 文件 | --baseline 文件] [--allow 项目] [--min-target 32] [--lang zh] [--json]"));
+  for (const x of opts.allow) if (!CHECKS.includes(x)) throw new Error(t(`--allow accepts only: ${CHECKS.join(", ")}`, `--allow 只接受：${CHECKS.join(", ")}`));
   return opts;
 }
 
@@ -52,14 +60,16 @@ function parseArgs(argv) {
 async function readMix(opts) {
   const file = opts.design ?? (existsSync("DESIGN.md") ? "DESIGN.md" : null);
   const text = file ? await fs.readFile(file, "utf8") : "";
+  // 没给 --lang 时跟着 DESIGN.md 的语言：中文版（mix.mjs --lang zh，或旧版）有中文的"适用范围"或"无障碍"一节
+  if (!opts.lang) ZH = /^## (?:适用范围|无障碍)$/m.test(text);
   // 中文和英文 DESIGN.md（mix.mjs --lang en）各有一种写法
   const scope = text.match(/^(?:检查时排除：|Exclude from checks:)(.+)$/m);
   if (scope) opts.ignore.push(...[...scope[1].matchAll(/`([^`]+)`/g)].map((x) => x[1]));
   opts.minTarget ??= Number(text.match(/(?:点按目标：|Tap targets:)[^\n]*?≥\s*(\d+)/)?.[1] ?? 24);
   if (opts.mix) return opts.mix.split("+");
-  if (!file) throw new Error("没有找到 DESIGN.md；用 --design 指定，或用 --mix 主+副");
+  if (!file) throw new Error(t("No DESIGN.md found; pass --design, or --mix structure+surface", "没有找到 DESIGN.md；用 --design 指定，或用 --mix 主+副"));
   const hit = text.match(/^x-style-mix:\s*"?([a-z-]+)\+([a-z-]+)"?/m) ?? text.match(/<!--\s*style-mix:\s*([a-z-]+)\+([a-z-]+)/);
-  if (!hit) throw new Error(`${file} 不是 style-mix 生成的（缺少 x-style-mix）；用 --mix 主+副 指定组合`);
+  if (!hit) throw new Error(t(`${file} was not generated by style-mix (no x-style-mix); pass the mix with --mix structure+surface`, `${file} 不是 style-mix 生成的（缺少 x-style-mix）；用 --mix 主+副 指定组合`));
   return [hit[1], hit[2]];
 }
 
@@ -97,7 +107,7 @@ function findChrome() {
     return readdirSync(dir).flatMap((d) => [path.join(dir, d, "chrome"), path.join(dir, d, "chrome-linux/chrome"), path.join(dir, d, "chrome-linux64/chrome")]);
   });
   const hit = [...fixed, ...bundled].find((p) => p && existsSync(p));
-  if (!hit) throw new Error("找不到 Chrome / Chromium / Edge；安装一个，或用 CHROME_PATH 指定路径");
+  if (!hit) throw new Error(t("Chrome / Chromium / Edge not found; install one, or set CHROME_PATH", "找不到 Chrome / Chromium / Edge；安装一个，或用 CHROME_PATH 指定路径"));
   return hit;
 }
 
@@ -115,10 +125,10 @@ async function launch() {
     await new Promise((r) => setTimeout(r, 100));
     port = (await fs.readFile(path.join(dir, "DevToolsActivePort"), "utf8").catch(() => "")).split("\n")[0];
   }
-  if (!port) throw new Error("Chrome 没有启动；容器里可以设 STYLE_MIX_NO_SANDBOX=1 再试");
+  if (!port) throw new Error(t("Chrome did not start; in a container, retry with STYLE_MIX_NO_SANDBOX=1", "Chrome 没有启动；容器里可以设 STYLE_MIX_NO_SANDBOX=1 再试"));
   const page = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === "page");
   const ws = new WebSocket(page.webSocketDebuggerUrl);
-  await new Promise((r, j) => { ws.onopen = r; ws.onerror = () => j(new Error("连不上 Chrome DevTools")); });
+  await new Promise((r, j) => { ws.onopen = r; ws.onerror = () => j(new Error(t("Cannot connect to Chrome DevTools", "连不上 Chrome DevTools"))); });
   let id = 0;
   const pending = new Map();
   const waiters = [];
@@ -134,13 +144,13 @@ async function launch() {
   });
   const event = (name, ms = 30000) => new Promise((res, rej) => {
     // unref：报错退出时不用再空等这个计时器（页面打不开时 load 永远不会来，以前要多等 30 秒才退出）
-    const timer = setTimeout(() => rej(new Error(`等待 ${name} 超时`)), ms).unref();
+    const timer = setTimeout(() => rej(new Error(t(`Timed out waiting for ${name}`, `等待 ${name} 超时`))), ms).unref();
     const listen = (msg) => (msg.method === name ? (clearTimeout(timer), res(msg.params)) : waiters.push(listen));
     waiters.push(listen);
   });
   const evaluate = async (fn, arg) => {
     const r = await send("Runtime.evaluate", { expression: `(${fn})(${JSON.stringify(arg ?? null)})`, returnByValue: true, awaitPromise: true });
-    if (r.exceptionDetails) throw new Error(`页面脚本出错：${r.exceptionDetails.exception?.description ?? r.exceptionDetails.text}`);
+    if (r.exceptionDetails) throw new Error(`${t("Page script error: ", "页面脚本出错：")}${r.exceptionDetails.exception?.description ?? r.exceptionDetails.text}`);
     return r.result.value;
   };
   const close = async () => { ws.close(); kill(); await fs.rm(dir, { recursive: true, force: true }).catch(() => {}); };
@@ -155,7 +165,7 @@ async function open(b, url, view, reduceMotion = false) {
   const { errorText } = await b.send("Page.navigate", { url });
   if (errorText) {
     loaded.catch(() => {}); // 错误页不会再触发 load，不等它
-    throw new Error(`打不开 ${url}：${errorText}`);
+    throw new Error(t(`Cannot open ${url}: ${errorText}`, `打不开 ${url}：${errorText}`));
   }
   await loaded;
   await b.evaluate(() => document.fonts.ready.then(() => new Promise((r) => setTimeout(r, 600))));
@@ -200,12 +210,13 @@ const loadImages = (b, selector) => b.evaluate(async (s) => {
   await Promise.all(imgs.map((img) => img.decode?.().catch(() => {})));
   scrollTo(0, 0);
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-  return imgs.filter((img) => img.currentSrc && (!img.complete || img.naturalWidth === 0)).map((img) => `${img.currentSrc.slice(0, 120)}${img.complete ? "" : "（10 秒内没加载完）"}`);
-}, selector);
+  return imgs.filter((img) => img.currentSrc && (!img.complete || img.naturalWidth === 0)).map((img) => [img.currentSrc.slice(0, 120), img.complete]);
+}, selector).then((list) => list.map(([src, done]) => `${src}${done ? "" : t(" (not loaded within 10 s)", "（10 秒内没加载完）")}`));
 
 // ---------- 页面里运行的检查（浏览器上下文，不能用外部变量） ----------
 function audit(spec) {
   const out = [];
+  const t = (en, zh) => (spec.zh ? zh : en);
   const add = (check, level, msg, samples = []) => out.push({ check, level, msg, samples: [...new Set(samples)].slice(0, 5) });
   const sel = (el) => {
     let s = el.tagName.toLowerCase();
@@ -271,10 +282,10 @@ function audit(spec) {
     const size = parseFloat(cs.fontSize);
     const large = size >= 24 || (size >= 18.66 && Number(cs.fontWeight) >= 700);
     const r = ratio(color, bg);
-    if (r < (large ? 3 : 4.5)) lowContrast.push(`${sel(el)}「${el.textContent.trim().slice(0, 16)}」${r.toFixed(2)}:1（需要 ${large ? 3 : 4.5}）`);
+    if (r < (large ? 3 : 4.5)) lowContrast.push(t(`${sel(el)} "${el.textContent.trim().slice(0, 16)}" ${r.toFixed(2)}:1 (needs ${large ? 3 : 4.5})`, `${sel(el)}「${el.textContent.trim().slice(0, 16)}」${r.toFixed(2)}:1（需要 ${large ? 3 : 4.5}）`));
   }
-  if (lowContrast.length) add("contrast", "FAIL", `${lowContrast.length} 处文字对比度不够`, lowContrast);
-  if (unknown) add("contrast", "WARN", `${unknown} 处文字压在图片或渐变上，没法自动算对比度，请看截图`);
+  if (lowContrast.length) add("contrast", "FAIL", t(`${lowContrast.length} text elements lack contrast`, `${lowContrast.length} 处文字对比度不够`), lowContrast);
+  if (unknown) add("contrast", "WARN", t(`${unknown} text elements sit on an image or gradient; contrast cannot be computed, check the screenshots`, `${unknown} 处文字压在图片或渐变上，没法自动算对比度，请看截图`));
 
   // 圆角：只允许 0，或者整个元素就是一个圆 / 胶囊（几何图形）
   const rounded = shown.filter((el) => {
@@ -287,7 +298,7 @@ function audit(spec) {
     const max = Math.max(...radii);
     return max > 0.5 && max < Math.min(r.width, r.height) / 2 - 1;
   });
-  if (rounded.length) add("radius", "FAIL", `${rounded.length} 个元素用了圆角，骨架规定：${spec.radiusText}`, rounded.map((el) => `${sel(el)} border-radius: ${styles.get(el).borderRadius}`));
+  if (rounded.length) add("radius", "FAIL", t(`${rounded.length} elements are rounded; the structure says: ${spec.radiusText}`, `${rounded.length} 个元素用了圆角，骨架规定：${spec.radiusText}`), rounded.map((el) => `${sel(el)} border-radius: ${styles.get(el).borderRadius}`));
 
   // 阴影
   const splitShadow = (s) => s.split(/,(?![^(]*\))/).map((x) => x.replace(/rgba?\([^)]*\)/, "").trim());
@@ -303,7 +314,7 @@ function audit(spec) {
       if (bad) shadows.push(`${sel(el)} ${prop}: ${value}`);
     }
   }
-  if (shadows.length) add("shadow", "FAIL", `${shadows.length} 处阴影不合规定：${spec.shadowText}`, shadows);
+  if (shadows.length) add("shadow", "FAIL", t(`${shadows.length} shadows break the rule: ${spec.shadowText}`, `${shadows.length} 处阴影不合规定：${spec.shadowText}`), shadows);
 
   // 按钮：立体斜面（inset/outset/ridge/groove）、双线、内阴影、描边外再套一圈负 offset 的 outline，都是 Win95 / 早期 Bootstrap 的样子，不属于任何骨架的按钮写法
   // 内阴影只在做成立体或内框时算：多层、带模糊或扩展、两个方向都偏移；单边的 inset 0 -2px 0 是选中下划线，不算
@@ -318,9 +329,9 @@ function audit(spec) {
     const styled = [cs.borderTopStyle, cs.borderRightStyle, cs.borderBottomStyle, cs.borderLeftStyle].find((x) => ["inset", "outset", "ridge", "groove", "double"].includes(x));
     if (styled) bevel.push(`${sel(el)} border-style: ${styled}`);
     else if (insetFrame(cs.boxShadow)) bevel.push(`${sel(el)} box-shadow: ${cs.boxShadow}`);
-    else if (parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== "none" && cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0 && parseFloat(cs.outlineOffset) < 0) bevel.push(`${sel(el)} 描边内又套一圈 outline`);
+    else if (parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== "none" && cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0 && parseFloat(cs.outlineOffset) < 0) bevel.push(t(`${sel(el)} has an outline inside its border`, `${sel(el)} 描边内又套一圈 outline`));
   }
-  if (bevel.length) add("buttons", "FAIL", `${bevel.length} 个按钮做成了立体或双层边框，按 DESIGN.md"布局"里的按钮写法做`, bevel);
+  if (bevel.length) add("buttons", "FAIL", t(`${bevel.length} buttons are bevelled or double-bordered; follow the Buttons line in the DESIGN.md Layout section`, `${bevel.length} 个按钮做成了立体或双层边框，按 DESIGN.md"布局"里的按钮写法做`), bevel);
 
   // 质感平铺（"检查时排除"的区域也查：接缝在哪种风格里都是瑕疵）：SVG feTurbulence 的滤镜区域默认比图块大 10%–20%，stitchTiles 接不上，每个图块边上一道竖缝
   const seams = new Set();
@@ -337,16 +348,16 @@ function audit(spec) {
       }
     }
   }
-  if (seams.size) add("texture", "FAIL", "质感图块平铺有接缝：feTurbulence 要 stitchTiles=\"stitch\"，滤镜区域设成 x=0 y=0 width=100% height=100%（用 references/textures.css）", [...seams]);
+  if (seams.size) add("texture", "FAIL", t("Texture tiles show seams: feTurbulence needs stitchTiles=\"stitch\" and a filter region of x=0 y=0 width=100% height=100% (use references/textures.css)", "质感图块平铺有接缝：feTurbulence 要 stitchTiles=\"stitch\"，滤镜区域设成 x=0 y=0 width=100% height=100%（用 references/textures.css）"), [...seams]);
 
   // 渐变文字、玻璃卡片、渐变背景
   const gradText = shown.filter((el) => { const cs = styles.get(el); return (cs.backgroundClip === "text" || cs.webkitBackgroundClip === "text") && cs.backgroundImage.includes("gradient"); });
-  if (gradText.length) add("gradient", "FAIL", "用了渐变文字", gradText.map(sel));
+  if (gradText.length) add("gradient", "FAIL", t("Gradient text", "用了渐变文字"), gradText.map(sel));
   const glass = shown.filter((el) => { const v = styles.get(el).backdropFilter; return v && v !== "none"; });
-  if (glass.length) add("glass", "FAIL", "用了 backdrop-filter 玻璃效果", glass.map(sel));
+  if (glass.length) add("glass", "FAIL", t("backdrop-filter glass effect", "用了 backdrop-filter 玻璃效果"), glass.map(sel));
   if (spec.gradients) {
     const grads = shown.filter((el) => !inArt(el) && /gradient\(/.test(styles.get(el).backgroundImage));
-    if (grads.length) add("gradient", "WARN", "禁止里有渐变，这些元素用了渐变背景；是质感层就忽略", grads.map(sel));
+    if (grads.length) add("gradient", "WARN", t("Don't bans gradients and these elements have gradient backgrounds; ignore if it is the texture layer", "禁止里有渐变，这些元素用了渐变背景；是质感层就忽略"), grads.map(sel));
   }
 
   // 配色：页面上实际出现的颜色都应该来自调色板
@@ -369,32 +380,32 @@ function audit(spec) {
       bucket.get(key).push(`${sel(el)} ${where}`);
     }
   }
-  for (const [name, where] of extra) add("palette", "FAIL", `用了 --${name}，骨架只允许 ${spec.slots} 个强调色`, where);
-  if (off.size) add("palette", "WARN", `${off.size} 种颜色不在调色板里（插图请放进 svg / picture 或加 data-art）`, [...off].sort((a, b) => b[1].length - a[1].length).map(([c, w]) => `${c} × ${w.length}，如 ${w[0]}`));
+  for (const [name, where] of extra) add("palette", "FAIL", t(`Uses --${name}; the structure allows only ${spec.slots} accent colors`, `用了 --${name}，骨架只允许 ${spec.slots} 个强调色`), where);
+  if (off.size) add("palette", "WARN", t(`${off.size} colors are not in the palette (put illustrations in svg / picture or add data-art)`, `${off.size} 种颜色不在调色板里（插图请放进 svg / picture 或加 data-art）`), [...off].sort((a, b) => b[1].length - a[1].length).map(([c, w]) => t(`${c} × ${w.length}, e.g. ${w[0]}`, `${c} × ${w.length}，如 ${w[0]}`)));
   const root = getComputedStyle(document.documentElement);
   const missing = ["--bg", "--ink", "--accent"].filter((v) => !root.getPropertyValue(v).trim());
-  if (missing.length) add("palette", "WARN", `根元素上没有 ${missing.join("、")}，颜色可能是写死的`);
+  if (missing.length) add("palette", "WARN", t(`The root element has no ${missing.join(", ")}; colors may be hard-coded`, `根元素上没有 ${missing.join("、")}，颜色可能是写死的`));
 
   // 字体
   const first = (f) => f.split(",")[0].trim().replace(/^["']|["']$/g, "");
   const h1 = document.querySelector("h1");
-  if (h1 && first(getComputedStyle(h1).fontFamily) !== spec.display) add("fonts", "WARN", `h1 的字体是 ${first(getComputedStyle(h1).fontFamily)}，DESIGN.md 是 ${spec.display}`);
-  if (first(getComputedStyle(document.body).fontFamily) !== spec.body) add("fonts", "WARN", `正文字体是 ${first(getComputedStyle(document.body).fontFamily)}，DESIGN.md 是 ${spec.body}`);
+  if (h1 && first(getComputedStyle(h1).fontFamily) !== spec.display) add("fonts", "WARN", t(`h1 is set in ${first(getComputedStyle(h1).fontFamily)}; DESIGN.md says ${spec.display}`, `h1 的字体是 ${first(getComputedStyle(h1).fontFamily)}，DESIGN.md 是 ${spec.display}`));
+  if (first(getComputedStyle(document.body).fontFamily) !== spec.body) add("fonts", "WARN", t(`Body text is set in ${first(getComputedStyle(document.body).fontFamily)}; DESIGN.md says ${spec.body}`, `正文字体是 ${first(getComputedStyle(document.body).fontFamily)}，DESIGN.md 是 ${spec.body}`));
   // 页面声明了这个字体族时，只要有一个字重加载成功就算加载了；不能用 document.fonts.check，它按 400 去配，没用到的字重没加载也会误报
   const faces = [...document.fonts];
   const loaded = (f) => { const mine = faces.filter((x) => first(x.family) === f); return !mine.length || mine.some((x) => x.status === "loaded"); };
-  for (const f of new Set([spec.display, spec.body])) if (!loaded(f)) add("fonts", "WARN", `${f} 没有加载成功，页面用的是回退字体`);
+  for (const f of new Set([spec.display, spec.body])) if (!loaded(f)) add("fonts", "WARN", t(`${f} did not load; the page uses a fallback font`, `${f} 没有加载成功，页面用的是回退字体`));
   // 同一个字体族用两种 font-display 各加载了一次：先到的那次没赶上，后到的那次换上来，滚到一半标题就换字体
   for (const f of new Set(faces.map((x) => first(x.family)))) {
     const ways = new Set(faces.filter((x) => first(x.family) === f).map((x) => x.display));
-    if (ways.size > 1) add("fonts", "FAIL", `${f} 用 ${[...ways].join(" 和 ")} 两种 font-display 各加载了一次，整站只能用一种`);
+    if (ways.size > 1) add("fonts", "FAIL", t(`${f} is loaded twice, with font-display ${[...ways].join(" and ")}; use one value site-wide`, `${f} 用 ${[...ways].join(" 和 ")} 两种 font-display 各加载了一次，整站只能用一种`));
   }
 
   // 横向溢出
   const vw = document.documentElement.clientWidth;
   if (document.documentElement.scrollWidth > vw + 1) {
     const wide = shown.filter((el) => el.getBoundingClientRect().right > vw + 1 && !el.parentElement.closest("[style*='overflow'], pre, table")).slice(0, 5);
-    add("overflow", "FAIL", `页面比视口宽 ${document.documentElement.scrollWidth - vw}px，出现横向滚动`, wide.map(sel));
+    add("overflow", "FAIL", t(`The page is ${document.documentElement.scrollWidth - vw}px wider than the viewport and scrolls sideways`, `页面比视口宽 ${document.documentElement.scrollWidth - vw}px，出现横向滚动`), wide.map(sel));
   }
 
   // 点按目标（只在手机宽度）
@@ -413,7 +424,7 @@ function audit(spec) {
       const r = el.getBoundingClientRect();
       return !inline(el) && (r.width < min - 0.5 || r.height < min - 0.5);
     });
-    if (small.length) add("targets", "FAIL", `${small.length} 个可点元素小于 ${min}×${min}px（正文句子里的行内链接不算）`, small.map((el) => `${sel(el)} ${Math.round(el.getBoundingClientRect().width)}×${Math.round(el.getBoundingClientRect().height)}`));
+    if (small.length) add("targets", "FAIL", t(`${small.length} tap targets are smaller than ${min}×${min}px (inline links inside body sentences are exempt)`, `${small.length} 个可点元素小于 ${min}×${min}px（正文句子里的行内链接不算）`), small.map((el) => `${sel(el)} ${Math.round(el.getBoundingClientRect().width)}×${Math.round(el.getBoundingClientRect().height)}`));
   }
 
   // 原作：<figure data-original> 里的画不加滤镜、混合模式、半透明，要有写明出处的图注
@@ -427,18 +438,18 @@ function audit(spec) {
       if (cs.mixBlendMode !== "normal") bad.push(`mix-blend-mode: ${cs.mixBlendMode}`);
       if (Number(cs.opacity) < 1) bad.push(`opacity: ${cs.opacity}`);
     }
-    if (bad.length) add("originals", "FAIL", "原作被加了滤镜、混合模式或半透明", [`${sel(fig)} ${bad.join("；")}`]);
+    if (bad.length) add("originals", "FAIL", t("An original has a filter, blend mode or transparency", "原作被加了滤镜、混合模式或半透明"), [`${sel(fig)} ${bad.join(t("; ", "；"))}`]);
     const cap = fig.querySelector("figcaption");
-    if (!cap || !cap.querySelector("a[href]")) add("originals", "FAIL", "原作没有带出处链接的图注（figcaption 里写作者、标题、收藏方、许可并链接出处）", [sel(fig)]);
+    if (!cap || !cap.querySelector("a[href]")) add("originals", "FAIL", t("An original has no caption with a source link (figcaption: artist, title, collection, license, linked to the source)", "原作没有带出处链接的图注（figcaption 里写作者、标题、收藏方、许可并链接出处）"), [sel(fig)]);
   }
 
   // 页面结构
-  if (!document.documentElement.lang) add("structure", "FAIL", "<html> 没有 lang");
-  if (!document.title.trim()) add("structure", "WARN", "没有 <title>");
+  if (!document.documentElement.lang) add("structure", "FAIL", t("<html> has no lang", "<html> 没有 lang"));
+  if (!document.title.trim()) add("structure", "WARN", t("No <title>", "没有 <title>"));
   const h1s = document.querySelectorAll("h1").length;
-  if (h1s !== 1) add("structure", "WARN", `有 ${h1s} 个 h1，通常应该正好 1 个`);
+  if (h1s !== 1) add("structure", "WARN", t(`${h1s} h1 elements; there should usually be exactly 1`, `有 ${h1s} 个 h1，通常应该正好 1 个`));
   const noAlt = [...document.images].filter((img) => !img.hasAttribute("alt"));
-  if (noAlt.length) add("structure", "WARN", `${noAlt.length} 张图片没有 alt`, noAlt.map(sel));
+  if (noAlt.length) add("structure", "WARN", t(`${noAlt.length} images have no alt`, `${noAlt.length} 张图片没有 alt`), noAlt.map(sel));
   return out;
 }
 
@@ -473,9 +484,9 @@ function diffSnapshot(before, after) {
     if (Array.isArray(before[key])) {
       const gone = before[key].filter((x) => !after[key].includes(x));
       const added = after[key].filter((x) => !before[key].includes(x));
-      changes.push(`${key}：${[...gone.map((x) => `- ${x}`), ...added.map((x) => `+ ${x}`)].join("；") || "顺序变了"}`);
+      changes.push(`${key}${t(": ", "：")}${[...gone.map((x) => `- ${x}`), ...added.map((x) => `+ ${x}`)].join(t("; ", "；")) || t("order changed", "顺序变了")}`);
     } else if (typeof before[key] === "object") {
-      for (const k of new Set([...Object.keys(before[key]), ...Object.keys(after[key] ?? {})])) if (before[key][k] !== after[key]?.[k]) changes.push(`meta ${k}：${before[key][k] ?? "（无）"} → ${after[key]?.[k] ?? "（无）"}`);
+      for (const k of new Set([...Object.keys(before[key]), ...Object.keys(after[key] ?? {})])) if (before[key][k] !== after[key]?.[k]) changes.push(`meta ${k}${t(": ", "：")}${before[key][k] ?? t("(none)", "（无）")} → ${after[key]?.[k] ?? t("(none)", "（无）")}`);
     } else changes.push(`${key}：${before[key]} → ${after[key]}`);
   }
   return changes;
@@ -494,7 +505,7 @@ async function readBaseline(file, firstKey) {
 const source = async (url) => {
   if (url.startsWith("file:")) return fs.readFile(fileURLToPath(url), "utf8");
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`打不开 ${url}：HTTP ${res.status}`);
+  if (!res.ok) throw new Error(t(`Cannot open ${url}: HTTP ${res.status}`, `打不开 ${url}：HTTP ${res.status}`));
   return res.text();
 };
 
@@ -511,7 +522,7 @@ async function checkPage(b, target, opts, spec, out, baseline, saved) {
     await shoot(b, fold);
     shots.push(fold);
     const broken = await loadImages(b, "body");
-    if (broken.length) findings.push({ check: "images", level: "FAIL", msg: `${broken.length} 张图片加载失败`, samples: [...new Set(broken)].slice(0, 5), width: view.width });
+    if (broken.length) findings.push({ check: "images", level: "FAIL", msg: t(`${broken.length} images failed to load`, `${broken.length} 张图片加载失败`), samples: [...new Set(broken)].slice(0, 5), width: view.width });
     for (const [i, clip] of (await overviewClips(b, view)).entries()) {
       const file = path.join(out, `${view.width}-overview-${i + 1}.png`);
       await shoot(b, file, clip);
@@ -519,7 +530,7 @@ async function checkPage(b, target, opts, spec, out, baseline, saved) {
     }
     for (const [i, selector] of opts.shots.entries()) {
       const clip = await sectionClip(b, selector);
-      if (!clip) { findings.push({ check: "structure", level: "WARN", msg: `--shot 找不到 ${selector}`, samples: [], width: view.width }); continue; }
+      if (!clip) { findings.push({ check: "structure", level: "WARN", msg: t(`--shot found no ${selector}`, `--shot 找不到 ${selector}`), samples: [], width: view.width }); continue; }
       const file = path.join(out, `${view.width}-section-${i + 1}.png`);
       await shoot(b, file, clip);
       shots.push(file);
@@ -539,34 +550,35 @@ async function checkPage(b, target, opts, spec, out, baseline, saved) {
           return { name, ring, width: cs.outlineStyle !== "none" ? parseFloat(cs.outlineWidth) : null };
         });
         if (!r) break;
-        if (!r.ring) bad.push(`${r.name} 没有焦点环`);
-        else if (r.width !== null && r.width < 2) bad.push(`${r.name} 焦点环只有 ${r.width}px`);
+        if (!r.ring) bad.push(t(`${r.name} has no focus ring`, `${r.name} 没有焦点环`));
+        else if (r.width !== null && r.width < 2) bad.push(t(`${r.name} focus ring is only ${r.width}px`, `${r.name} 焦点环只有 ${r.width}px`));
       }
-      if (bad.length) findings.push({ check: "focus", level: "FAIL", msg: "键盘焦点看不清（DESIGN.md 要求 2px 焦点环）", samples: [...new Set(bad)].slice(0, 5), width: view.width });
+      if (bad.length) findings.push({ check: "focus", level: "FAIL", msg: t("Keyboard focus is hard to see (DESIGN.md requires a 2px focus ring)", "键盘焦点看不清（DESIGN.md 要求 2px 焦点环）"), samples: [...new Set(bad)].slice(0, 5), width: view.width });
       const snap = await b.evaluate(snapshot, await source(url));
       nav = await b.evaluate(() => {
         const el = document.querySelector("header nav, nav, [role=navigation]");
         return { lang: document.documentElement.lang, items: el ? [...el.querySelectorAll("a[href]:not([hreflang]):not([lang])")].map((a) => `${a.textContent.trim().replace(/\s+/g, " ")} → ${new URL(a.href).pathname}${new URL(a.href).hash}`) : [] };
       });
       if (saved) saved[key] = snap;
-      if (baseline && !baseline[key]) findings.push({ check: "baseline", level: "WARN", msg: `基线里没有 ${key}：新页面先确认内容，再用 --save-baseline 把它加进基线`, samples: [], width: view.width });
+      if (baseline && !baseline[key]) findings.push({ check: "baseline", level: "WARN", msg: t(`${key} is not in the baseline: confirm the new page, then add it with --save-baseline`, `基线里没有 ${key}：新页面先确认内容，再用 --save-baseline 把它加进基线`), samples: [], width: view.width });
       else if (baseline) {
         const changes = diffSnapshot(baseline[key], snap);
-        if (changes.length) findings.push({ check: "baseline", level: "FAIL", msg: `${changes.length} 处风格以外的内容变了（标题、meta、JSON-LD、链接或脚本）`, samples: changes.slice(0, 8), width: view.width });
+        if (changes.length) findings.push({ check: "baseline", level: "FAIL", msg: t(`${changes.length} non-style changes (headings, meta, JSON-LD, links or scripts)`, `${changes.length} 处风格以外的内容变了（标题、meta、JSON-LD、链接或脚本）`), samples: changes.slice(0, 8), width: view.width });
       }
     }
   }
   // 减少动态效果：模拟 prefers-reduced-motion: reduce，页面上不应该还有在跑的动画
   await open(b, url, WIDTHS[0], true);
   const moving = await b.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && (a.effect?.getComputedTiming().duration ?? 0) > 50).map((a) => `${a.animationName ?? a.constructor.name} on ${a.effect?.target?.tagName?.toLowerCase() ?? "?"}`));
-  if (moving.length) findings.push({ check: "motion", level: "FAIL", msg: `减少动态效果时还有 ${moving.length} 个动画在跑`, samples: [...new Set(moving)], width: 1440 });
+  if (moving.length) findings.push({ check: "motion", level: "FAIL", msg: t(`${moving.length} animations still run with reduced motion`, `减少动态效果时还有 ${moving.length} 个动画在跑`), samples: [...new Set(moving)], width: 1440 });
   return { findings: findings.map((f) => ({ ...f, page: key })), shots, nav };
 }
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
-  const m = resolve(await readMix(opts));
-  const spec = { ...specFor(m), ignore: opts.ignore, minTarget: opts.minTarget };
+  // 规则判断读中文数据字段（阴影"无"、禁忌里的"渐变"），所以按中文解析；报告语言另由 ZH 决定
+  const m = resolve(await readMix(opts), "zh");
+  const spec = { ...specFor(m), ignore: opts.ignore, minTarget: opts.minTarget, zh: ZH };
   const root = path.resolve(opts.out ?? ".style-mix/check");
   const keys = opts.targets.map(pageKey);
   const baseline = opts.baseline ? await readBaseline(opts.baseline, keys[0]) : null;
@@ -588,7 +600,7 @@ async function main() {
     for (const lang of new Set(navs.map((n) => n.lang))) {
       const group = navs.filter((n) => n.lang === lang);
       const sign = (n) => n.items.join(" | ");
-      for (const n of group.slice(1)) if (sign(n) !== sign(group[0])) findings.push({ check: "nav", level: "FAIL", msg: `${n.page} 的导航和 ${group[0].page} 不一样，全站要用同一套导航`, samples: [`${group[0].page}：${sign(group[0]) || "（没有导航）"}`, `${n.page}：${sign(n) || "（没有导航）"}`], width: 1440, page: n.page });
+      for (const n of group.slice(1)) if (sign(n) !== sign(group[0])) findings.push({ check: "nav", level: "FAIL", msg: t(`${n.page} has a different nav from ${group[0].page}; use one nav site-wide`, `${n.page} 的导航和 ${group[0].page} 不一样，全站要用同一套导航`), samples: [`${group[0].page}${t(": ", "：")}${sign(group[0]) || t("(no nav)", "（没有导航）")}`, `${n.page}${t(": ", "：")}${sign(n) || t("(no nav)", "（没有导航）")}`], width: 1440, page: n.page });
     }
   } finally {
     await b.close();
@@ -598,24 +610,24 @@ async function main() {
   const kept = findings.filter((f) => !opts.allow.has(f.check));
   const fails = kept.filter((f) => f.level === "FAIL").length;
   const warns = kept.filter((f) => f.level === "WARN").length;
-  const skipped = [...(opts.allow.size ? [`按 --allow 跳过 ${[...opts.allow].join("、")}`] : []), ...(opts.ignore.length ? [`不检查 ${opts.ignore.join("、")}`] : [])];
-  const pages = opts.targets.length > 1 ? ` · ${opts.targets.length} 个页面` : "";
-  const verdict = `CHECK: ${fails ? "FAIL" : "PASS"} · ${m.S.id}+${m.F.id}${pages} · ${fails} 项未通过，${warns} 项提醒${skipped.length ? `；${skipped.join("；")}` : ""}`;
+  const skipped = [...(opts.allow.size ? [t(`skipped by --allow: ${[...opts.allow].join(", ")}`, `按 --allow 跳过 ${[...opts.allow].join("、")}`)] : []), ...(opts.ignore.length ? [t(`not checked: ${opts.ignore.join(", ")}`, `不检查 ${opts.ignore.join("、")}`)] : [])];
+  const pages = opts.targets.length > 1 ? t(` · ${opts.targets.length} pages`, ` · ${opts.targets.length} 个页面`) : "";
+  const verdict = `CHECK: ${fails ? "FAIL" : "PASS"} · ${m.S.id}+${m.F.id}${pages} · ${t(`${fails} failed, ${warns} warnings`, `${fails} 项未通过，${warns} 项提醒`)}${skipped.length ? `${t("; ", "；")}${skipped.join(t("; ", "；"))}` : ""}`;
   if (opts.json) process.stdout.write(`${JSON.stringify({ verdict, structure: m.S.id, surface: m.F.id, findings: kept, screenshots: shots }, null, 2)}\n`);
   else {
     const lines = [verdict, ""];
-    for (const f of kept) lines.push(`${f.level} [${f.check}] ${pages ? `${f.page} ` : ""}${f.width}px：${f.msg}`, ...f.samples.map((s) => `    ${s}`));
-    if (!kept.length) lines.push("没有发现问题。仍然要逐张看截图：质感、母题和整体观感只能靠眼睛。");
-    lines.push("", "截图（fold 是首屏原尺寸；overview 是分段缩小的整页，只用来查布局断裂；section 是 --shot 的区块）：", ...shots.map((s) => `  ${s}`));
+    for (const f of kept) lines.push(`${f.level} [${f.check}] ${pages ? `${f.page} ` : ""}${f.width}px${t(": ", "：")}${f.msg}`, ...f.samples.map((s) => `    ${s}`));
+    if (!kept.length) lines.push(t("No problems found. Still look at every screenshot: texture, motifs and the overall feel need human eyes.", "没有发现问题。仍然要逐张看截图：质感、母题和整体观感只能靠眼睛。"));
+    lines.push("", t("Screenshots (fold is the first screen at full size; overview is the whole page scaled down in parts, only for spotting broken layout; section is a --shot block):", "截图（fold 是首屏原尺寸；overview 是分段缩小的整页，只用来查布局断裂；section 是 --shot 的区块）："), ...shots.map((s) => `  ${s}`));
     process.stdout.write(`${lines.join("\n")}\n`);
   }
   process.exitCode = fails ? 1 : 0;
 }
 
 // 总超时：每个页面 90 秒（STYLE_MIX_PAGE_TIMEOUT 可改，单位秒）。卡住时报错退出，exit 钩子会杀掉 Chrome
-const pages = process.argv.slice(2).filter((a, i, all) => !a.startsWith("--") && !/^--(design|mix|out|baseline|ignore|shot|save-baseline|allow|min-target)$/.test(all[i - 1] ?? "")).length;
+const pages = process.argv.slice(2).filter((a, i, all) => !a.startsWith("--") && !/^--(design|mix|out|baseline|ignore|shot|save-baseline|allow|min-target|lang)$/.test(all[i - 1] ?? "")).length;
 const limit = Math.max(1, pages) * Number(process.env.STYLE_MIX_PAGE_TIMEOUT ?? 90);
-setTimeout(() => { process.stderr.write(`检查超过 ${limit} 秒还没结束，已停止\n`); process.exit(2); }, limit * 1000).unref();
+setTimeout(() => { process.stderr.write(t(`Check still running after ${limit} s; stopped\n`, `检查超过 ${limit} 秒还没结束，已停止\n`)); process.exit(2); }, limit * 1000).unref();
 
 main().catch((error) => {
   process.stderr.write(`${error.message}\n`);

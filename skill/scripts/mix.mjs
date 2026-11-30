@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// 按 references/mixing.md 把一到三个流派混成 DESIGN.md。规则都在 style.mjs（纯模块，tasteux.com 工作台也直接用它）；这里只读 schools.json 和解析参数。
-// 用法：node scripts/mix.mjs <流派> [流派] [流派] [--subject "生图主题"] [--lang en] [--json]
-// 也可以被 check.mjs 导入：resolve(["bauhaus", "fauvism"]) 返回混合结果。
+// Mixes one to three movements into a DESIGN.md per references/mixing.md. The rules live in style.mjs (a pure module the tasteux.com workbench also imports); this file only reads schools.json and parses arguments.
+// Usage: node scripts/mix.mjs <movement> [movement] [movement] [--subject "image subject"] [--lang en|zh] [--json]
+// Output is English by default; --lang zh writes the Chinese DESIGN.md. check.mjs imports resolve(["bauhaus", "fauvism"], lang).
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createStyle } from "./style.mjs";
@@ -19,11 +19,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const json = args.includes("--json");
   const value = (flag) => { const i = args.indexOf(flag); return i >= 0 ? args[i + 1] : undefined; };
-  const lang = value("--lang") ?? "zh";
-  if (!["zh", "en"].includes(lang)) fail("--lang 只接受 zh 或 en");
+  const lang = value("--lang") ?? "en";
+  if (!["en", "zh"].includes(lang)) fail("--lang accepts en (default) or zh");
   const subject = value("--subject");
   const names = args.filter((a, i) => !a.startsWith("--") && !["--subject", "--lang"].includes(args[i - 1]));
-  if (!names.length) fail(lang === "en" ? "Usage: node scripts/mix.mjs <movement> [movement] [movement] [--subject \"image subject\"] [--lang en] [--json]" : "用法：node scripts/mix.mjs <流派> [流派] [流派] [--subject \"生图主题\"] [--lang en] [--json]");
+  if (!names.length) fail(lang === "en" ? "Usage: node scripts/mix.mjs <movement> [movement] [movement] [--subject \"image subject\"] [--lang en|zh] [--json]" : "用法：node scripts/mix.mjs <流派> [流派] [流派] [--subject \"生图主题\"] [--lang zh] [--json]");
   let m;
   try {
     m = resolve(names, lang);

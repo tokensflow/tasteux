@@ -60,7 +60,7 @@ async function chromeAvailable() {
     await exec(process.execPath, [script, "/nonexistent.html", "--mix", "bauhaus+fauvism", "--out", os.tmpdir()]);
     return true;
   } catch (error) {
-    return !/找不到 Chrome/.test(error.stderr);
+    return !/Chrome \/ Chromium \/ Edge not found|找不到 Chrome/.test(error.stderr);
   }
 }
 
@@ -87,7 +87,7 @@ test("browser check passes a page that follows DESIGN.md and fails each broken r
     await fs.writeFile(design, (await exec(process.execPath, [mix, "bauhaus", "fauvism"])).stdout);
 
     // 打不开的页面直接报错，不去审查浏览器的错误页
-    await assert.rejects(exec(process.execPath, [script, path.join(dir, "missing.html"), "--design", design, "--out", path.join(dir, "missing")]), (e) => e.code === 2 && /打不开/.test(e.stderr));
+    await assert.rejects(exec(process.execPath, [script, path.join(dir, "missing.html"), "--design", design, "--out", path.join(dir, "missing")]), (e) => e.code === 2 && /Cannot open/.test(e.stderr));
 
     const ok = await check(dir, "good", good, "--design", design, "--save-baseline", path.join(dir, "baseline.json"));
     assert.equal(ok.code, 0, JSON.stringify(ok.findings, null, 2));
@@ -106,7 +106,7 @@ test("browser check passes a page that follows DESIGN.md and fails each broken r
     assert.ok(broken.findings.some((f) => f.check === "baseline" && f.samples.some((s) => s.includes("- ads.js"))));
     // 点按目标门槛来自 DESIGN.md（32px）：20px 的按钮报，正文句子里的行内链接不报；--min-target 可以改门槛
     const tiny = broken.findings.find((f) => f.check === "targets");
-    assert.match(tiny.msg, /小于 32×32px/);
+    assert.match(tiny.msg, /smaller than 32×32px/);
     assert.ok(tiny.samples.some((x) => x.includes("button")) && !tiny.samples.some((x) => x.includes("p > a")), JSON.stringify(tiny.samples));
     const loose = await check(dir, "loose", page(base, `<button style="width: 20px; height: 20px; padding: 0">×</button>`), "--design", design, "--min-target", "16");
     assert.ok(!failed(loose).has("targets"));
@@ -116,7 +116,7 @@ test("browser check passes a page that follows DESIGN.md and fails each broken r
     await fs.writeFile(privacy, good.replace("<title>Fixture</title>", "<title>隐私</title>"));
     const both = await check(dir, "good", good, privacy, "--design", design, "--baseline", path.join(dir, "baseline.json"));
     assert.equal(both.code, 0, JSON.stringify(both.findings, null, 2));
-    assert.match(both.verdict, /· 2 个页面 ·/);
+    assert.match(both.verdict, /· 2 pages ·/);
     assert.deepEqual(both.findings.filter((f) => f.check === "baseline").map((f) => [f.level, f.page]), [["WARN", path.relative(process.cwd(), privacy)]]);
     await check(dir, "privacy", good.replace("<title>Fixture</title>", "<title>隐私</title>"), "--design", design, "--save-baseline", path.join(dir, "baseline.json"));
     const pages = Object.keys(JSON.parse(await fs.readFile(path.join(dir, "baseline.json"), "utf8")).pages);
@@ -136,7 +136,7 @@ test("browser check passes a page that follows DESIGN.md and fails each broken r
     assert.ok(!failed(same).has("nav"));
 
 
-    const fontWarn = (r) => r.findings.some((f) => f.check === "fonts" && f.msg.startsWith("Jost 没有加载成功"));
+    const fontWarn = (r) => r.findings.some((f) => f.check === "fonts" && f.msg.startsWith("Jost did not load"));
     assert.ok(!fontWarn(await check(dir, "font-ok", fontPage(fontA), "--design", design)));
     assert.ok(fontWarn(await check(dir, "font-broken", fontPage("missing.woff2"), "--design", design)));
 
@@ -150,12 +150,21 @@ test("browser check passes a page that follows DESIGN.md and fails each broken r
     const scoped = await check(dir, "scoped", minimal, "--mix", "minimalism+fauvism", "--ignore", ".glass");
     assert.deepEqual(extra(scoped), ["--accent3"]);
     assert.ok(!failed(scoped).has("glass"));
-    // 英文 DESIGN.md（mix.mjs --lang en）的排除行和点按门槛一样被读到
+    // DESIGN.md 里的排除行会被读到；报告语言跟着 DESIGN.md：默认的英文版出英文报告，中文版（--lang zh）出中文报告
     const designEn = path.join(dir, "DESIGN.en.md");
-    await fs.writeFile(designEn, `${(await exec(process.execPath, [mix, "bauhaus", "fauvism", "--lang", "en"])).stdout}\nExclude from checks: \`.glass\`\n`);
+    await fs.writeFile(designEn, `${(await exec(process.execPath, [mix, "bauhaus", "fauvism"])).stdout}\nExclude from checks: \`.glass\`\n`);
     const scopedEn = await check(dir, "scoped-en", minimal, "--design", designEn, "--mix", "minimalism+fauvism");
     assert.deepEqual(extra(scopedEn), ["--accent3"]);
-    assert.match(scopedEn.verdict, /不检查 \.glass/);
+    assert.match(scopedEn.verdict, /\d+ failed, \d+ warnings; not checked: \.glass/);
+    assert.match(scopedEn.findings.find((f) => f.check === "palette" && f.level === "FAIL").msg, /^Uses --accent3; the structure allows only 1 accent colors$/);
+    const designZh = path.join(dir, "DESIGN.zh.md");
+    await fs.writeFile(designZh, `${(await exec(process.execPath, [mix, "bauhaus", "fauvism", "--lang", "zh"])).stdout}\n检查时排除：\`.glass\`\n`);
+    const scopedZh = await check(dir, "scoped-zh", minimal, "--design", designZh, "--mix", "minimalism+fauvism");
+    assert.deepEqual(extra(scopedZh), ["--accent3"]);
+    assert.match(scopedZh.verdict, /项未通过，\d+ 项提醒；不检查 \.glass/);
+    assert.match(scopedZh.findings.find((f) => f.check === "palette" && f.level === "FAIL").msg, /^用了 --accent3，骨架只允许 1 个强调色$/);
+    // --lang 盖过 DESIGN.md 的语言
+    assert.match((await check(dir, "scoped-zh-en", minimal, "--design", designZh, "--mix", "minimalism+fauvism", "--lang", "en")).verdict, /not checked: \.glass/);
   } finally {
     await fs.rm(dir, { recursive: true, force: true });
   }

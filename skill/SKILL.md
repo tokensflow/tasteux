@@ -1,93 +1,100 @@
 ---
 name: style-mix
-description: "Mixes two art movements (Bauhaus, Ukiyo-e, Fauvism, Dunhuang murals, ...) into a web design system: one school sets the layout, the other the colors. Outputs DESIGN.md, a coding-agent prompt, an image-generation prompt, and optionally builds a page, or restyles and iterates an existing site against its DESIGN.md. Use when the user names a painting school or art movement for a web page or image, or says 流派混合, 画派风格, 包豪斯风格, 浮世绘风格, 敦煌壁画风格, 水墨风格, X × Y, X 的骨架配 Y 的颜色, 用艺术流派改版网站, 按 DESIGN.md 继续迭代官网."
+description: "Mixes two art movements (Bauhaus, Ukiyo-e, Fauvism, Dunhuang murals, ...) into a web design system: one movement sets the structure (layout, type, motion), the other the surface (color, texture, motifs). Outputs DESIGN.md, a coding-agent prompt, an image-generation prompt, and optionally builds a page, or restyles and iterates an existing site against its DESIGN.md. Use when the user names a painting school or art movement for a web page or image, says X × Y, X structure with Y colors, restyle my site as an art movement, keep iterating the site from DESIGN.md, or in Chinese 流派混合, 画派风格, 包豪斯风格, 浮世绘风格, 敦煌壁画风格, 水墨风格, X 的骨架配 Y 的颜色, 用艺术流派改版网站, 按 DESIGN.md 继续迭代官网."
 metadata:
-  keywords: "流派混合, 画派风格, 艺术流派, 立体主义, 未来主义, 至上主义, 构成主义, 达达, 风格派, 蒙德里安, 包豪斯, 装饰艺术, 极简主义, 孟菲斯, 敦煌壁画, 青绿山水, 水墨, 宋画, 工笔花鸟, 浮世绘, 巴洛克, 洛可可, 印象派, 点彩派, 新艺术运动, 野兽派, 表现主义, 超现实主义, 波普, X 风格的网页, X × Y, art movement style, Bauhaus page, style mix, 网站改版, 迭代官网"
+  keywords: "style mix, art movement style, art movement web design, Bauhaus page, Ukiyo-e website, Constructivism, De Stijl, Mondrian, Art Deco, Memphis, Minimalism, Fauvism, Pop art, Art Nouveau, Baroque, Rococo, Impressionism, Pointillism, Expressionism, Surrealism, Dada, Cubism, Futurism, Suprematism, Dunhuang murals, blue-green landscape, Chinese ink wash, gongbi, X × Y, restyle website, iterate website, 流派混合, 画派风格, 艺术流派, 立体主义, 未来主义, 至上主义, 构成主义, 达达, 风格派, 蒙德里安, 包豪斯, 装饰艺术, 极简主义, 孟菲斯, 敦煌壁画, 青绿山水, 水墨, 宋画, 工笔花鸟, 浮世绘, 巴洛克, 洛可可, 印象派, 点彩派, 新艺术运动, 野兽派, 表现主义, 超现实主义, 波普, X 风格的网页, 网站改版, 迭代官网"
 ---
 
-# Style Mix：把两个画派混成一套网页风格
+# Style Mix: mix two art movements into one web style
 
-流派数据在本目录的 `schools.json`，混合规则在 `references/mixing.md`。不要凭记忆描述流派，所有颜色、字体、规则都从数据里取。
+The movement data is `schools.json` in this directory; the mixing rules are in `references/mixing.md`. Never describe a movement from memory: every color, font and rule comes from the data.
 
-两个脚本，都只要 Node 22+，不装依赖（`scripts/style.mjs` 是 mix.mjs 用的规则模块，不单独运行）：
+## Output language
 
-- `scripts/mix.mjs` 按 mixing.md 把选定的流派算成完整的 DESIGN.md（含代码提示词和生图提示词）。正文和 tasteux.com 工作台导出的一致；另外带 Google Stitch 格式的 YAML 前言（颜色、字体、圆角和组件 token），能通过 `npx @google/design.md lint DESIGN.md`，Stitch、Impeccable 等读 DESIGN.md 的工具可以直接用。生图提示词会去掉题跋、题签、剪报这类会被画成乱码文字的母题。
-- `scripts/check.mjs` 在本机 Chrome 里按 DESIGN.md 检查页面，见"验收"。
+Answer in the language the user writes in. If they write in Chinese, run `mix.mjs` with `--lang zh` and write the label, thesis and notes in Chinese. If they write in English, or you cannot tell, use English (the default, no flag). When iterating an existing site, keep the language its DESIGN.md is already in (`x-style-mix-lang: en` in the front matter, or Chinese section names such as `## 无障碍`) unless the user asks to switch. The image prompt is always English, because image models follow English more reliably.
 
-有 Node 时一律用 mix.mjs，不要手算：
+## Scripts
+
+Two scripts, both need only Node 22+ and no dependencies (`scripts/style.mjs` is the rules module mix.mjs uses; it is not run on its own):
+
+- `scripts/mix.mjs` computes the full DESIGN.md (including the code prompt and image prompt) from the chosen movements per mixing.md. The body matches what the tasteux.com workbench exports. It also writes Google Stitch-style YAML front matter (colors, type, radius and component tokens) that passes `npx @google/design.md lint DESIGN.md`, so Stitch, Impeccable and other DESIGN.md readers can use it directly. The image prompt drops motifs that image models render as garbled text (inscriptions, title slips, newspaper clippings).
+- `scripts/check.mjs` checks pages against DESIGN.md in local Chrome; see "Verify".
+
+Whenever Node is available, use mix.mjs; do not compute by hand:
 
 ```
-node <本目录>/scripts/mix.mjs 包豪斯 野兽派 --subject "a poster for an independent bookstore"
+node <this directory>/scripts/mix.mjs bauhaus fauvism --subject "a poster for an independent bookstore"
+node <this directory>/scripts/mix.mjs 包豪斯 野兽派 --subject "a poster for an independent bookstore" --lang zh
 ```
 
-- 参数顺序就是主、副：先写管布局的，再写管颜色的。流派可以写中文名、英文名或 id；只写一个就是纯粹形态；第三个只贡献母题。
-- `--lang en` 输出英文的 DESIGN.md 和代码提示词（用户用英文交流、或网站是英文时用）；前言、组合和检查方式不变，生图提示词本来就是英文。英文版的排除行写作 `Exclude from checks: \`选择器\``，迭代记录表头是 `| Date | This round | Rules departed from |`。
-- `--json` 只输出主副、质感强度、强调色、禁忌、负向词和各强调色上能放什么，适合检查。
-- 流派名不存在时脚本报错并列出现有流派。推荐最接近的一个，等用户确认。
-- 前言里的 `x-style-mix: "主+副"` 记录组合，check.mjs 和下一轮迭代都靠它认出组合，不要删。
+- Argument order is structure, then surface: first the movement that owns layout, then the one that owns color. Movements can be given by English name, Chinese name or id. One movement gives the pure form; a third one only contributes motifs.
+- `--lang zh` writes the Chinese DESIGN.md and code prompt; without it the output is English. Front matter, the mix and the checks are the same in both. English DESIGN.md writes the exclusion line as `` Exclude from checks: `selector` `` and the iteration log header as `| Date | This round | Rules departed from |`; Chinese writes `` 检查时排除：`选择器` `` and `| 日期 | 这一轮 | 偏离的规则 |`.
+- `--json` prints only structure, surface, texture level, accents, don'ts, negatives and what each accent can carry; useful for checks.
+- An unknown movement makes the script fail and list the available ones. Suggest the closest one and wait for the user to confirm.
+- `x-style-mix: "structure+surface"` in the front matter records the mix; check.mjs and the next iteration rely on it. Do not delete it.
 
-没有 Node 时，完整读一遍 `references/mixing.md` 和 `references/format.md`，按 format.md 的格式手算。
+Without Node, read all of `references/mixing.md` and `references/format.md` and compute by hand in the format.md layout (format.md is written in Chinese; translate the section names to the English ones above when answering in English).
 
-## 先判断是哪种任务
+## First decide the task
 
-- **出方案**：用户只要风格、DESIGN.md 或提示词。走"流程"第 1–4 步。
-- **做新页面**：用户要页面，但项目里还没有按本技能生成的 DESIGN.md。走第 1–5 步。
-- **迭代已有网站**：项目里已经有页面，用户要改版或继续改。走"迭代已有网站"。
+- **Proposal**: the user only wants a style, a DESIGN.md or prompts. Follow steps 1–4 of "Workflow".
+- **New page**: the user wants a page, and the project has no DESIGN.md from this skill yet. Follow steps 1–5.
+- **Iterate an existing site**: the project already has pages and the user wants a restyle or another round. Follow "Iterate an existing site".
 
-## 流程
+## Workflow
 
-1. **识别流派与定主副**：按 `mixing.md` 第 2 条决定主流派（结构）和副流派（表皮），确定参数顺序。用户说"原样""纯粹""只要 X 风格"时只传 X。
-2. **生成**：运行 `mix.mjs`。脚本在展签下写出它做的替换（比如两个都是表皮流派时改用极简主义做结构），原样保留。
-3. **补上需要判断的部分**：
-   - 主张：脚本给的是一句模板，可以改写成更具体的一句，说清骨架和表皮各来自哪里；不要写"融合了 A 与 B 的精髓"这类空话。
-   - 主视觉：表皮流派有公有领域原作（DESIGN.md 的"原作"一节）时优先用原作，按那一节的规则放图和写图注；只有没有合适的原作时才用生图提示词。
-   - 生图主题：用户没给时，按场景写一个具体画面（比如落地页就写这个产品的主视觉），替换 `{主题}`；不要写 "beautiful artwork" 这种空主题，不写艺术家名字，也不要照着某幅名作的构图写（提示词已经要求原创构图）。
-   - 用户要求偏离数据时（比如"包豪斯但要圆角"），照做，并在展签下面用一句话写出偏离了哪条规则。
-4. **输出**：依次给出展签、DESIGN.md、写代码用的提示词、生图用的提示词。用户只要其中一部分时，只给那一部分。
-5. **做页面**（只在用户要求时）：把 DESIGN.md 存进项目根目录，它就是唯一的设计依据。用用户项目现有的技术栈实现；没有项目时写一个没有依赖的单文件 HTML。做完按"验收"检查。
+1. **Identify the movements and their roles**: decide the structure movement and surface movement per rule 2 in `mixing.md`, which fixes the argument order. When the user says "pure", "as is" or "just X style", pass only X.
+2. **Generate**: run `mix.mjs` (with `--lang zh` for a Chinese user). Below the label the script states any substitution it made (for example Minimalism as the structure when both movements are surface-only); keep it.
+3. **Fill in what needs judgment**:
+   - Thesis: the script gives a template sentence. You may rewrite it into one more specific sentence that says where the structure and the surface come from. No filler like "blends the essence of A and B".
+   - Hero visual: when the surface movement has public-domain originals (the "Originals" section of DESIGN.md), prefer an original and follow that section's rules for placement and caption. Use the image prompt only when no original fits.
+   - Image subject: when the user gave none, write one concrete scene for the context (for a landing page, the product's hero visual) and replace the `{subject: ...}` placeholder (Chinese: `{主题：...}`). No empty subjects like "beautiful artwork", no artist names, and do not copy the composition of a famous work (the prompt already asks for an original composition).
+   - When the user asks to depart from the data (for example "Bauhaus but with rounded corners"), do it and state in one sentence below the label which rule you departed from.
+4. **Output**: the label, DESIGN.md, the code prompt and the image prompt, in that order. When the user wants only part of it, give only that part.
+5. **Build the page** (only when asked): save DESIGN.md at the project root; it is the only design source. Use the project's existing stack; without a project, write a single dependency-free HTML file. Then run "Verify".
 
-## 迭代已有网站
+## Iterate an existing site
 
-同一个网站会被反复改，每一轮都以项目里的 DESIGN.md 为准，不要每轮重新发明风格。
+The same site gets changed again and again. Every round starts from the project's DESIGN.md; do not reinvent the style each round.
 
-1. **读现状**：先找项目根目录的 `DESIGN.md`。
-   - 前言有 `x-style-mix: "主+副"`（旧版是第一行的 `<!-- style-mix: 主+副 -->`）的，就是本技能生成的。先读"适用范围"和"迭代记录"。再把 `mix.mjs` 的新输出写到临时文件里比较，数据有更新时，除"适用范围"和"迭代记录"两节外以新输出为准，并告诉用户变了什么。
-   - 没有 DESIGN.md 时，读页面现有的 CSS 变量、字体和布局，告诉用户它最接近哪个组合。很多网站的外壳（导航、章节、按钮）和展品（作品、截图、别的风格的预览）不是一套风格，先和用户确认 DESIGN.md 只管哪部分。用户确认后生成 DESIGN.md 存进项目根目录：在"适用范围"里写明它管哪部分，不管的区域写成 `检查时排除：` 一行；把页面现有的、和规则不一致的地方（比如衬线标题、2px 圆角）作为第一条迭代记录的"偏离的规则"列出来，等用户决定保留还是改，不要直接改回规则。
-   - **列出页面模板**：多页面网站先列出所有页面模板（首页、文章页、列表页、隐私页、各语言版本……），每个模板记一个示例网址，在"适用范围"里逐个写明管不管、是展示页还是阅读页（见 DESIGN.md"页面类型"：骨架的斜带、倾斜标题这类招牌动作只给首页和展示页，文档、教程、关于、隐私用安静变体）。导航和页脚全站一套。和首页共用一套外壳样式（同一个 CSS、同一套导航和页脚）的页面默认算管：只改首页会让它们悄悄留在旧风格，check.mjs 对它们多半只报 WARN，不会拦住。不管的页面写明原因，并在迭代记录里记成待办。新增页面模板时也补进这份清单。
-2. **定这一轮的范围**：一轮只做一件事，并在开工前说清楚：
-   - **换组合**：换主流派会改布局、字体、圆角、动效；换副流派只改颜色、质感、母题和主视觉。先说清会变什么、不会变什么，再动手。
-   - **按规则修**：组合不变，把页面里违反 DESIGN.md 的地方改掉（硬编码颜色、多出来的强调色、被禁止的阴影或圆角、压在正文上的质感）。
-   - **改一个区块**：只动用户点名的区块，其他区块不动。
-   - 换组合或按规则修时，范围是"适用范围"里所有标为管的页面模板，不只首页。
-3. **保留不属于风格的东西**：文案、链接和 URL、`<title>`、meta description、canonical、Open Graph、JSON-LD、`lang`、标题层级、表单、统计和广告代码，除非用户要求，都不改。颜色和字体只通过 DESIGN.md 里的 CSS 变量进入页面，不在组件里写死色值。
-4. **验收**：见下一节。
-5. **记录**：在 DESIGN.md 末尾"## 迭代记录"的表格里加一行，格式固定为 `| 日期 | 这一轮 | 偏离的规则 |`，没有偏离写"无"，偏离写成"规则 → 现在的做法（用户确认 / 待确认）"。有意新增或修改的标题、链接、meta 也写进"这一轮"一列（比如"新增 H3「一行安装」、2 个下载链接"），再重新 `--save-baseline`。下一轮先读这一节，不要把用户确认过的偏离改回去；对应的检查项在验收时用 `--allow` 跳过。
+1. **Read the current state**: look for `DESIGN.md` at the project root.
+   - If its front matter has `x-style-mix: "structure+surface"` (older files: `<!-- style-mix: structure+surface -->` on the first line), this skill generated it. Read "Scope" and "Iteration log" first. Then write fresh `mix.mjs` output (same language as the file) to a temp file and compare. When the data changed, take the new output for everything except "Scope" and "Iteration log", and tell the user what changed.
+   - Without a DESIGN.md, read the page's CSS variables, fonts and layout, and tell the user which mix it is closest to. Many sites have a shell (nav, sections, buttons) and exhibits (works, screenshots, previews of other styles) in different styles; confirm with the user which part DESIGN.md governs. Once confirmed, generate DESIGN.md at the project root: in "Scope" state what it governs, and list the areas it does not govern on an `Exclude from checks:` line. List what the page already does against the rules (for example serif headings, 2px radius) as "Rules departed from" in the first iteration log row, and let the user decide whether to keep or change each one. Do not silently revert them.
+   - **List the page templates**: for a multi-page site, first list every page template (home, article, list, privacy, each language version...), with one example URL each, and state in "Scope" for each whether it is governed and whether it is a showcase or a reading page (see the DESIGN.md "Page types" section: signature moves such as diagonal bands and tilted headings go only on home and showcase pages; docs, guides, about and privacy pages use the quiet variant). Nav and footer are one set site-wide. Pages that share the home page's shell (same CSS, same nav and footer) count as governed by default: changing only the home page silently leaves them in the old style, and check.mjs mostly reports WARN for them, which does not stop you. Give the reason for any page left out and record it as a to-do in the iteration log. Add new page templates to this list when they appear.
+2. **Fix this round's scope**: one thing per round, stated before you start:
+   - **Change the mix**: a new structure movement changes layout, type, radius and motion; a new surface movement changes only color, texture, motifs and the hero visual. Say what will and will not change before touching anything.
+   - **Fix against the rules**: the mix stays; fix what the pages do against DESIGN.md (hard-coded colors, extra accents, banned shadows or radius, texture over body text).
+   - **Change one block**: touch only the block the user named, nothing else.
+   - When changing the mix or fixing against the rules, the scope is every page template marked governed in "Scope", not just the home page.
+3. **Keep what is not style**: copy, links and URLs, `<title>`, meta description, canonical, Open Graph, JSON-LD, `lang`, heading levels, forms, analytics and ad code stay unless the user asks. Colors and fonts enter the page only through the DESIGN.md CSS variables, never as values hard-coded in components.
+4. **Verify**: see the next section.
+5. **Record**: add a row to the "Iteration log" table at the end of DESIGN.md (`| Date | This round | Rules departed from |`, or the Chinese header in a Chinese file). Write "None" (Chinese: "无") when nothing departs; write departures as "rule → what the page does now (confirmed by user / to confirm)". Deliberately added or changed headings, links and meta also go in "This round" (for example "added H3 'One-line install', 2 download links"); then run `--save-baseline` again. The next round reads this section first and does not revert departures the user confirmed; skip their checks with `--allow`.
 
-## 验收
+## Verify
 
-页面做完或改完，都要真的打开看，不要只读代码就说完成。
+Whenever a page is built or changed, actually open it. Do not call it done from reading the code.
 
-1. **跑检查**：页面能在浏览器打开（本地预览地址或 HTML 文件）时运行
+1. **Run the check** whenever the page opens in a browser (local preview URL or HTML file):
 
    ```
-   node <本目录>/scripts/check.mjs http://localhost:3000/ [更多页面的网址...] --design DESIGN.md --shot "#hero"
+   node <this directory>/scripts/check.mjs http://localhost:3000/ [more page URLs...] --design DESIGN.md --shot "#hero"
    ```
 
-   它在 1440px 和 390px 下截图，并检查：文字对比度（按实际底色算）、圆角、阴影、按钮（立体斜面、双线边框）、质感平铺接缝、渐变文字、玻璃效果、多出来的强调色和调色板外的颜色、标题和正文字体、同一字体族混用两种 font-display、横向溢出、手机上的点按尺寸（门槛读 DESIGN.md"无障碍"里的"点按目标"，新生成的是 32px，旧文件没有这一行时按 24px；`--min-target 32` 可以临时指定；正文句子里的行内链接不算）、`lang` / `title` / h1 / 图片 alt、原作（`[data-original]` 不能加滤镜和半透明，图注要链接出处）、Tab 焦点环、减少动态效果时还在跑的动画。第一行是 `CHECK: PASS` 或 `CHECK: FAIL`，有 FAIL 时退出码为 1。
-   - `--shot 选择器`（可重复）截这一轮改动的区块。截图前脚本会把懒加载的图片全部加载完；加载失败的图片会报 images FAIL，所以截图里空白的图就是真的坏了。截图放在 `.style-mix/check/`，不要提交进仓库。
-   - 多页面网站把"适用范围"里标为管的每个页面模板的示例网址一起传进去（`check.mjs http://localhost:3000/ http://localhost:3000/guide/ http://localhost:3000/en/ ...`），一次出一个结论；每页的截图在各自的子目录里。只查首页不算验收。同一语言的页面导航不一样会报 nav FAIL；语言切换链接加 hreflang，它按页面指向译文，不参与比较。
-   - 迭代已有网站时，动手前先对这些页面跑一次 `--save-baseline .style-mix/baseline.json`，改完用 `--baseline .style-mix/baseline.json` 再跑：标题、meta、canonical、JSON-LD、h1–h3、链接、脚本（统计和广告）、iframe、表单有任何变化都会报 FAIL。脚本和 iframe 只比页面 HTML 原文里写的，广告运行时插入的 iframe 和子脚本不算。基线按页面路径分开存在这一个文件里（换域名或端口不影响），`--save-baseline` 只覆盖这次查的页面。这一轮新增的页面不在基线里，只报 WARN；确认内容后单独对它跑一次 `--save-baseline` 加进去。
-   - 用户确认过的偏离用 `--allow radius,shadow` 这类参数跳过对应检查，并写进迭代记录。DESIGN.md 里"检查时排除："列出的区域自动不查，也可以用 `--ignore 选择器` 临时排除。
-   - 没有 Chrome 或页面打不开时，按 `references/format.md` 末尾的清单手查，并说明没能自动检查。
-2. **看截图**：逐张看两个宽度的首屏（`*-fold.png`）和 `--shot` 的区块图。`*-overview-*.png` 是缩小的整页分段，只用来看有没有布局断裂。质感浓淡、母题用得对不对、整体像不像这个组合，脚本判断不了，要靠眼睛。
-3. **输出结果**：把 `CHECK:` 那一行、每条 FAIL 和你目测的结论作为最后一部分输出。未通过的先修，修完重新检查，最多三轮；还有未通过的，如实列出。WARN 逐条看，不合理的说明原因后可以保留。
+   It screenshots at 1440px and 390px and checks: text contrast (against the actual background), radius, shadow, buttons (bevels, double borders), texture tile seams, gradient text, glass effects, extra accents and off-palette colors, heading and body fonts, one font family loaded with two font-display values, horizontal overflow, tap target size on phones (the threshold comes from the "Tap targets" line under DESIGN.md "Accessibility": 32px in new files, 24px for old files without that line; `--min-target 32` overrides it; inline links inside body sentences are exempt), `lang` / `title` / h1 / image alt, originals (`[data-original]` gets no filter or transparency, and its caption links the source), Tab focus rings, and animations still running with reduced motion. The first line is `CHECK: PASS` or `CHECK: FAIL`; the exit code is 1 when anything fails. The report is in English for an English DESIGN.md and in Chinese for a Chinese one; `--lang en|zh` overrides that.
+   - `--shot selector` (repeatable) screenshots the blocks changed this round. Before screenshots the script loads every lazy image; images that fail report images FAIL, so a blank image in a screenshot really is broken. Screenshots go to `.style-mix/check/`; do not commit them.
+   - For a multi-page site pass the example URL of every governed page template together (`check.mjs http://localhost:3000/ http://localhost:3000/guide/ http://localhost:3000/en/ ...`) for one verdict; each page's screenshots go into their own subfolder. Checking only the home page is not verification. Pages in the same language with different navs report nav FAIL; give language-switch links hreflang, since they point to each page's translation and are not compared.
+   - When iterating an existing site, run once with `--save-baseline .style-mix/baseline.json` on these pages before changing anything, and with `--baseline .style-mix/baseline.json` after: any change in title, meta, canonical, JSON-LD, h1–h3, links, scripts (analytics and ads), iframes or forms reports FAIL. Scripts and iframes are compared only as written in the page HTML; iframes and child scripts that ads insert at runtime do not count. The baseline stores pages by path in this one file (changing domain or port does not matter), and `--save-baseline` overwrites only the pages checked this time. Pages added this round are not in the baseline and only WARN; once their content is confirmed, run `--save-baseline` on them to add them.
+   - Skip checks for departures the user confirmed with `--allow radius,shadow` and similar, and record them in the iteration log. Areas listed on the DESIGN.md exclusion line are skipped automatically; `--ignore selector` excludes one temporarily.
+   - Without Chrome, or when the page will not open, check by hand with the list at the end of `references/format.md`, and say that no automatic check ran.
+2. **Look at the screenshots**: go through the first screen at both widths (`*-fold.png`) and the `--shot` blocks one by one. `*-overview-*.png` are the whole page scaled down in parts, only for spotting broken layout. Texture strength, whether motifs are used right, and whether the whole thing reads as this mix cannot be scripted; they need your eyes.
+3. **Report**: end with the `CHECK:` line, every FAIL and your visual verdict. Fix failures and check again, at most three rounds; report any that remain honestly. Read each WARN; one that does not make sense may stay once you explain why.
 
-## 规则
+## Rules
 
-- 不往调色板里加新颜色，也不改颜色值。数据里的配色都过了对比度校验。
-- 不给一个流派造它没有的结构。表皮流派（`roles` 里只有 `surface`）不能决定布局。
-- 页面需要深色区块时，只能做反相：`--ink` 当底、`--bg` 当字，按"无障碍"里算好的对比度，不另造深色。
-- 中文大标题按"字体"里的写法处理，不用 font-stretch、scaleX 或伪斜体去模仿拉丁字母的窄体和斜体。
-- 质感用 `references/textures.css`，不要自己另写一套。
-- 一次最多混合两个流派。用户给三个时，前两个做主副，第三个只贡献母题，并说明这么做的原因。
-- 生图提示词用英文，因为生图模型对英文更稳定；页面 UI 文案和其他输出用用户的语言。
+- Never add colors to the palette or change color values. Every palette in the data passed contrast checks.
+- Never give a movement a structure it does not have. Surface-only movements (`roles` holds only `surface`) cannot set the layout.
+- When a page needs a dark block, only invert: `--ink` as background, `--bg` as text, at the contrast computed under "Accessibility". Do not invent another dark color.
+- Set large Chinese headings as the "Typography" section says; do not imitate Latin condensed or italic type with font-stretch, scaleX or faux italics.
+- Use `references/textures.css` for texture; do not write another one.
+- Mix at most two movements at once. When the user gives three, the first two become structure and surface, the third contributes motifs only; say why.
+- Image prompts are English; page UI copy and every other output follow the user's language (see "Output language").

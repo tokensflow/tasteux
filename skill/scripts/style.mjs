@@ -1,6 +1,6 @@
 // 混合规则的纯实现：不读文件、不碰 Node API，mix.mjs 和 tasteux.com 工作台（site/app.js）都 import 它，中文和英文输出来自同一份代码。
 // 用法：const style = createStyle(schoolsJson); const m = style.resolve(["bauhaus", "fauvism"], "en"); style.designDoc(m, subject, "en")
-// lang 只有 "zh"（默认）和 "en"。英文取 schools.json 里每个流派的 i18n.en，缺的键回退到中文字段。
+// lang 只有 "en"（默认）和 "zh"。英文取 schools.json 里每个流派的 i18n.en，缺的键回退到中文字段；中文直接用中文字段。
 
 // ---------- 颜色：OKLCH → 相对亮度 → WCAG 对比度 ----------
 export function linearRgb(color) {
@@ -28,7 +28,7 @@ export function contrast(x, y) {
 
 // ---------- 取字段：英文优先读 i18n.en，缺的回退到中文 ----------
 const at = (obj, path) => path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), obj);
-export function pick(school, path, lang = "zh") {
+export function pick(school, path, lang = "en") {
   if (lang === "en") {
     if (path === "name") return school.en;
     const v = at(school.i18n?.en, path);
@@ -37,7 +37,7 @@ export function pick(school, path, lang = "zh") {
   return at(school, path);
 }
 // 整个流派换成某种语言：name、文字字段、structure 的文字字段、texture.desc、works 的作者年代出处许可都换掉，其余（色值、字体、id）不变
-export function localize(school, lang = "zh") {
+export function localize(school, lang = "en") {
   if (lang !== "en" || !school.i18n?.en) return school;
   const e = school.i18n.en;
   const { structure: est, texture: etx, works: ew, ...top } = e;
@@ -67,7 +67,7 @@ export function createStyle(data) {
   const MINIMALISM = data.schools.find((s) => s.id === "minimalism");
 
   // ---------- 识别流派与定主副（mixing.md 第 2 条） ----------
-  function cast(names, lang = "zh") {
+  function cast(names, lang = "en") {
     const en = lang === "en";
     const picked = uniq(names.map((n) => raw(n, lang))).map((s) => localize(s, lang));
     const minimal = localize(MINIMALISM, lang);
@@ -118,9 +118,9 @@ export function createStyle(data) {
         : (S.id === F.id ? `${S.name}的纯粹形态：${S.essence}` : `${S.name}搭骨架：${clauseZh(st.grid)}；${F.name}上颜色：${clauseZh(F.colorUsage)}。`),
     };
   }
-  const resolve = (names, lang = "zh") => combine(cast(names, lang));
+  const resolve = (names, lang = "en") => combine(cast(names, lang));
   // 工作台已经有两个流派对象（或 id）时直接混：S 管结构，F 管表皮
-  const mix = (S, F, lang = "zh") => resolve([S.id ?? S, F.id ?? F], lang);
+  const mix = (S, F, lang = "en") => resolve([S.id ?? S, F.id ?? F], lang);
 
   // ---------- 每个强调色上能放什么（数据里没有校验 accent2 / accent3） ----------
   const LARGE = { zh: "24px 以上或 18.7px 以上粗体的大字", en: "large text (24px+, or 18.7px+ bold)" };
@@ -155,7 +155,7 @@ export function createStyle(data) {
     if (en) return `- Inverse sections (dark full-width bands such as galleries or footers): use --ink as the background and --bg for text (${ink}:1); ${muted >= 4.5 ? `--muted passes for secondary text (${muted.toFixed(2)}:1)` : `use --bg for secondary text too (--muted falls short at ${muted.toFixed(2)}:1)`}; keep buttons --accent with --on-accent. Never invent dark colors outside the palette.`;
     return `- 反相区块（深色通栏，比如展厅、页脚）：--ink 做底，--bg 做字（${ink}:1），${muted >= 4.5 ? `--muted 可做次要文字（${muted.toFixed(2)}:1）` : `次要文字也用 --bg，不用 --muted（只有 ${muted.toFixed(2)}:1）`}，按钮仍是 --accent 配 --on-accent；不要另造调色板以外的深色。`;
   }
-  function a11y(m, lang = m.lang ?? "zh") {
+  function a11y(m, lang = m.lang ?? "en") {
     const en = lang === "en";
     const p = m.F.palette;
     const end = en ? "." : "。";
@@ -256,7 +256,7 @@ export function createStyle(data) {
     ];
   }
 
-  function codePrompt(m, lang = m.lang ?? "zh") {
+  function codePrompt(m, lang = m.lang ?? "en") {
     const { S, F } = m;
     const st = S.structure;
     const t = st.type;
@@ -311,7 +311,7 @@ export function createStyle(data) {
   // 媒介或构图本身就是字（达达的剪报和混排字体）时，只禁水印和签名。生图提示词本来就是英文，中英文输出相同
   const TEXTY = /inscription|calligraph|cartouche|lettering|typography|typeface|newspaper|stamp/i;
   const noText = (medium) => (TEXTY.test(medium) ? ["watermark", "signature"] : ["text", "letters", "calligraphy", "watermark", "signature"]);
-  function imagePrompt(m, subject = T[m.lang ?? "zh"].subject) {
+  function imagePrompt(m, subject = T[m.lang ?? "en"].subject) {
     const { S, F } = m;
     const composition = m.pure ? S.structure.composition : S.structure.composition.replace(/\bblack\b/g, "dark");
     const motifs = m.motifsEn.filter((x) => !TEXTY.test(x));
@@ -371,7 +371,7 @@ export function createStyle(data) {
       `description: ${q(m.thesis)}`,
       en
         ? `x-style-mix: ${q(`${S.id}+${F.id}`)} # regenerate: node scripts/mix.mjs ${S.id} ${F.id} --lang en; data schools.json v${data.version}`
-        : `x-style-mix: ${q(`${S.id}+${F.id}`)} # 重新生成：node scripts/mix.mjs ${S.id} ${F.id}；数据 schools.json v${data.version}`,
+        : `x-style-mix: ${q(`${S.id}+${F.id}`)} # 重新生成：node scripts/mix.mjs ${S.id} ${F.id} --lang zh；数据 schools.json v${data.version}`,
       ...(en ? ["x-style-mix-lang: en"] : []),
       "colors:",
       ...colors.map(([k, v, css]) => `  ${k}: ${q(v)} # ${css}`),
@@ -457,7 +457,7 @@ export function createStyle(data) {
     ].join("\n");
   }
 
-  function designDoc(m, subject, lang = m.lang ?? "zh") {
+  function designDoc(m, subject, lang = m.lang ?? "en") {
     subject ??= T[lang].subject;
     if (lang === "en") return designDocEn(m, subject);
     const { S, F } = m;
