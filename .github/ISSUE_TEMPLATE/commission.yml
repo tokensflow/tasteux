@@ -1,0 +1,54 @@
+name: 定制询价 / Commission inquiry
+description: "风格方案或首页落地的询价 · Inquire about a style brief or a homepage build"
+title: "[定制 / Commission] "
+labels: ["commission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Issue 公开可见，请不要写未公开的产品信息、价格或联系方式。** 机密资料下单后私信沟通。
+        **This issue is public. Don't include unreleased product details, prices or contact information.** Overseas clients can put confidential material in the note on the PayPal invoice.
+
+        价格和交付内容见 / Prices and deliverables: https://tasteux.com/custom/ · https://tasteux.com/en/custom/
+  - type: dropdown
+    id: tier
+    attributes:
+      label: "选哪一档 / Option"
+      options:
+        - A 风格方案 / Style brief
+        - B 首页落地 / Homepage build
+        - 还不确定 / Not sure yet
+    validations:
+      required: true
+  - type: textarea
+    id: product
+    attributes:
+      label: "产品是什么 / What is the product?"
+      description: "一两句话说明它做什么、给谁用。 · A sentence or two on what it does and who it's for."
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: "网址（可选） / URL (optional)"
+      placeholder: "https://"
+  - type: textarea
+    id: feeling
+    attributes:
+      label: "想要的感觉，或心里已有的流派（可选） / The feeling you want, or movements you have in mind (optional)"
+  - type: input
+    id: timing
+    attributes:
+      label: "希望什么时候交付 / When do you need it?"
+    validations:
+      required: true
+  - type: dropdown
+    id: region
+    attributes:
+      label: "付款地区 / Where will you pay from?"
+      description: "国内用微信或支付宝，海外用 PayPal 账单。 · China: WeChat Pay or Alipay. Elsewhere: PayPal invoice."
+      options:
+        - 国内 / Mainland China
+        - 海外 / Outside mainland China
+    validations:
+      required: true

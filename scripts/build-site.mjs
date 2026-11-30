@@ -3,7 +3,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { FEATURED_IDS, esc, plateMarkup, structurePickerMarkup, surfacePickerMarkup, groupPickerMarkup } from "../site/catalog.mjs";
-import { schoolNotes, guideBody, privacyBody, aboutBody, ISSUES, REPO } from "./editorial.mjs";
+import { schoolNotes, guideBody, privacyBody, aboutBody, customBody, INQUIRY, ISSUES, REPO } from "./editorial.mjs";
 import { imageMarkup } from "../site/images.mjs";
 import { buildAssets, versionPage } from "./assets.mjs";
 import { heroMarkup } from "../site/hero.mjs";
@@ -11,7 +11,7 @@ import { paletteVars } from "../site/palette.mjs";
 import { fontsHref } from "../site/fonts.mjs";
 import { skillVersionsMarkup } from "../site/install.mjs";
 import { buildSkillPackages } from "./skill-packages.mjs";
-import { EN_PATHS, SAMPLE_EN, GRID_EN, HOME_EN, enSchoolNotes, enGuideBody, enAboutBody, enPrivacyBody } from "./editorial-en.mjs";
+import { EN_PATHS, SAMPLE_EN, GRID_EN, HOME_EN, enSchoolNotes, enGuideBody, enAboutBody, enPrivacyBody, enCustomBody } from "./editorial-en.mjs";
 import { localize } from "../skill/scripts/style.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -20,6 +20,7 @@ const HOME = "/";
 const GUIDE = "/guides/art-movement-web-design/";
 const PRIVACY = "/privacy/";
 const ABOUT = "/about/";
+const CUSTOM = "/custom/";
 const EN = "/en/";
 // 中英页面两两互为 hreflang 备选，x-default 指中文页。
 const hreflangPair = (zh, en) => `<link rel="alternate" hreflang="zh-CN" href="${ORIGIN}${zh}">\n  <link rel="alternate" hreflang="en" href="${ORIGIN}${en}">\n  <link rel="alternate" hreflang="x-default" href="${ORIGIN}${zh}">`;
@@ -95,7 +96,7 @@ function page(template, metadata, name, content) {
     ${en ? (metadata.url === EN ? "" : `<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="${EN}">tasteux Style Mix</a><span aria-hidden="true"> / </span><span aria-current="page">${esc(name)}</span></nav>`) : `<nav class="breadcrumbs" aria-label="面包屑"><a href="/">tasteux Style Mix</a><span aria-hidden="true"> / </span><span aria-current="page">${esc(name)}</span></nav>`}
     ${content}
   </main>
-  ${en ? `<footer class="colophon"><span>Style Mix by <b>tasteux</b></span><a href="${EN_PATHS.guide}">Guide</a><a href="${EN}#install">Install skill</a><a href="${EN_PATHS.about}">About</a><a href="${EN_PATHS.privacy}">Privacy</a><a href="${metadata.alt?.zh ?? HOME}" hreflang="zh-CN" lang="zh-CN">中文版</a></footer>` : `<footer class="colophon"><span><b>tasteux</b> 出品 · 流派混合 <em lang="en">Style Mix</em></span><a href="${GUIDE}">使用教程</a><a href="/#install">安装 Agent 技能</a><a href="/skill/schools.json">流派数据</a><a href="${ABOUT}">关于</a><a href="${PRIVACY}">隐私政策</a></footer>`}
+  ${en ? `<footer class="colophon"><span>Style Mix by <b>tasteux</b></span><a href="${EN_PATHS.guide}">Guide</a><a href="${EN}#install">Install skill</a><a href="${EN_PATHS.custom}">Commissions</a><a href="${EN_PATHS.about}">About</a><a href="${EN_PATHS.privacy}">Privacy</a><a href="${metadata.alt?.zh ?? HOME}" hreflang="zh-CN" lang="zh-CN">中文版</a></footer>` : `<footer class="colophon"><span><b>tasteux</b> 出品 · 流派混合 <em lang="en">Style Mix</em></span><a href="${GUIDE}">使用教程</a><a href="/#install">安装 Agent 技能</a><a href="/skill/schools.json">流派数据</a><a href="${CUSTOM}">定制</a><a href="${ABOUT}">关于</a><a href="${PRIVACY}">隐私政策</a></footer>`}
 </body>
 </html>
 `;
@@ -330,7 +331,21 @@ export async function buildSite(output) {
     { "@type": "WebPage", name: "Privacy policy", description: enPrivacyDescription, inLanguage: "en", url: ORIGIN + EN_PATHS.privacy },
     breadcrumbs(EN_PATHS.privacy, "Privacy policy", true),
   ] }, "Privacy policy", enPrivacyBody()));
-  const pages = [HOME, EN, ...FEATURED_IDS.map(schoolPath), GUIDE, ABOUT, PRIVACY, ...FEATURED_IDS.map(EN_PATHS.school), EN_PATHS.guide, EN_PATHS.about, EN_PATHS.privacy];
+  // 定制服务页（阅读页）：中英两页互为 hreflang，询价走 GitHub Issue 模板 commission.yml。
+  const offers = (currency, [a, b]) => [{ "@type": "Offer", name: currency === "CNY" ? "风格方案" : "Style brief", price: a, priceCurrency: currency }, { "@type": "Offer", name: currency === "CNY" ? "首页落地" : "Homepage build", price: b, priceCurrency: currency }];
+  const service = (url, name, description, lang, offerList) => ({ "@type": "Service", name, description, inLanguage: lang, url: ORIGIN + url, serviceType: "Web design", provider: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + HOME }, offers: offerList });
+  const customDescription = "我们按两个艺术流派给你的网站定风格，交付 DESIGN.md、提示词和可上线的首页。每月接两单。";
+  await fs.mkdir(path.join(output, "custom"), { recursive: true });
+  await publish(path.join(output, "custom/index.html"), page(template, { title: "定制：给你的品牌混一套流派风格｜Style Mix", description: customDescription, url: CUSTOM, alt: { zh: CUSTOM, en: EN_PATHS.custom }, reading: true, graph: [
+    service(CUSTOM, "定制：给你的品牌混一套流派风格", customDescription, "zh-CN", offers("CNY", ["1200", "4800"])),
+    breadcrumbs(CUSTOM, "定制"),
+  ] }, "定制", customBody()));
+  const enCustomDescription = "We set your site's style from two art movements and deliver a DESIGN.md, prompts and a homepage ready to ship. Two projects a month.";
+  await enPage(EN_PATHS.custom, page(template, { title: "Commissions: a two-movement style for your brand | Style Mix", description: enCustomDescription, url: EN_PATHS.custom, en: true, alt: { zh: CUSTOM, en: EN_PATHS.custom }, reading: true, graph: [
+    service(EN_PATHS.custom, "Commissions: a two-movement style for your brand", enCustomDescription, "en", offers("USD", ["300", "1200"])),
+    breadcrumbs(EN_PATHS.custom, "Commissions", true),
+  ] }, "Commissions", enCustomBody(INQUIRY)));
+  const pages = [HOME, EN, ...FEATURED_IDS.map(schoolPath), GUIDE, ABOUT, PRIVACY, CUSTOM, ...FEATURED_IDS.map(EN_PATHS.school), EN_PATHS.guide, EN_PATHS.about, EN_PATHS.privacy, EN_PATHS.custom];
   const lastmod = contentDate();
   await fs.writeFile(path.join(output, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((url) => `  <url><loc>${ORIGIN}${url}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}</url>`).join("\n")}\n</urlset>\n`);
   await fs.writeFile(path.join(output, "llms.txt"), `# Style Mix（流派混合）by tasteux
@@ -345,6 +360,7 @@ export async function buildSite(output) {
 ${FEATURED_IDS.map((id) => `- [${byId[id].en} web design](${ORIGIN}${EN_PATHS.school(id)}): ${enSchoolNotes[id].lede}`).join("\n")}
 - [About tasteux and Style Mix](${ORIGIN}${EN_PATHS.about}): creator, rule sources, public-domain originals, and contact
 - [Privacy policy](${ORIGIN}${EN_PATHS.privacy}): local-only mixer, Cloudflare hosting, Google Fonts, and AdSense consent
+- [Commissions](${ORIGIN}${EN_PATHS.custom}): a style brief ($300) or a finished homepage ($1,200) from two art movements; inquiries via GitHub Issues
 
 ## Skill
 - [SKILL.md](${ORIGIN}/skill/SKILL.md): 技能入口和工作流程
@@ -358,6 +374,7 @@ ${FEATURED_IDS.map((id) => `- [${byId[id].en} web design](${ORIGIN}${EN_PATHS.sc
 ## 关于
 - [关于 tasteux 和流派混合](${ORIGIN}${ABOUT}): 作者 tokensflow、规则和原作的来源、联系方式（GitHub Issues）
 - [隐私政策](${ORIGIN}${PRIVACY}): 工作台不上传、托管、字体、Google AdSense 广告与同意设置
+- [定制服务](${ORIGIN}${CUSTOM}): 按两个流派给网站定风格，风格方案 ¥1,200、首页落地 ¥4,800，询价走 GitHub Issues
 
 ## 流派
 ${FEATURED_IDS.map((id) => `- [${byId[id].name}网页设计](${ORIGIN}${schoolPath(id)}): ${schoolNotes[id].lede}`).join("\n")}

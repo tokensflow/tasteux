@@ -8,6 +8,7 @@ export const EN_PATHS = {
   guide: "/en/guides/art-movement-web-design/",
   about: "/en/about/",
   privacy: "/en/privacy/",
+  custom: "/en/custom/",
   school: (id) => `/en/schools/${id}/`,
 };
 
@@ -66,6 +67,7 @@ export const HOME_EN = [
   ["<span>终端</span>", "<span>Terminal</span>"],
   ['没有 Node：<a class="btn btn-sm" href="/skill/downloads/style-mix.zip" download="style-mix.zip">下载技能包 .zip</a>，解压后把 <code>style-mix</code> 文件夹放进 Agent 的 skills 目录。', 'No Node? <a class="btn btn-sm" href="/skill/downloads/style-mix.zip" download="style-mix.zip">Download style-mix.zip</a>, unzip it, and place the <code>style-mix</code> folder in your agent\'s skills directory.'],
   ["装好以后这样说", "Try prompts like"],
+  ['想知道新版本？在 GitHub 上关注<a href="https://github.com/tokensflow/tasteux">仓库</a>的版本发布：Watch → Custom → Releases。', 'Want to hear about new versions? Watch <a href="https://github.com/tokensflow/tasteux">the repository</a> on GitHub for releases: Watch → Custom → Releases.'],
   ["用包豪斯 × 野兽派给我的咖啡店做一个落地页", "Build a landing page for my café in Bauhaus × Fauvism"],
   ["敦煌壁画风格，生图提示词：一只猫蹲在屋顶上", "Dunhuang Murals style, image prompt: a cat sitting on a rooftop"],
   ["至上主义 × 青绿山水，只要 DESIGN.md", "Suprematism × Blue-Green Landscape—just give me DESIGN.md"],
@@ -77,6 +79,7 @@ export const HOME_EN = [
   ["单独下载：", "Single files:"],
   ['<span><b>tasteux</b> 出品 · 流派混合 <em lang="en">Style Mix</em></span>', "<span>Style Mix by <b>tasteux</b></span>"],
   ["数据：skill/schools.json", "Data: skill/schools.json"],
+  ['<a href="custom/">定制</a>', `<a href="${EN_PATHS.custom}">Commissions</a>`],
   ['<a href="about/">关于</a>', `<a href="${EN_PATHS.about}">About</a>`],
   ['<a href="privacy/">隐私政策</a>', `<a href="${EN_PATHS.privacy}">Privacy</a>`],
 ];
@@ -216,7 +219,7 @@ export function enGuideBody(byId) {
       <section><h2>5. Need artwork? Copy the image prompt</h2><p>Switch to the “For images” tab, describe a concrete subject and setting, and copy the prompt. Vague asks like “a nice artistic illustration” leave too much to guesswork.</p><p>Try something specific: <code>a quiet independent bookstore on a rainy evening, books visible through the window</code>. Your pairing automatically fills in movement, medium, composition, palette, and motifs. Avoid naming specific artists, and never ask an image model to render text that requires exact typesetting.</p><p>Inspect generated images for stray lettering, numbers, or watermarks. The hero illustrations on this site are AI-generated style studies, not historical reproductions; consult museum collections for authentic art-historical references.</p></section>
       <section><h2>Sample HTML, DESIGN.md, or the agent skill?</h2><p>The bookstore sample HTML gives you a standalone reference page ready to open: hero embedded, layout wired up, with demo copy to swap out. Google Fonts still require a network connection and fall back to system fonts offline.</p><p>DESIGN.md drops cleanly into an existing project without forcing a framework change. If you want your coding agent to apply the same library automatically, <a href="${EN_PATHS.home}#install">install the agent skill</a>. Generating prompts requires no API key; accounts and usage for external AI models remain with those providers.</p></section>
       <section><h2>Pre-ship checklist</h2><ul><li>Clear hierarchy: headlines, body copy, and CTAs never compete for attention.</li><li>Zero horizontal overflow on mobile; comfortable measure and font size.</li><li>Texture stays strictly on the page ground; hero imagery sits in its own frame, never behind body text.</li><li>Body text reaches at least 4.5:1 contrast against its background; verify text on accent colors pair by pair.</li><li>Visible keyboard focus rings, press feedback on buttons, and motion that respects <code>prefers-reduced-motion</code>.</li><li>The coding agent hasn't snuck in rounded corners, soft shadows, or card grids forbidden by the structure.</li></ul></section>
-      <section><h2>Keep exploring</h2><div class="related-links">${school("bauhaus", "Bauhaus web design")}${school("fauvism", "Fauvism color & prompts")}${school("ukiyo-e", "Ukiyo-e hero visuals & prompts")}</div><p class="article-provenance">This guide documents Style Mix's design rules and workflow. Movement tokens come from <a href="/skill/schools.json">schools.json</a> (bilingual); layer ownership, texture caps, and prohibitions follow <a href="/skill/references/mixing.md">mixing.md</a> (in Chinese).</p></section>
+      <section><h2>Keep exploring</h2><div class="related-links">${school("bauhaus", "Bauhaus web design")}${school("fauvism", "Fauvism color & prompts")}${school("ukiyo-e", "Ukiyo-e hero visuals & prompts")}</div><p class="article-provenance">This guide documents Style Mix's design rules and workflow. Movement tokens come from <a href="/skill/schools.json">schools.json</a> (bilingual); layer ownership, texture caps, and prohibitions follow <a href="/skill/references/mixing.md">mixing.md</a> (in Chinese).</p><p>Want to know when the rules or movements change? Watch <a href="https://github.com/tokensflow/tasteux">the repository</a> on GitHub for releases: Watch → Custom → Releases.</p></section>
     </div>
   </article>`;
 }
@@ -246,6 +249,22 @@ export function enPrivacyBody() {
       <section><h2>Images</h2><p>The public-domain artworks shown on the homepage and in the catalog are hosted directly on this site rather than hotlinked from museum servers. Source links in captions open only when you click them.</p></section>
       <section id="contact"><h2>Contact</h2><p>For questions about this policy or your data, please open a <a href="${ISSUES}">GitHub issue</a>. The site is maintained by <a href="${EN_PATHS.about}">tokensflow</a>. We don't offer email support.</p></section>
       <section><h2>Changes</h2><p>Whenever this policy is updated, we revise the date at the top of this page.</p></section>
+    </div>
+  </article>`;
+}
+
+// Commissions page, English. Same decisions as customBody() in editorial.mjs.
+export function enCustomBody(inquiry) {
+  const book = (label) => `<p><a class="btn" href="${inquiry}">${label}</a></p>`;
+  return `<article lang="en">
+    <header class="article-head"><p class="article-kicker">COMMISSIONS</p><h1>We mix it for you.</h1><p class="article-lede">Tell us the product and the feeling you want. We pick two movements, split the work between them, and hand back a DESIGN.md and prompts you can use. If you want, the homepage too.</p><a class="btn" href="#brief">See the two options</a></header>
+    <div class="article-body">
+      <section id="brief"><p class="article-kicker">01 BRIEF</p><h2>Style brief　$300</h2><p>Two candidate pairings. You choose one. The full rule set arrives in three working days.</p><ul><li>DESIGN.md</li><li>Code prompt</li><li>3 image prompts</li><li>1 preview image</li><li>1 change of pairing, 2 rounds of edits</li></ul><p class="price-note">Launch price $240 for the first 3 projects, in exchange for showing the work on our site. Paid in full up front.</p>${book("Book a style brief")}</section>
+      <section id="build"><p class="article-kicker">02 BUILD</p><h2>Homepage build　$1,200</h2><p>The style brief, plus a finished homepage that passes our checks at desktop and phone widths.</p><ul><li>Everything in the brief</li><li>Homepage source</li><li>1440 and 390 screenshots</li><li>Check report</li><li>2 rounds of edits</li><li>10 working days</li></ul><p class="price-note">Launch price $960 for the first 3 projects, in exchange for showing the work on our site. 50% up front, the rest on approval.</p>${book("Book a homepage build")}</section>
+      <section id="process"><p class="article-kicker">03 PROCESS</p><h2>Four steps, nothing hidden</h2><p>Open an inquiry issue about the product, settle the details in the comments, pay to start, then revise as agreed.</p>${book("Open an inquiry")}</section>
+      <section id="case"><p class="article-kicker">04 CASE</p><h2>tasteux.com: Constructivism × Ukiyo-e</h2><p>Constructivism sets the layout and rhythm, Ukiyo-e the color and imagery, with the originals beside the page.</p><p><a class="btn" href="${EN_PATHS.home}">See this site's homepage</a></p></section>
+      <section id="terms"><p class="article-kicker">05 TERMS</p><h2>Before you book</h2><p>We don't copy a brand or a famous painting. Images are public-domain originals or generated, always credited. The finished design is yours to use commercially. The skill stays free, and you can do all of this yourself.</p><p><a class="btn" href="${EN_PATHS.home}#install">Install the free skill</a></p></section>
+      <section id="contact"><p class="article-kicker">06 CONTACT</p><h2>Two projects a month</h2><p>Open an inquiry issue on GitHub with the product, a link and the feeling you want. We reply within two working days. Issues are public, so keep confidential material out of them: we bill through PayPal, and you can put it in the note on the invoice.</p>${book("Open an inquiry on GitHub")}</section>
     </div>
   </article>`;
 }

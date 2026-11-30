@@ -85,7 +85,7 @@ export function guideBody(byId) {
       <section><h2>5. 需要图片时，复制生图提示词</h2><p>切到“生图用”，在“画面主题”中填写具体主体与场景，再复制英文提示词。只写“好看的艺术图片”无法交代你要画什么。</p><p>例如把主题写成 <code>a quiet independent bookstore on a rainy evening, books visible through the window</code>。流派名、媒介、构图、配色与母题由组合补充；不要增加艺术家名字，也不要让图像承担需要精确排版的文字。</p><p>生成后检查文字、数字与水印。网站中的主视觉也是 AI 生成的风格示意，不是历史原作；需要艺术史或文物资料时，应另查可靠来源。</p></section>
       <section><h2>下载 HTML、DESIGN.md 还是安装技能</h2><p>“下载书店示例 .html”适合先拿到可打开的参考页面：主视觉内嵌，布局已经落地，但书店文案只是演示，需要改成你的内容。Google Fonts 仍需联网，离线会回退到系统字体。</p><p>“下载 DESIGN.md”适合在现有项目里使用，不要求替换已有框架。想让 Agent 每次按同一份流派库工作，可以到<a href="/#install">安装区</a>选择工具，按页面指令安装三个技能文件；本工具生成提示词不需要 API key，外部模型的账号与费用由对应服务决定。</p></section>
       <section><h2>交付前的检查清单</h2><ul><li>信息层级清楚：标题、正文和行动入口不争抢注意力。</li><li>手机没有横向溢出，正文行宽与字号可读。</li><li>质感只在底色上，主视觉单独占位、不作为正文底图。</li><li>正文与背景对比度至少 4.5:1；强调色上的文字按实际配对检查。</li><li>键盘焦点可见，按钮有反馈，动效尊重 prefers-reduced-motion。</li><li>代码工具没有擅自加入骨架不允许的圆角、阴影或布局。</li></ul></section>
-      <section><h2>继续探索</h2><div class="related-links"><a href="/schools/bauhaus/">包豪斯网页设计</a><a href="/schools/fauvism/">野兽派配色与提示词</a><a href="/schools/ukiyo-e/">浮世绘主视觉与提示词</a></div><p class="article-provenance">本教程说明本项目的设计转译与使用方式。具体参数来自<a href="/skill/schools.json">流派库</a>，维度归属、质感上限和禁忌处理以<a href="/skill/references/mixing.md">混合规则</a>为准。</p></section>
+      <section><h2>继续探索</h2><div class="related-links"><a href="/schools/bauhaus/">包豪斯网页设计</a><a href="/schools/fauvism/">野兽派配色与提示词</a><a href="/schools/ukiyo-e/">浮世绘主视觉与提示词</a></div><p class="article-provenance">本教程说明本项目的设计转译与使用方式。具体参数来自<a href="/skill/schools.json">流派库</a>，维度归属、质感上限和禁忌处理以<a href="/skill/references/mixing.md">混合规则</a>为准。</p><p>想知道规则和流派什么时候更新？在 GitHub 上关注<a href="https://github.com/tokensflow/tasteux">仓库</a>的版本发布：Watch → Custom → Releases。</p></section>
     </div>
   </article>`;
 }
@@ -109,6 +109,23 @@ export function privacyBody() {
 }
 
 // 英文首页正文（/en/）。工作台界面暂时只有中文，这里讲清楚概念并给出安装方式。
+// 定制服务页。价格、折扣和联系方式按 viki 2026-11-30 的决定（变现调研第 7、8 节）；满 3 单后删掉 LAUNCH 那一行。
+export const INQUIRY = "https://github.com/tokensflow/tasteux/issues/new?template=commission.yml";
+export function customBody() {
+  const book = (label) => `<p><a class="btn" href="${INQUIRY}">${label}</a></p>`;
+  return `<article>
+    <header class="article-head"><p class="article-kicker" lang="en">COMMISSIONS</p><h1>我们替你混一套。</h1><p class="article-lede">你说产品和想要的感觉，我们选两个流派分工，交回一份 DESIGN.md 和能直接用的提示词；需要的话，首页也一起做好。</p><a class="btn" href="#brief">看两档价格</a></header>
+    <div class="article-body">
+      <section id="brief"><p class="article-kicker" lang="en">01 BRIEF</p><h2>风格方案　¥1,200</h2><p>两个候选组合，你选一个，三个工作日交付全套规则。</p><ul><li>DESIGN.md</li><li>代码提示词</li><li>3 条插图提示词</li><li>1 张效果示意图</li><li>换 1 次组合，2 轮修改</li></ul><p class="price-note">首批案例价 ¥960，限前 3 单，需同意把作品放到官网当案例。全款预付。</p>${book("预约风格方案")}</section>
+      <section id="build"><p class="article-kicker" lang="en">02 BUILD</p><h2>首页落地　¥4,800</h2><p>在风格方案之上，把首页做出来，桌面和手机两个宽度都过检查。</p><ul><li>风格方案的全部</li><li>首页源码</li><li>1440 和 390 截图</li><li>检查报告</li><li>2 轮修改</li><li>10 个工作日</li></ul><p class="price-note">首批案例价 ¥3,840，限前 3 单，需同意把作品放到官网当案例。先付 50% 定金，验收后付尾款。</p>${book("预约首页落地")}</section>
+      <section id="process"><p class="article-kicker" lang="en">03 PROCESS</p><h2>四步，没有隐藏环节</h2><p>开一个询价 Issue 说明产品，在评论里确认需求，付款开工，交付后按约定次数修改。</p>${book("开一个询价 Issue")}</section>
+      <section id="case"><p class="article-kicker" lang="en">04 CASE</p><h2>tasteux.com：构成主义 × 浮世绘</h2><p>构成主义管排版和节奏，浮世绘管颜色和画面，原作和生成的页面并排放。</p><p><a class="btn" href="/">看这个网站的首页</a></p></section>
+      <section id="terms"><p class="article-kicker" lang="en">05 TERMS</p><h2>先说清楚</h2><p>不复刻某个品牌或某件名作；插图只用公有领域原作或生成图，并写明来源；交付后的设计归你，可以商用；skill 一直免费，不买服务也能自己做。</p><p><a class="btn" href="/#install">免费安装 skill</a></p></section>
+      <section id="contact"><p class="article-kicker" lang="en">06 CONTACT</p><h2>每月两单</h2><p>在 GitHub 开一个询价 Issue，写明产品、链接和想要的感觉，两个工作日内回复。Issue 是公开的，机密资料下单后私信沟通。国内可开普通发票；海外用 PayPal 付款。</p>${book("在 GitHub 开询价 Issue")}</section>
+    </div>
+  </article>`;
+}
+
 // 关于页。署名和联系方式由 viki 定：tokensflow，只用 GitHub Issues，不放邮箱。
 export const ISSUES = "https://github.com/tokensflow/tasteux/issues";
 export const REPO = "https://github.com/tokensflow/tasteux";
