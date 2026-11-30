@@ -5,15 +5,12 @@ import { HERO_SLIDES, heroMarkup, enhanceHero } from "../site/hero.mjs";
 
 const data = JSON.parse(await fs.readFile(new URL("../skill/schools.json", import.meta.url), "utf8"));
 
-test("hero emits curated, valid combinations with one eager responsive visual", () => {
-  const html = heroMarkup(data.schools, "/site/assets/test/images/");
+test("hero emits four sample-page windows; only the first loads its page up front", () => {
+  const html = heroMarkup(data.schools);
   assert.equal(HERO_SLIDES.length, 4);
   assert.equal((html.match(/class="hero-slide"/g) ?? []).length, 4);
-  assert.equal((html.match(/loading="eager"/g) ?? []).length, 1);
-  assert.equal((html.match(/fetchpriority="high"/g) ?? []).length, 1);
-  assert.equal((html.match(/loading="lazy"/g) ?? []).length, 3);
-  assert.equal((html.match(/<img src=/g) ?? []).length, 1);
-  assert.equal((html.match(/<img data-src=/g) ?? []).length, 3);
+  assert.equal((html.match(/<iframe src=/g) ?? []).length, 1);
+  assert.equal((html.match(/<iframe data-src=/g) ?? []).length, 3);
   assert.deepEqual([...html.matchAll(/<article class="hero-slide"[^>]*>/g)].map(([tag]) => /\shidden\s/.test(tag)), [false, true, true, true]);
   for (const slide of HERO_SLIDES) {
     const S = data.schools.find((s) => s.id === slide.s);
@@ -21,21 +18,19 @@ test("hero emits curated, valid combinations with one eager responsive visual", 
     assert.ok(S.roles.includes("structure"));
     assert.ok(F);
     assert.ok(html.includes(`href="#mix=${S.id}+${F.id}"`));
+    assert.ok(html.includes(`src="/showcase/${slide.v}/"`));
+    assert.ok(html.includes(`href="/showcase/${slide.v}/"`));
     assert.ok(html.includes(`--ink:${F.palette.ink}`));
-    assert.ok(html.includes(`--tex-level:${Math.min(S.structure.textureCap, F.texture.level)}`));
-    assert.ok(html.includes(`&quot;${S.structure.type.display.family}&quot;`));
-    assert.ok(html.includes(`${F.id}.480.webp 480w`));
     assert.ok(html.includes(`${S.name} × ${F.name}`));
   }
-  assert.ok(html.includes("AI 生成"));
   assert.ok(html.includes('class="hero-controls" hidden'));
 });
 
 test("hero escapes editorial and data content, and rejects missing combinations", () => {
   const schools = structuredClone(data.schools);
-  schools.find((s) => s.id === "bauhaus").name = '<script>alert("x")</script>';
+  schools.find((s) => s.id === "suprematism").name = '<script>alert("x")</script>';
   assert.ok(!heroMarkup(schools).includes("<script>"));
-  assert.throws(() => heroMarkup(schools.filter((s) => s.id !== "fauvism")), /无效轮播组合/);
+  assert.throws(() => heroMarkup(schools.filter((s) => s.id !== "baroque")), /无效轮播组合/);
 });
 
 class Element {
@@ -93,7 +88,7 @@ test("carousel enhances once, wraps controls, selects slides, and preserves focu
   assert.equal(f.pickers[3].focused, true);
   const cta = { dataset: { heroMix: "" }, closest() { return this; } };
   f.root.emit("click", { target: cta, preventDefault() {} });
-  assert.deepEqual(f.selected[0].slice(0, 2), ["memphis", "fauvism"]);
+  assert.deepEqual(f.selected[0].slice(0, 2), [HERO_SLIDES[3].s, HERO_SLIDES[3].f]);
   f.root.emit("click", { target: cta, metaKey: true, preventDefault() { assert.fail("Modified link must keep native behavior"); } });
   assert.equal(f.selected.length, 1);
   const count = f.shown.length;

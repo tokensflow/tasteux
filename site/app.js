@@ -1,7 +1,7 @@
 import { plateMarkup, structurePickerMarkup, surfacePickerMarkup, groupPickerMarkup } from "./catalog.mjs";
 import { imageUrls, setImageSource, clearImageSource, fallbackImage } from "./images.mjs";
 import { createFontLoader, fontsHref } from "./fonts.mjs";
-import { heroMarkup, enhanceHero } from "./hero.mjs";
+import { heroMarkup, enhanceHero, playShowcase } from "./hero.mjs";
 import { contrast, paletteVars } from "./palette.mjs";
 import { createStyle } from "./style.mjs";
 import { UI, clause as clauseIn, joinList } from "./i18n.mjs";
@@ -741,13 +741,6 @@ async function main() {
   apply();
   const hero = $("showcase");
   if (!hero.querySelector(".hero-slide")) $("hero-carousel").innerHTML = heroMarkup(schools, undefined, LANG);
-  hero.querySelectorAll(".hero-art img").forEach((img) => {
-    const fallback = () => {
-      if (!fallbackImage(img, imageUrls(img.closest(".hero-slide").dataset.f).original)) img.hidden = true;
-    };
-    img.addEventListener("error", fallback);
-    if (img.complete && img.currentSrc && !img.naturalWidth) fallback();
-  });
   enhanceHero(hero, {
     lang: LANG,
     onShow: (slide) => {
@@ -767,6 +760,7 @@ async function main() {
       $("bench-title").focus({ preventScroll: true });
     },
   });
+  playShowcase(hero);
   const narrow = matchMedia("(max-width: 900px)");
   const placeLabel = () => (narrow.matches ? $("label-slot") : $("bench-stage")).append($("duo"), $("label"));
   narrow.addEventListener("change", placeLabel);

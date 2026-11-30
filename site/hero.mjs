@@ -1,15 +1,19 @@
 import { esc } from "./catalog.mjs";
-import { imageMarkup } from "./images.mjs";
 import { UI } from "./i18n.mjs";
 // 图标一律用内联 SVG：U+2197 这类箭头字符在 iOS 上会被渲染成 emoji（蓝色方块）
 const icon = (d) => `<svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
 const ARROW_NE = icon("M4.5 11.5 11.5 4.5M6 4.5h5.5V10"), ARROW_L = icon("M14 8H2.5M6.5 4 2.5 8l4 4"), ARROW_R = icon("M2 8h11.5M9.5 4l4 4-4 4");
 
+// 四版样板页（scripts/showcase.mjs 生成到 /showcase/vN/）：每版一对流派、一套自己的滚动动效
 export const HERO_SLIDES = [
-  { s: "bauhaus", f: "fauvism", title: ["包豪斯切网格，", "野兽派泼颜色。"], description: "用包豪斯的几何模块把版面码得严丝合缝，再灌进野兽派的朱红、翠绿与钴蓝。骨子里讲秩序，面上全是大胆的纯色块。", mood: "模块与纯色", en: { title: ["Bauhaus cuts the grid,", "Fauvism pours the color."], description: "Strict Bauhaus modules keep every block locked to the column grid, while Fauvism floods the planes with vermilion, emerald, and cobalt. Orderly bones, unapologetic color.", mood: "Modules & pure color" } },
-  { s: "minimalism", f: "ukiyo-e", title: ["大半屏留白，", "压一张江户木版画。"], description: "极简骨架把版面收成单栏，只留一个强调色；腾出来的呼吸感，正好托住浮世绘的平涂套色、细黑骨线与浪纹。", mood: "留白与木版画", en: { title: ["Wide-open space,", "anchored by one woodblock print."], description: "Minimalism strips the page down to a single column and one accent color, leaving plenty of air for Ukiyo-e's flat ink planes, crisp black keylines, and wave motifs.", mood: "Space & woodblock" } },
-  { s: "art-deco", f: "dunhuang", title: ["中轴对称的双线框，", "染上敦煌的土红与石青。"], description: "装饰艺术用双层细线把版面定在中轴线上，色彩则取自莫高窟的土红、石青与赭黄。壁画原本粗粝的泥壁肌理被骨架收住，只留一层微光。", mood: "中轴与矿物色", en: { title: ["Double-ruled symmetry,", "dyed in earth red and azurite."], description: "Art Deco's double hairline frames hold everything to a strict central axis, dressed in Dunhuang's mineral reds, azurite, and ochre. The structure tames the rough cave-wall plaster into a quiet sheen.", mood: "Axis & mineral color" } },
-  { s: "memphis", f: "fauvism", title: ["故意歪斜的几何块，", "叠上生猛的撞色。"], description: "孟菲斯把卡片拧歪、加上粗黑描边和硬投影，野兽派再添一把撞色底与粗笔触插画。天生适合市集、演出和快闪活动。", mood: "错位与硬投影", en: { title: ["Tilted geometric blocks,", "charged with raw color."], description: "Memphis tilts the cards and throws down thick outlines and hard shadows; Fauvism piles on clashing hues and loose brushwork. Built for street markets, gigs, and pop-ups.", mood: "Offsets & hard shadows" } },
+  { v: "v1", s: "suprematism", f: "baroque", mood: "斜切与金光", title: ["至上主义斜切版面，", "巴洛克铺上金与暗红。"], description: "一块斜放的大色板切开整屏，标题沿对角线错开；巴洛克给出深褐底、金色细线和暗角。往下滚，色板和原作以不同速度移动。",
+    en: { mood: "Slabs and gold", title: ["Suprematist slabs,", "Baroque gold and shadow."], description: "A tilted slab cuts across the screen and the headline steps along the diagonal; Baroque brings the umber ground, gold rules and a vignette. Scroll, and the slab and the painting move at different speeds." } },
+  { v: "v2", s: "futurism", f: "expressionism", mood: "速度与刻痕", title: ["未来主义的速度线，", "表现主义的刀刻与浓色。"], description: "整排内容横向滑动，远近速度不同，放射线随滚动张开；表皮是木刻的粗刀痕和浓烈的群青与镉红。",
+    en: { mood: "Speed and gouge", title: ["Futurist speed lines,", "Expressionist gouge and heat."], description: "Whole rows slide sideways at different speeds and the rays open as you scroll; the surface is woodcut gouge marks in deep ultramarine and cadmium red." } },
+  { v: "v3", s: "dada", f: "pop", mood: "拼贴与网点", title: ["达达把版面撕开重贴，", "波普印上网点与原色。"], description: "标题和原作像剪报一样歪着贴上，往下滚会被甩出画面，下一块再一下拍进来；表皮是网点、黑描边和亮原色。",
+    en: { mood: "Collage and dots", title: ["Dada tears the layout up,", "Pop prints it in dots."], description: "Headline and painting are pasted on askew like clippings; scroll and they get flung off while the next block slaps into place. The surface is halftone dots, black outlines and bright primaries." } },
+  { v: "v4", s: "cubism", f: "fauvism", mood: "碎面与撞色", title: ["立体主义切成碎面，", "野兽派泼上撞色。"], description: "几块碎面随滚动各自错开、旋转，标题拖出一层错位的影子，卡片从两侧斜着归位；表皮是野兽派的朱红、翠绿与斑驳色块。",
+    en: { mood: "Facets and clash", title: ["Cubist facets,", "Fauvist clashing color."], description: "Facets drift and turn apart as you scroll, the headline drags an offset echo, and cards swing in from both sides; the surface is Fauvist vermilion, emerald and dappled patches." } },
 ];
 
 // schools 已经是目标语言的视图；lang 决定固定文字和每组轮播的文案。
@@ -25,16 +29,14 @@ export function heroMarkup(schools, imageBase, lang = "zh") {
     const name = `${S.name} × ${F.name}`;
     names.push(name);
     const st = S.structure;
-    const sizes = S.id === "minimalism" ? "(max-width: 720px) calc(100vw - 90px), (max-width: 1100px) 46vw, 700px" : S.id === "art-deco" ? "(max-width: 720px) 54vw, (max-width: 1100px) 30vw, 440px" : "(max-width: 720px) calc((100vw - 90px) / 2), (max-width: 1100px) 22vw, 300px";
     const level = Math.min(F.texture.level, st.textureCap);
     const palette = { ...F.palette, accent2: st.accentSlots < 2 ? F.palette.surface : F.palette.accent2, accent3: st.accentSlots < 2 ? F.palette.muted : st.accentSlots < 3 ? F.palette.accent2 : F.palette.accent3 };
     const vars = Object.entries(palette).map(([key, value]) => `--${key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}:${value}`);
     vars.push(`--font-display:"${st.type.display.family}",${st.type.zh}`, `--font-body:"${st.type.body.family}",${st.type.zh}`, `--display-weight:${st.type.display.weight}`, `--display-tracking:${st.type.display.tracking}`, `--display-transform:${st.type.display.transform}`, `--tex-level:${level}`);
-    let visual = imageMarkup(F.id, { imageBase, sizes, loading: i ? "lazy" : "eager", priority: i ? "low" : "high" });
-    if (i) visual = visual.replace(/\b(src|srcset)=/g, "data-$1=");
-    return `<article class="hero-slide" id="hero-slide-${i + 1}"${i ? " hidden" : ""} role="group" aria-roledescription="${L.slide}" aria-label="${i + 1} / ${HERO_SLIDES.length}${lang === "en" ? ": " : "："}${esc(name)}" data-s="${S.id}" data-f="${F.id}" style="${esc(vars.join(";"))}">
-      <div class="hero-copy"><p class="hero-mix"><span>${String(i + 1).padStart(2, "0")}</span> ${esc(name)}</p><h2>${copy(slide).title.map((line) => `<span>${esc(line)}</span>`).join("")}</h2><p class="hero-description">${esc(copy(slide).description)}</p><a class="hero-cta" href="#mix=${S.id}+${F.id}" data-hero-mix>${L.tryPair} ${ARROW_NE}</a><p class="hero-roles">${L.skeleton} / ${esc(S.name)}<br>${L.skin} / ${esc(F.name)}</p></div>
-      <div class="hero-poster pv" data-structure="${S.id}" data-texture="${level ? F.texture.kind : "none"}" aria-hidden="true"><div class="pv-tex"></div><div class="hero-poster-content"><span class="hero-poster-meta">${L.posterMeta(String(i + 1).padStart(2, "0"))}</span><span class="hero-wordmark" lang="en"><span>Style</span><span>Mix<span class="hero-period">.</span></span></span><figure class="hero-art">${visual}</figure><div class="hero-shapes"><i></i><i></i><i></i></div><div class="hero-poster-foot"><span>${esc(copy(slide).mood)}</span><span>${L.posterCount(schools.filter((s) => s.roles.includes("structure")).length, schools.length)}</span></div></div></div>
+    const url = `/showcase/${slide.v}/`;
+    return `<article class="hero-slide" id="hero-slide-${i + 1}"${i ? " hidden" : ""} role="group" aria-roledescription="${L.slide}" aria-label="${i + 1} / ${HERO_SLIDES.length}${lang === "en" ? ": " : "："}${esc(name)}" data-s="${S.id}" data-f="${F.id}" data-v="${slide.v}" style="${esc(vars.join(";"))}">
+      <div class="hero-copy"><p class="hero-mix"><span>${String(i + 1).padStart(2, "0")}</span> ${esc(name)}</p><h2>${copy(slide).title.map((line) => `<span>${esc(line)}</span>`).join("")}</h2><p class="hero-description">${esc(copy(slide).description)}</p><a class="hero-cta" href="#mix=${S.id}+${F.id}" data-hero-mix>${L.tryPair} ${ARROW_NE}</a><a class="hero-full" href="${url}" target="_blank" rel="noopener">${L.openShowcase} ${ARROW_NE}</a><p class="hero-roles">${L.skeleton} / ${esc(S.name)}<br>${L.skin} / ${esc(F.name)}</p></div>
+      <div class="hero-window" aria-hidden="true"><div class="hero-window-bar"><i></i><i></i><i></i><span>tasteux.com${url}</span></div><div class="hero-window-view"><iframe ${i ? "data-src" : "src"}="${url}" title="${esc(name)}" tabindex="-1" loading="lazy"></iframe></div></div>
     </article>`;
   }).join("");
   const mixes = HERO_SLIDES.map((slide, i) => `<a href="#mix=${slide.s}+${slide.f}">${esc(names[i])}</a>`).join("");
@@ -107,4 +109,40 @@ export function enhanceHero(root, options = {}) {
   const Observer = doc.defaultView?.IntersectionObserver;
   if (Observer) new Observer(([entry]) => { visible = entry.isIntersecting; schedule(); }).observe(root);
   show(0);
+}
+
+// 让当前这张的样板页在窗口里自动慢慢往下滚，播出它自己的滚动动效；到底停一下再回到顶部。
+// 样板页设了 scroll-behavior: smooth，每帧都要用 instant 滚，否则平滑动画不停被打断，画面几乎不动。
+// 窗口按 1280 宽渲染再缩放（窄屏直接按窗口宽度渲染手机版）；iframe 不接收指针，页面自己的滚动不会被它截走。
+export function playShowcase(root) {
+  const win = root.ownerDocument.defaultView;
+  const reduce = win.matchMedia("(prefers-reduced-motion: reduce)");
+  const fit = () => root.querySelectorAll(".hero-window-view").forEach((view) => {
+    const frame = view.querySelector("iframe");
+    const w = view.clientWidth;
+    if (!w) return;
+    const vw = w >= 560 ? 1280 : w;
+    const k = w / vw;
+    Object.assign(frame.style, { width: `${vw}px`, height: `${view.clientHeight / k}px`, transform: `scale(${k})` });
+  });
+  new win.ResizeObserver(fit).observe(root);
+  fit();
+  let visible = false, wrap = false, last = 0, hold = 0, y = 0, current = null;
+  new win.IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(root);
+  const tick = (t) => {
+    win.requestAnimationFrame(tick);
+    const dt = Math.min(64, t - last); last = t;
+    const frame = root.querySelector(".hero-slide:not([hidden]) iframe");
+    if (frame !== current) { current = frame; y = 0; hold = 900; fit(); }
+    let page;
+    try { page = frame?.contentWindow; if (!page?.document.body) return; } catch { return; }
+    if (reduce.matches || !visible || root.ownerDocument.hidden) return;
+    if (hold > 0) { hold -= dt; return; }
+    if (wrap) { wrap = false; y = 0; hold = 900; page.scrollTo({ top: 0, behavior: "instant" }); return; }
+    const max = page.document.documentElement.scrollHeight - page.innerHeight;
+    y = Math.min(max, y + dt * 0.11 * Math.max(1, page.innerHeight / 600));
+    if (y >= max) { wrap = true; hold = 1600; }
+    page.scrollTo({ top: y, behavior: "instant" });
+  };
+  win.requestAnimationFrame(tick);
 }

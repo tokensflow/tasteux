@@ -7,6 +7,7 @@ import { schoolNotes, guideBody, privacyBody, aboutBody, customBody, redesignBod
 import { imageMarkup } from "../site/images.mjs";
 import { buildAssets, versionPage } from "./assets.mjs";
 import { heroMarkup } from "../site/hero.mjs";
+import { writeShowcase } from "./showcase.mjs";
 import { paletteVars } from "../site/palette.mjs";
 import { fontsHref } from "../site/fonts.mjs";
 import { skillVersionsMarkup } from "../site/install.mjs";
@@ -219,6 +220,7 @@ export async function buildSite(output) {
   await fs.cp(path.join(root, "site"), output, { recursive: true, filter });
   await fs.cp(path.join(root, "skill"), path.join(output, "skill"), { recursive: true, filter });
   await buildSkillPackages(output);
+  await writeShowcase(output, data.schools);
   const assets = await buildAssets(output, data);
   const adsense = ADSENSE_CLIENT ? `  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>\n</head>` : "</head>";
   // 中文页底部的“Switch to English”提示：只在浏览器首选语言是英文时显示，可关闭并记住；不自动跳转，不产生重定向。

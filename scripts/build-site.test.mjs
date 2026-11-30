@@ -51,6 +51,16 @@ test("built homepage has a static hero and fingerprinted carousel module", async
   await fs.access(path.join(dir, "hero.mjs"));
 });
 
+test("carousel sample pages are built, kept out of search, and use the shared art", async () => {
+  const sitemap = await fs.readFile(path.join(output, "sitemap.xml"), "utf8");
+  for (const v of ["v1", "v2", "v3", "v4"]) {
+    const html = await fs.readFile(path.join(output, "showcase", v, "index.html"), "utf8");
+    assert.ok(html.includes('<meta name="robots" content="noindex">'));
+    for (const [, src] of html.matchAll(/src="(\/art\/[^"]+)"/g)) await fs.access(path.join(output, src));
+    assert.ok(!sitemap.includes(`/showcase/${v}/`));
+  }
+});
+
 test("built homepage exposes all platform downloads and invocation instructions without JavaScript", async () => {
   const html = await fs.readFile(pageFile("/"), "utf8");
   assert.equal((html.match(/class="skill-version"/g) ?? []).length, 3);
