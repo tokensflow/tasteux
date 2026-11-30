@@ -677,6 +677,41 @@ function bind() {
   });
 }
 
+// 长模块默认收起：图鉴两组只露第一排，代码提示词只露开头的白话总结。按钮由脚本加上，没有脚本时全部展开。
+// 收起只是不渲染（display:none / 固定高度 + overflow: clip），不产生内部滚动；复制按钮读的是 textContent，收起时也复制全文。
+function foldBlocks() {
+  const toggle = (target, label, after = target) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn fold-toggle";
+    btn.setAttribute("aria-controls", target.id);
+    const set = (folded) => {
+      target.classList.toggle("is-folded", folded);
+      btn.setAttribute("aria-expanded", String(!folded));
+      btn.textContent = label(folded);
+    };
+    btn.addEventListener("click", () => {
+      const folding = !target.classList.contains("is-folded");
+      set(folding);
+      if (folding) btn.scrollIntoView({ block: "nearest" });
+    });
+    after.after(btn);
+    set(true);
+    return set;
+  };
+  const unfolds = [$("plates-structure"), $("plates-surface")].map((box) => toggle(box, (folded) => (folded ? L.showAll(box.children.length) : L.showLess)));
+  toggle($("code-out"), (folded) => (folded ? L.codeOpen : L.codeClose));
+  // 指向某张图版的链接（#plate-xxx）先展开它所在的组
+  const reveal = () => {
+    const el = location.hash.startsWith("#plate-") && document.getElementById(location.hash.slice(1));
+    if (!el) return;
+    [$("plates-structure"), $("plates-surface")].forEach((box, i) => box.contains(el) && unfolds[i](false));
+    el.scrollIntoView();
+  };
+  window.addEventListener("hashchange", reveal);
+  reveal();
+}
+
 async function main() {
   try {
     const data = await (await fetch(DATA_URL)).json();
@@ -697,6 +732,7 @@ async function main() {
   }
   loadFonts();
   renderPlates();
+  foldBlocks();
   renderPickers();
   renderTargets();
   bind();

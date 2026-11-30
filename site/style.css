@@ -440,6 +440,12 @@ html:not(.js) .install .targets, html:not(.js) .install .sheet, html:not(.js) .i
 .room .sheet { background: var(--c-room2); border-top-color: var(--c-room-ink); }
 .room .sheet pre { padding: 12px 16px 16px; font-size: 12px; color: var(--c-room-ink); }
 .room #code-out { min-height: 320px; }
+/* 收起状态（app.js foldBlocks）：不渲染，不内部滚动 */
+.room #code-out.is-folded { min-height: 0; max-height: calc(6.8em + 28px); overflow: clip; }
+.room .fold-toggle { align-self: flex-start; margin: 0 16px 16px; }
+.plates-structure.is-folded > .plate:nth-child(n+3), .plates-surface.is-folded > .plate:nth-child(n+4) { display: none; }
+@media (max-width: 1100px) { .plates-surface.is-folded > .plate:nth-child(n+3) { display: none; } }
+.plates + .fold-toggle { margin-top: 48px; }
 
 .sheet-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 10px 0 6px; border-bottom: 1px solid var(--c-room-rule); }
 .tabs { display: flex; }
@@ -594,7 +600,7 @@ html:not(.js) .install .targets, html:not(.js) .install .sheet, html:not(.js) .i
 }
 .group-head h3 { font-size: 22px; }
 .group-head p { max-width: 44em; color: var(--c-muted); }
-.plates + .group-head { margin-top: 96px; }
+.plates + .group-head, .fold-toggle + .group-head { margin-top: 96px; }
 
 /* 图版 */
 .plates { display: grid; gap: 64px 40px; }
@@ -979,14 +985,14 @@ body.has-lang-hint { padding-bottom: 64px; }
 
 /* 滚动镜头（只在首页）：滚动驱动，只动 transform / opacity；到读字和操作工作台的位置镜头停稳。
    三段：① 首屏推向太阳（地平线以上的画面放大、原作被推近并上移、标题上移淡出）
-        ② 穿过地平线进工作台（两扇 --bg 幕从地平线处上下分开，工作台标题从近处落定）
+        ② 穿过地平线进工作台（两扇 --ink 幕从地平线处上下分开，工作台标题从近处落定）
         ③ 图鉴拉远（章节标题从放大的近景退回原位，第一排图版从纵深依次排开）
    不支持 scroll-driven animations 时由 camera.js 写 --cam-* 变量兜底；减少动态效果时整段不生效。 */
 @media (prefers-reduced-motion: no-preference) {
   #workbench { position: relative; isolation: isolate; overflow-x: clip; }
-  #workbench::before, #workbench::after { content: ""; position: absolute; left: 0; right: 0; height: 50vh; z-index: 5; background: var(--bg); pointer-events: none; will-change: transform; }
-  #workbench::before { top: 0; border-bottom: 1px solid var(--accent2); transform-origin: top; }
-  #workbench::after { top: 50vh; border-top: 1px solid var(--accent2); transform-origin: bottom; }
+  #workbench::before, #workbench::after { content: ""; position: absolute; left: 0; right: 0; height: 50vh; z-index: 5; background: var(--ink); pointer-events: none; will-change: transform; }
+  #workbench::before { top: 0; border-bottom: 3px double var(--accent2); transform-origin: top; }
+  #workbench::after { top: 50vh; border-top: 3px double var(--accent2); transform-origin: bottom; }
   #plates { overflow-x: clip; }
   .hero-land { transform-origin: 50% 62.5%; will-change: transform; }
 
