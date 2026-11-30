@@ -650,6 +650,11 @@ function bind() {
     e.preventDefault();
     selectTab(tabs[(next + tabs.length) % tabs.length], true);
   });
+  // 桌面：左栏（选骨架、选表皮、提示词）可以收起，预览占满整行
+  const fold = $("bench-fold"), bench = document.querySelector(".bench");
+  const setFold = (folded) => { bench.classList.toggle("is-folded", folded); fold.setAttribute("aria-expanded", String(!folded)); fold.textContent = folded ? L.unfoldPanel : L.foldPanel; };
+  fold.hidden = false; setFold(false);
+  fold.addEventListener("click", () => setFold(!bench.classList.contains("is-folded")));
   $("compare-toggle").addEventListener("click", () => {
     compareOn = !compareOn;
     renderCompare();

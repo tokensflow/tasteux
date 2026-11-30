@@ -225,7 +225,7 @@ export async function buildSite(output) {
   const langHint = (html) => {
     const en = html.match(/hreflang="en" href="https:\/\/tasteux\.com([^"]+)"/)?.[1];
     if (!html.includes('<html lang="zh-CN"') || !en) return html;
-    const hint = `<aside class="lang-hint" id="lang-hint" lang="en" aria-label="Language" hidden><p>This page is in Chinese.</p><a class="lang-hint-go" href="${en}" hreflang="en">Switch to English</a><button class="lang-hint-x" type="button" aria-label="Dismiss">×</button></aside>
+    const hint = `<aside class="lang-hint" id="lang-hint" lang="en" aria-label="Language" hidden><p>This page is in Chinese.</p><a class="lang-hint-go" href="${en}" hreflang="en">Switch to English</a><button class="lang-hint-x" type="button" aria-label="Dismiss"><svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button></aside>
   <script>(function () { var k = "tasteux-lang-hint", b = document.getElementById("lang-hint"); try { if (localStorage.getItem(k) === "off") return; } catch (e) {} var l = (navigator.languages && navigator.languages[0]) || navigator.language || ""; if (!/^en/i.test(l)) return; b.hidden = false; document.body.classList.add("has-lang-hint"); b.querySelector("button").onclick = function () { b.hidden = true; document.body.classList.remove("has-lang-hint"); try { localStorage.setItem(k, "off"); } catch (e) {} }; })();</script>
 </body>`;
     return html.replace("</body>", hint);

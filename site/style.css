@@ -141,7 +141,11 @@ picture { display: block; }
 .hero-copy h2 span { display: block; }
 .hero-description { max-width: 25em; margin-top: 18px; color: var(--muted); font-size: 14px; line-height: 1.85; }
 .hero-cta { display: inline-flex; align-items: center; gap: 32px; min-height: 46px; margin-top: 26px; padding: 8px 18px; background: var(--accent); color: var(--on-accent); text-decoration: none; font-size: 14px; font-weight: 600; }
-.hero-cta span { font-size: 21px; line-height: 1; }
+/* 内联 SVG 图标：1.25px 细线，跟随文字颜色（v5 的细线风格）；不用 U+2197 这类会被系统渲染成 emoji 的字符 */
+.icon { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linecap: square; vertical-align: -0.125em; }
+.hero-cta .icon { width: 18px; height: 18px; }
+.hero-arrows button, .lang-hint-x { display: inline-grid; place-items: center; }
+.hero-arrows .icon, .lang-hint-x .icon { width: 18px; height: 18px; }
 .hero-roles { margin-top: auto; padding-top: 24px; color: var(--muted); font-size: 11px; line-height: 1.7; }
 .hero-slide :focus-visible { outline-color: var(--ink); }
 .hero-poster.pv { min-height: 0; transition: none; }
@@ -428,15 +432,13 @@ html:not(.js) .install .targets, html:not(.js) .install .sheet, html:not(.js) .i
 .sheet pre {
   margin: 0;
   padding: 16px 18px 20px;
-  max-height: 480px;
-  overflow: auto;
   font: 12.5px/1.7 var(--f-mono);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .room .sheet { background: var(--c-room2); border-top-color: var(--c-room-ink); }
-.room .sheet pre { max-height: 320px; padding: 12px 16px 16px; font-size: 12px; color: var(--c-room-ink); }
+.room .sheet pre { padding: 12px 16px 16px; font-size: 12px; color: var(--c-room-ink); }
 .room #code-out { min-height: 320px; }
 
 .sheet-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 10px 0 6px; border-bottom: 1px solid var(--c-room-rule); }
@@ -491,15 +493,18 @@ html:not(.js) .install .targets, html:not(.js) .install .sheet, html:not(.js) .i
   align-self: start;
   width: 100%;
   min-width: 0;
-  /* 桌面：预览随第 1–3 步吸顶；比视口高时（认识流派、标签）在栏内滚动 */
+  /* 桌面：预览随第 1–3 步吸顶。吸顶区只放预览和一行说明，高度不超过一屏，不在栏内单独滚动（页面里不套会滚动的框） */
   position: sticky;
   top: calc(var(--bar-h) + 12px);
-  max-height: calc(100svh - var(--bar-h) - 24px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: var(--c-room-rule) transparent;
 }
+.bench-stage:has(.is-compare) { position: static; }
+/* viki 定：工作台里不再放“认识这两个流派”和展签（图鉴里有同样的内容）；元素留在页面里给 app.js 用 */
+#workbench .duo, #workbench .label, #workbench .to-duo { display: none !important; }
+/* 左栏收起：只在桌面；收起后预览居中，占满整行 */
+.stage-head .bench-fold { margin-left: auto; }
+.bench.is-folded { grid-template-columns: 0 minmax(0, 1fr); column-gap: 0; }
+.bench.is-folded .bench-intro, .bench.is-folded .bench-steps { display: none; }
+@media (max-width: 900px) { .bench-fold { display: none; } }
 .bench-stage .frame { max-width: calc((100svh - var(--bar-h) - 210px) * 900 / 760 + 32px); margin-inline: auto; }
 .bench-stage:has(.is-compare) .frame { max-width: none; }
 
