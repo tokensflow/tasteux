@@ -938,3 +938,9 @@ html:not(.js) .quick-install .btn { display: none; }
 .price-note { margin-top: 14px; padding-left: 12px; border-left: 4px solid var(--accent2); font-size: 14px; color: var(--muted); }
 .install-watch { margin-top: 28px; font-size: 14px; color: var(--c-muted); }
 .install-watch a { color: inherit; text-underline-offset: 4px; }
+/* 改版实录：截图带图注；手机截图两张并排 */
+.case-shot { margin-block: 24px; }
+.case-shot img { display: block; width: 100%; height: auto; outline: 3px solid var(--line, var(--c-ink)); }
+.case-shot figcaption { margin-top: 10px; font-size: 13px; color: var(--muted, var(--c-muted)); }
+.case-pair { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 640px) { .case-pair { grid-template-columns: minmax(0, 1fr); } .case-pair .case-shot:last-child { max-width: 60%; } }

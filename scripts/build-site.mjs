@@ -3,7 +3,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { FEATURED_IDS, esc, plateMarkup, structurePickerMarkup, surfacePickerMarkup, groupPickerMarkup } from "../site/catalog.mjs";
-import { schoolNotes, guideBody, privacyBody, aboutBody, customBody, INQUIRY, ISSUES, REPO } from "./editorial.mjs";
+import { schoolNotes, guideBody, privacyBody, aboutBody, customBody, redesignBody, REDESIGN, INQUIRY, ISSUES, REPO } from "./editorial.mjs";
 import { imageMarkup } from "../site/images.mjs";
 import { buildAssets, versionPage } from "./assets.mjs";
 import { heroMarkup } from "../site/hero.mjs";
@@ -11,7 +11,7 @@ import { paletteVars } from "../site/palette.mjs";
 import { fontsHref } from "../site/fonts.mjs";
 import { skillVersionsMarkup } from "../site/install.mjs";
 import { buildSkillPackages } from "./skill-packages.mjs";
-import { EN_PATHS, SAMPLE_EN, GRID_EN, HOME_EN, enSchoolNotes, enGuideBody, enAboutBody, enPrivacyBody, enCustomBody } from "./editorial-en.mjs";
+import { EN_PATHS, SAMPLE_EN, GRID_EN, HOME_EN, enSchoolNotes, enGuideBody, enAboutBody, enPrivacyBody, enCustomBody, enRedesignBody } from "./editorial-en.mjs";
 import { localize } from "../skill/scripts/style.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -240,7 +240,7 @@ export async function buildSite(output) {
   }
   home = replaceOnce(home, /<p class="bench-summary">[^<]*<\/p>/, `<p class="bench-summary">网页设计风格与 AI 提示词生成器 · ${data.schools.length} 种艺术流派</p>`);
   home = replaceOnce(home, /<span id="colophon-count"><\/span>/, `<span id="colophon-count">${data.schools.length} 个画派 · 调色板均通过 WCAG AA 对比度校验</span>`);
-  const reading = `<a class="reading-item" href="guides/art-movement-web-design/"><h3>使用教程：从流派到 AI 提示词</h3><p>选骨架、配表皮、看预览，再把设计规则交给代码工具。</p></a>` + FEATURED_IDS.map((id) => `<a class="reading-item" href="schools/${id}/"><h3>${esc(byId[id].name)}网页设计</h3><p>${esc(schoolNotes[id].lede)}</p></a>`).join("");
+  const reading = `<a class="reading-item" href="guides/art-movement-web-design/"><h3>使用教程：从流派到 AI 提示词</h3><p>选骨架、配表皮、看预览，再把设计规则交给代码工具。</p></a><a class="reading-item" href="guides/tasteux-redesign/"><h3>改版实录：用 Style Mix 改自己的官网</h3><p>从被否掉的极简 × 水墨，到构成主义 × 浮世绘：怎么选方向、怎么验收、评审挑出了什么。</p></a>` + FEATURED_IDS.map((id) => `<a class="reading-item" href="schools/${id}/"><h3>${esc(byId[id].name)}网页设计</h3><p>${esc(schoolNotes[id].lede)}</p></a>`).join("");
   home = replaceOnce(home, /<div class="reading-list" id="reading-list"><\/div>/, `<div class="reading-list" id="reading-list">${reading}</div>`);
   await publish(path.join(output, "index.html"), home);
   for (const id of FEATURED_IDS) {
@@ -293,7 +293,7 @@ export async function buildSite(output) {
   enHome = replaceOnce(enHome, /<h3 id="structure-title">[^<]*<\/h3>/, `<h3 id="structure-title">${nSkel} with structure</h3>`);
   enHome = replaceOnce(enHome, /<h3 id="surface-title">[^<]*<\/h3>/, `<h3 id="surface-title">${data.schools.length - nSkel} surface-only</h3>`);
   enHome = replaceOnce(enHome, /<span id="colophon-count"><\/span>/, `<span id="colophon-count">${data.schools.length} movements · every palette passes WCAG AA contrast</span>`);
-  const enReading = `<a class="reading-item" href="${EN_PATHS.guide}"><h3>Guide: from art movements to AI prompts</h3><p>Pick a structure, pair a surface, inspect the preview, and hand the rules to your coding agent.</p></a>` + FEATURED_IDS.map((id) => `<a class="reading-item" href="${EN_PATHS.school(id)}"><h3>${esc(byId[id].en)} web design</h3><p>${esc(enSchoolNotes[id].lede)}</p></a>`).join("");
+  const enReading = `<a class="reading-item" href="${EN_PATHS.guide}"><h3>Guide: from art movements to AI prompts</h3><p>Pick a structure, pair a surface, inspect the preview, and hand the rules to your coding agent.</p></a>` + `<a class="reading-item" href="${EN_PATHS.redesign}"><h3>Case study: redesigning tasteux.com with Style Mix</h3><p>From a rejected Minimalism × Ink Wash to Constructivism × Ukiyo-e: choosing a direction, checking every round, and what the reviews caught.</p></a>` + FEATURED_IDS.map((id) => `<a class="reading-item" href="${EN_PATHS.school(id)}"><h3>${esc(byId[id].en)} web design</h3><p>${esc(enSchoolNotes[id].lede)}</p></a>`).join("");
   enHome = replaceOnce(enHome, /<div class="reading-list" id="reading-list"><\/div>/, `<div class="reading-list" id="reading-list">${enReading}</div>`);
   // 模板里的相对路径按 / 写的，放到 /en/ 下要改成绝对路径（../skill/ 从 /en/ 解析也是 /skill/，不用改）。
   enHome = enHome.replace(/(src|srcset)="art\//g, '$1="/art/').replace(/, art\//g, ", /art/");
@@ -345,7 +345,21 @@ export async function buildSite(output) {
     service(EN_PATHS.custom, "Commissions: a two-movement style for your brand", enCustomDescription, "en", offers("USD", ["300", "1200"])),
     breadcrumbs(EN_PATHS.custom, "Commissions", true),
   ] }, "Commissions", enCustomBody(INQUIRY)));
-  const pages = [HOME, EN, ...FEATURED_IDS.map(schoolPath), GUIDE, ABOUT, PRIVACY, CUSTOM, ...FEATURED_IDS.map(EN_PATHS.school), EN_PATHS.guide, EN_PATHS.about, EN_PATHS.privacy, EN_PATHS.custom];
+  // 改版实录（阅读页，也是定制服务的第一个案例）：中英两页互为 hreflang。
+  const redesignTitle = "tasteux.com 改版实录：用 Style Mix 改自己的官网";
+  const redesignDescription = "tasteux.com 从被否掉的极简 × 水墨换成构成主义 × 浮世绘：先看公有领域原作，三个方向里选一个做减法，骨架和表皮分工，每轮用 check.mjs 在 1440 和 390 验收，两轮用户视角评审挑出的问题怎么改。";
+  await fs.mkdir(path.join(output, REDESIGN), { recursive: true });
+  await publish(path.join(output, REDESIGN, "index.html"), page(template, { title: `${redesignTitle}｜tasteux Style Mix`, description: redesignDescription, url: REDESIGN, alt: { zh: REDESIGN, en: EN_PATHS.redesign }, article: true, reading: true, image: "ukiyo-e", imageAlt: "浮世绘风格的 AI 生成示意图", graph: [
+    { "@type": "Article", headline: redesignTitle, description: redesignDescription, inLanguage: "zh-CN", mainEntityOfPage: ORIGIN + REDESIGN, image: `${ORIGIN}/redesign/after-zh-1440.webp`, author: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + HOME } },
+    breadcrumbs(REDESIGN, "改版实录"),
+  ] }, "改版实录", redesignBody()));
+  const enRedesignTitle = "Redesigning tasteux.com with Style Mix";
+  const enRedesignDescription = "How tasteux.com went from a rejected Minimalism × Ink Wash to Constructivism × Ukiyo-e: public-domain originals first, three directions cut down to one, structure and surface split, check.mjs at 1440 and 390 every round, and two visitor reviews.";
+  await enPage(EN_PATHS.redesign, page(template, { title: `${enRedesignTitle} | tasteux Style Mix`, description: enRedesignDescription, url: EN_PATHS.redesign, en: true, alt: { zh: REDESIGN, en: EN_PATHS.redesign }, article: true, reading: true, image: "ukiyo-e", imageAlt: "AI-generated illustration in the Ukiyo-e style", graph: [
+    { "@type": "Article", headline: enRedesignTitle, description: enRedesignDescription, inLanguage: "en", mainEntityOfPage: ORIGIN + EN_PATHS.redesign, image: `${ORIGIN}/redesign/after-en-1440.webp`, author: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + HOME } },
+    breadcrumbs(EN_PATHS.redesign, "Case study", true),
+  ] }, "Case study", enRedesignBody()));
+  const pages = [HOME, EN, ...FEATURED_IDS.map(schoolPath), GUIDE, REDESIGN, ABOUT, PRIVACY, CUSTOM, ...FEATURED_IDS.map(EN_PATHS.school), EN_PATHS.guide, EN_PATHS.redesign, EN_PATHS.about, EN_PATHS.privacy, EN_PATHS.custom];
   const lastmod = contentDate();
   await fs.writeFile(path.join(output, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((url) => `  <url><loc>${ORIGIN}${url}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}</url>`).join("\n")}\n</urlset>\n`);
   await fs.writeFile(path.join(output, "llms.txt"), `# Style Mix（流派混合）by tasteux
@@ -357,6 +371,7 @@ export async function buildSite(output) {
 ## English
 - [Style Mix in English](${ORIGIN}${EN}): interactive mixer for pairing movement structure and surface, 24-movement catalog, and agent skill setup
 - [Guide: From art movements to web design systems and AI prompts](${ORIGIN}${EN_PATHS.guide})
+- [Case study: redesigning tasteux.com with Style Mix](${ORIGIN}${EN_PATHS.redesign}): choosing a pairing from three directions, structure vs. surface, check.mjs sign-off and two visitor reviews
 ${FEATURED_IDS.map((id) => `- [${byId[id].en} web design](${ORIGIN}${EN_PATHS.school(id)}): ${enSchoolNotes[id].lede}`).join("\n")}
 - [About tasteux and Style Mix](${ORIGIN}${EN_PATHS.about}): creator, rule sources, public-domain originals, and contact
 - [Privacy policy](${ORIGIN}${EN_PATHS.privacy}): local-only mixer, Cloudflare hosting, Google Fonts, and AdSense consent
@@ -370,6 +385,7 @@ ${FEATURED_IDS.map((id) => `- [${byId[id].en} web design](${ORIGIN}${EN_PATHS.sc
 
 ## 教程
 - [${GUIDE_TITLE}](${ORIGIN}${GUIDE})
+- [tasteux.com 改版实录](${ORIGIN}${REDESIGN}): 从极简 × 水墨到构成主义 × 浮世绘，三个方向、骨架和表皮分工、check.mjs 验收和两轮评审
 
 ## 关于
 - [关于 tasteux 和流派混合](${ORIGIN}${ABOUT}): 作者 tokensflow、规则和原作的来源、联系方式（GitHub Issues）

@@ -83,6 +83,7 @@ components:
 | 隐私政策 | `/privacy/` | 管 | 阅读页 |
 | 关于 | `/about/` | 管 | 阅读页 |
 | 定制服务（中英两页同一模板） | `/custom/` | 管 | 阅读页 |
+| 改版实录（中英两页同一模板） | `/guides/tasteux-redesign/` | 管 | 阅读页 |
 
 检查时排除：`#hero-carousel`、`.thumb`、`.pv`、`.plate-visual`、`.study-img`、`.skin-img`、`.adsbygoogle`
 
@@ -292,3 +293,4 @@ Negative: symmetry, rounded corners, ornament, photorealistic, neon, 3d render, 
 | 2026-11-30 | 英文工作台：/en/ 从静态介绍页换成和中文首页同一个模板的完整英文首页（首屏、工作台、图鉴、教程入口、安装区、页脚），app.js 的界面文字全部移到 site/i18n.mjs（中英各一套），页面 lang=en 时用 skill 的英文数据，导出英文代码提示词、DESIGN.md 和示例 HTML。实测构成主义 × 浮世绘：三份导出和 style.mjs en 输出逐字一致。英文流派页的“去工作台试试”改指 /en/，英文导航统一为 Mix / Catalogue / Install / 中文。顺带修了两处英文才暴露的版面问题：表皮卡片被长名字撑宽而重叠（卡片内列锁宽、名字可折行），390 宽第 3 步标题行横向溢出 20px。中文首页静态输出不变。8 页 check 0/0，52 个测试通过。 | 无 |
 | 2026-11-30 | 英文文案润色（合入 fdae538，viki 同意）：英文统一美式拼写；骨架/表皮的英文叫法统一为 Structure / Surface，“流派”统一叫 movement；Catalogue 改 Catalog；英文教程页删掉过时的“(both in Chinese)”，两处英文链接不再指向中文首页；24 个流派的 i18n.en、英文 DESIGN.md 和代码提示词措辞润色。中文 10 页静态输出逐字节不变，中文导出 792 份（全部骨架 × 表皮的代码提示词、生图提示词、DESIGN.md）与改前一致。标题和导航文字是有意改的，已存新基线。8 页 check 0/0，52 个测试通过。 | 无 |
 | 2026-11-30 | 新页面（定制服务，viki 定，见变现调研第 7、8 节）：build-site 生成 `/custom/` 和 `/en/custom/`，阅读页，文案按调研第 8 节：首屏加 6 个区块（风格方案 ¥1,200 / $300、首页落地 ¥4,800 / $1,200、流程、案例、条款、联系），每块一个标题、一句话、一个按钮；价格下一行写首批案例价（前 3 单八折，需同意作品放官网当案例；满 3 单后删 editorial 里这两行）。询价按钮都链到 GitHub Issue 模板 commission.yml（新增，自动打 commission 标签，顶部提醒 Issue 公开、别贴未公开信息）。机密资料：中文页写"下单后私信沟通"，爱发电主页建好再补链接；英文页写进 PayPal 账单备注，不提爱发电。案例区块原文案"看改版实录"那篇还没写，按钮先指向首页。入口只放页脚（导航四项在 390 已经满了）。JSON-LD 用 Service + Offer，两页互为 hreflang，进 sitemap 和 llms.txt。另加一句关注版本更新（Watch → Custom → Releases），放在中英文教程末尾和安装区；viki 定不收邮箱。阅读页正文里的按钮沿用首屏按钮样式。10 页 check 0/0（新增两页），52 个测试通过。 | 待办：爱发电链接；改版实录写好后换案例按钮 |
+| 2026-11-30 | 新页面（改版实录，viki 同意，第一个案例兼教程）：build-site 生成 `/guides/tasteux-redesign/` 和 `/en/guides/tasteux-redesign/`，阅读页，正文按本表的迭代记录、原作观察笔记和两轮用户视角评审写：极简 × 水墨被否、先看 20 件公有领域原作、A/B/C 三个方向和减法版 A、骨架和表皮分工、skill 和官网互相约束、check.mjs 验收、两轮评审的发现和改法。截图 9 张放在 `site/redesign/`（webp）：改版前 1440/390、三个方向稿（B 裁掉了底部旧安装命令）、改版后中英文 1440/390。不写私人信息、提交号和对话链接。两页互为 hreflang，进 sitemap、llms.txt 和中英首页的“从流派到网页”列表；定制服务页案例按钮改指这篇（迭代记录上一行的待办之一）。12 页 check 0/0（新增两页，已存基线），52 个测试通过。 | 待办：爱发电链接 |
