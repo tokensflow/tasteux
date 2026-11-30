@@ -136,21 +136,21 @@ function schoolPage(template, s, byId, imageBase) {
   const related = note.related.map((id) => `<a href="${schoolPath(id)}">${esc(byId[id].name)}网页设计用法</a>`).join("");
   const layout = isStructure(s)
     ? `<p>${esc(s.structure.grid)}</p>${list(s.structure.rules)}<dl class="article-facts"><dt>标题字体</dt><dd>${esc(s.structure.type.display.family)} · ${s.structure.type.display.weight}</dd><dt>正文字体</dt><dd>${esc(s.structure.type.body.family)}</dd><dt>中文回退</dt><dd>${esc(s.structure.type.zh)}</dd><dt>界面形状</dt><dd>圆角 ${esc(s.structure.radius)}；边框 ${esc(s.structure.border)}；阴影 ${esc(s.structure.shadow)}</dd><dt>动效</dt><dd>${esc(s.structure.motion.desc)} · ${esc(s.structure.motion.duration)}</dd></dl>`
-    : `<p>${esc(s.name)}在这套规则里只做表皮：提供配色、质感、母题和生图媒介，不决定网页布局与字体。单独使用时，由极简主义提供骨架；也可以在工作台另选骨架。</p><p>默认骨架：${esc(S.structure.grid)}。标题字体 ${esc(S.structure.type.display.family)}，正文 ${esc(S.structure.type.body.family)}。这是本项目的网页设计转译，不是对原流派历史的分类。</p>`;
+    : `<p>${esc(s.name)}在这套工具里只做表皮：管配色、肌理、母题和生图画材，不管网页怎么分栏、用什么字体。单独拿出来用时，默认借极简主义的骨架；你也可以在工作台里给它换上别的骨架。</p><p>默认借用的极简骨架：${esc(S.structure.grid)}。标题用 ${esc(S.structure.type.display.family)}，正文用 ${esc(S.structure.type.body.family)}。这里的“骨架 / 表皮”是我们为网页设计做的分工，不是艺术史上的分类。</p>`;
   const content = `<article>
-    <header class="article-head"><p class="article-kicker">${esc(s.en)} · ${esc(s.era)}</p><h1>${esc(s.name)}怎样变成网页风格</h1><p class="article-lede">${esc(note.lede)}</p><a class="btn" href="${mixUrl}">在工作台试用${esc(s.name)}</a></header>
-    <figure class="school-pv">${previewMarkup(template, S, s, imageBase)}<figcaption>网页预览：${esc(S.name)}骨架 × ${esc(s.name)}表皮，和工作台用的是同一个书店示例页。${isStructure(s) ? `布局、字体和配色都来自${esc(s.name)}。` : `${esc(s.name)}只给配色、质感和插图，布局来自${esc(S.name)}。`}<a href="${mixUrl}">在工作台换一副${isStructure(s) ? "表皮" : "骨架"}</a></figcaption></figure>
-    <figure class="article-visual">${imageMarkup(s.id, { imageBase, alt: `${s.name}风格的 AI 生成示意图`, sizes: "(max-width: 640px) calc(100vw - 40px), 900px", loading: "eager", priority: "high" })}<figcaption>AI 生成的风格示意，不是历史作品的复制。主视觉呈现${esc(s.name)}的颜色、质感与母题，实际网页布局由骨架决定。</figcaption></figure>
+    <header class="article-head"><p class="article-kicker">${esc(s.en)} · ${esc(s.era)}</p><h1>${esc(s.name)}怎样放进网页设计</h1><p class="article-lede">${esc(note.lede)}</p><a class="btn" href="${mixUrl}">在工作台试用${esc(s.name)}</a></header>
+    <figure class="school-pv">${previewMarkup(template, S, s, imageBase)}<figcaption>书店示例页预览：${esc(S.name)}骨架 × ${esc(s.name)}表皮。${isStructure(s) ? `版式、字体和用色全部取自${esc(s.name)}。` : `${esc(s.name)}负责色板、底纹和插图，版面结构借用${esc(S.name)}。`}<a href="${mixUrl}">去工作台换一副${isStructure(s) ? "表皮" : "骨架"}</a></figcaption></figure>
+    <figure class="article-visual">${imageMarkup(s.id, { imageBase, alt: `${s.name}风格的 AI 生成示意图`, sizes: "(max-width: 640px) calc(100vw - 40px), 900px", loading: "eager", priority: "high" })}<figcaption>AI 生成的风格示意，并非历史原作。画面呈现${esc(s.name)}的用色、肌理与母题，实际网页版式则由骨架决定。</figcaption></figure>
     <div class="article-body">
       <section><h2>先认识${esc(s.name)}</h2><p>${esc(s.intro)}</p><p>${esc(s.essence)}</p></section>
-      <section><h2>适用场景与取舍</h2>${list(note.uses)}<p>${esc(note.caution)}</p></section>
-      <section><h2>${isStructure(s) ? "布局与字体怎么落到网页上" : "表皮与骨架怎样分工"}</h2>${layout}</section>
-      <section><h2>${esc(s.name)}配色与质感</h2><p>${esc(s.colorUsage)}</p><ul class="palette-list">${colors}</ul><p>质感：${esc(s.texture.desc)}。流派原始强度 ${s.texture.level}；混合时取它与骨架 textureCap 中较小的值。只铺在背景，不盖住文字。</p><p>本项目调色板通过对比度校验；落到页面上仍要按实际前景与背景配对检查，不能把正文任意放在辅色上。</p></section>
-      <section><h2>主视觉与生图媒介</h2><p>母题：${esc(s.motifs.join("、"))}。</p><p>英文媒介描述可以作为生图提示词的一部分，再补具体画面主题；完整构图与负向词请在工作台的“生图用”标签中取得。</p><pre>${esc(s.medium)}</pre><p>质感只铺在页面底色；主视觉单独占位，不作为正文底图。母题与骨架冲突时，只留在主视觉插图中。</p></section>
-      <section><h2>代码提示词起点</h2><p>下面是场景示例。需要完整 CSS 变量、布局规则和禁忌时，请在<a href="${mixUrl}">工作台复制“写代码用”提示词</a>，或下载 DESIGN.md。</p><pre>${esc(prompt)}</pre></section>
-      <section><h2>哪些搭配值得试</h2><ul class="mix-recommendations">${recommendations}</ul></section>
-      <section><h2>不要这样用</h2>${list([...S.structure.dont, ...s.dont])}<p>布局禁忌来自骨架，色彩与画面禁忌来自表皮；混合不取两套风格的平均值。</p></section>
-      <section><h2>接下来</h2><p><a href="${GUIDE}">使用教程：把风格交给 Claude Code、Cursor 或 v0</a>，也可以<a href="/#install">安装整套 Agent 技能</a>。</p><div class="related-links">${related}</div><p class="article-provenance">流派简介和设计参数来自<a href="/skill/schools.json">本项目流派库</a>；场景与搭配是设计建议，混合方式以<a href="/skill/references/mixing.md">混合规则</a>为准。</p></section>
+      <section><h2>适合什么页面</h2>${list(note.uses)}<p>${esc(note.caution)}</p></section>
+      <section><h2>${isStructure(s) ? "版式与字体怎么落到网页上" : "表皮与骨架怎样分工"}</h2>${layout}</section>
+      <section><h2>${esc(s.name)}的色板与底纹</h2><p>${esc(s.colorUsage)}</p><ul class="palette-list">${colors}</ul><p>底纹：${esc(s.texture.desc)}。流派原始强度为 ${s.texture.level}，混合时如果超过骨架的 textureCap 上限会自动调淡。底纹只铺在背景层，绝不压在文字上。</p><p>这套色板已过对比度校验，但写进页面时仍要按实际的前景与底色成对检查，别把小号正文直接排在浅辅色块上。</p></section>
+      <section><h2>主视觉与生图画材</h2><p>常见母题：${esc(s.motifs.join("、"))}。</p><p>下面这行英文媒介词可以直接放进生图提示词，再补上你要画的具体事物；想拿带构图约束和负向词的完整版，去工作台切到“生图用”标签。</p><pre>${esc(s.medium)}</pre><p>底纹只铺页面底色，主视觉单独装进画框、不当正文底图。万一表皮的母题跟骨架规矩犯冲，母题一律留在插图里。</p></section>
+      <section><h2>代码提示词示例</h2><p>下面是一段开场写法。要拿带齐 CSS 变量、字体栈、排版规则和禁忌的完整提示词，请在<a href="${mixUrl}">工作台复制“写代码用”提示词</a>，或直接下载 DESIGN.md。</p><pre>${esc(prompt)}</pre></section>
+      <section><h2>值得试的几组搭配</h2><ul class="mix-recommendations">${recommendations}</ul></section>
+      <section><h2>别踩这些坑</h2>${list([...S.structure.dont, ...s.dont])}<p>版式禁忌归骨架管，用色与画面禁忌归表皮管；两边各司其职，不取平均。</p></section>
+      <section><h2>继续看</h2><p><a href="${GUIDE}">使用教程：怎么把画派拆成网页规则</a>，或者直接<a href="/#install">把整套 Agent 技能装进本地</a>。</p><div class="related-links">${related}</div><p class="article-provenance">流派简介与色值参数取自<a href="/skill/schools.json">流派库 schools.json</a>；各维度的归属、底纹上限与冲突处理见<a href="/skill/references/mixing.md">混合规则 mixing.md</a>。</p></section>
     </div>
   </article>`;
   return page(template, { title, description, url, alt: { zh: url, en: EN_PATHS.school(s.id) }, image: s.id, imageAlt: `${s.name}风格的 AI 生成示意图`, graph: [
@@ -174,20 +174,20 @@ function enSchoolPage(template, s, byId, imageBase) {
   const related = note.related.map((id) => `<a href="${EN_PATHS.school(id)}">${esc(byId[id].en)} in web design</a>`).join("");
   const layout = structure
     ? `<p>${esc(note.layout)}</p><dl class="article-facts"><dt>Grid</dt><dd>${esc(GRID_EN[s.id])}</dd><dt>Display type</dt><dd>${esc(s.structure.type.display.family)} · ${s.structure.type.display.weight}</dd><dt>Body type</dt><dd>${esc(s.structure.type.body.family)}</dd><dt>Accent slots</dt><dd>${s.structure.accentSlots}</dd><dt>Texture cap</dt><dd>${s.structure.textureCap}</dd><dt>Motion</dt><dd>${esc(enS.structure.motion.desc)} · ${esc(s.structure.motion.duration)}</dd></dl>`
-    : `<p>In Style Mix, ${esc(s.en)} is surface-only: it defines color, texture, motifs, and the illustration medium, without dictating page layout or typography. Used solo, it borrows the Minimalism structure; in the mixer, you can pair it with any other structure.</p><p>Default structure: ${esc(GRID_EN.minimalism)}. Display type ${esc(S.structure.type.display.family)}, body ${esc(S.structure.type.body.family)}. This reflects our web design translation rather than an art-historical classification.</p>`;
+    : `<p>In Style Mix, ${esc(s.en)} works as a surface: it sets color, texture, motifs, and illustration style, while leaving page grids and typography to a structure movement. Used on its own, it pairs with Minimalism by default, or you can match it with any other structure in the mixer.</p><p>Default Minimalist structure: ${esc(GRID_EN.minimalism)}, with ${esc(S.structure.type.display.family)} for headings and ${esc(S.structure.type.body.family)} for body copy. Splitting movements into structures and surfaces is a practical choice for web layout, not an art-historical claim.</p>`;
   const content = `<article lang="en">
     <header class="article-head"><p class="article-kicker">${esc(s.en)} · ${esc(note.era)}</p><h1>${esc(s.en)} in web design</h1><p class="article-lede">${esc(note.lede)}</p><a class="btn" href="${mixUrl}">Try ${esc(s.en)} in the mixer</a></header>
-    <figure class="school-pv">${previewMarkup(template, S, s, imageBase, true)}<figcaption>Live preview: ${esc(S.en)} structure × ${esc(s.en)} surface on the mixer's sample bookstore page. ${structure ? `Layout, typography, and color all come from ${esc(s.en)}.` : `${esc(s.en)} supplies color, texture, and illustration; the layout comes from ${esc(S.en)}.`}<a href="${mixUrl}">Swap the ${structure ? "surface" : "structure"} in the mixer</a></figcaption></figure>
-    <figure class="article-visual">${imageMarkup(s.id, { imageBase, alt: `AI-generated style study inspired by ${s.en}`, sizes: "(max-width: 640px) calc(100vw - 40px), 900px" })}<figcaption>An AI-generated style study, not a reproduction of a historical work. The hero reflects ${esc(s.en)}'s palette, texture, and motifs; page layout is governed by the structure.</figcaption></figure>
+    <figure class="school-pv">${previewMarkup(template, S, s, imageBase, true)}<figcaption>Sample bookstore preview: ${esc(S.en)} structure × ${esc(s.en)} surface. ${structure ? `Layout, typography, and color all come from ${esc(s.en)}.` : `${esc(s.en)} supplies color, texture, and illustration, while ${esc(S.en)} provides the layout.`}<a href="${mixUrl}">Try another ${structure ? "surface" : "structure"} in the mixer</a></figcaption></figure>
+    <figure class="article-visual">${imageMarkup(s.id, { imageBase, alt: `AI-generated style study inspired by ${s.en}`, sizes: "(max-width: 640px) calc(100vw - 40px), 900px" })}<figcaption>An AI-generated style study rather than a historical work. It shows ${esc(s.en)}'s palette, texture, and motifs, while the page layout comes from the chosen structure.</figcaption></figure>
     <div class="article-body">
       <section><h2>Meet ${esc(s.en)}</h2><p>${esc(note.intro)}</p></section>
       <section><h2>Where it fits</h2>${list(note.uses)}<p>${esc(note.caution)}</p></section>
       <section><h2>${structure ? "Layout and typography on the web" : "How surface and structure divide the work"}</h2>${layout}</section>
-      <section><h2>${esc(s.en)} color and texture</h2><p>${esc(note.color)}</p><ul class="palette-list">${colors}</ul><p>Texture: ${esc(note.texture)}. The movement's native strength is ${s.texture.level}; in a mix, it takes the lower of that value and the structure's <code>textureCap</code>. Texture stays strictly on the page ground and never sits over text.</p><p>Every palette passes WCAG AA contrast checks in the library; on a live page, always verify each foreground against its actual background.</p></section>
-      <section><h2>Hero visuals and medium</h2><p>Motifs: ${esc(s.motifsEn.join(", "))}.</p><p>Use the medium prompt below as a base and add a concrete subject. For the full prompt with composition rules and negatives, open the “For images” tab in the mixer.</p><pre>${esc(s.medium)}</pre><p>Keep texture on the page background; place hero artwork in its own container, never behind body text. Motifs that conflict with the structure remain confined to illustrations.</p></section>
-      <section><h2>Starter coding prompt</h2><p>A scenario example to build from. For exact CSS variables, layout rules, and prohibitions, install the skill or copy the full prompt from the <a href="${mixUrl}">mixer</a>.</p><pre>${esc(prompt)}</pre></section>
+      <section><h2>${esc(s.en)} color and texture</h2><p>${esc(note.color)}</p><ul class="palette-list">${colors}</ul><p>Texture: ${esc(note.texture)}. The movement's native strength is ${s.texture.level}; in a mix, it is capped at the structure's <code>textureCap</code> if that is lower. Texture stays strictly on the page background, never over text.</p><p>Every palette passes WCAG AA contrast checks in the library, though you should still check foreground and background pairs when placing text on accent blocks.</p></section>
+      <section><h2>Hero visuals and medium</h2><p>Common motifs: ${esc(s.motifsEn.join(", "))}.</p><p>Drop the medium phrase below into an image prompt and add a concrete subject. For the full prompt with composition rules and negatives, switch to the “For images” tab in the mixer.</p><pre>${esc(s.medium)}</pre><p>Keep texture on the page background and place hero artwork in its own frame, never behind body text. If a motif clashes with the grid rules, keep it inside the illustration.</p></section>
+      <section><h2>Starter coding prompt</h2><p>A short starting point. For all CSS variables, font stacks, layout rules, and taboos, install the skill or copy the full prompt from the <a href="${mixUrl}">mixer</a>.</p><pre>${esc(prompt)}</pre></section>
       <section><h2>Pairings worth trying</h2><ul class="mix-recommendations">${recommendations}</ul></section>
-      <section><h2>Next</h2><p><a href="${EN_PATHS.guide}">Guide: turn art movements into web design systems and AI prompts</a>, or <a href="${EN}#install">install the Agent Skill</a>.</p><div class="related-links">${related}</div><p class="article-provenance">Tokens come from <a href="/skill/schools.json">schools.json</a>; pairings are editorial recommendations, while <a href="/skill/references/mixing.md">mixing.md</a> governs how layers combine.</p></section>
+      <section><h2>Keep reading</h2><p><a href="${EN_PATHS.guide}">Guide: turning art movements into web rules</a>, or <a href="${EN}#install">install the Agent Skill</a>.</p><div class="related-links">${related}</div><p class="article-provenance">Movement data lives in <a href="/skill/schools.json">schools.json</a>; layer rules and conflict resolution are in <a href="/skill/references/mixing.md">mixing.md</a>.</p></section>
     </div>
   </article>`;
   return page(template, { title, description, url, en: true, alt: { zh: schoolPath(s.id), en: url }, image: s.id, imageAlt: `AI-generated style study inspired by ${s.en}`, graph: [
@@ -248,9 +248,10 @@ export async function buildSite(output) {
     const cards = data.schools.flatMap((s, i) => isStructure(s) === (role === "structure") ? [plateMarkup(s, i, assets.imageBase)] : []).join("\n");
     home = replaceOnce(home, new RegExp(`<div class="plates plates-${role}" id="plates-${role}"></div>`), `<div class="plates plates-${role}" id="plates-${role}">${cards}</div>`);
   }
-  home = replaceOnce(home, /<p class="bench-summary">[^<]*<\/p>/, `<p class="bench-summary">网页设计风格与 AI 提示词生成器 · ${data.schools.length} 种艺术流派</p>`);
-  home = replaceOnce(home, /<span id="colophon-count"><\/span>/, `<span id="colophon-count">${data.schools.length} 个画派 · 调色板均通过 WCAG AA 对比度校验</span>`);
-  const reading = `<a class="reading-item" href="guides/art-movement-web-design/"><h3>使用教程：从流派到 AI 提示词</h3><p>选骨架、配表皮、看预览，再把设计规则交给代码工具。</p></a><a class="reading-item" href="guides/tasteux-redesign/"><h3>改版实录：用 Style Mix 改自己的官网</h3><p>从被否掉的极简 × 水墨，到构成主义 × 浮世绘：怎么选方向、怎么验收、评审挑出了什么。</p></a>` + FEATURED_IDS.map((id) => `<a class="reading-item" href="schools/${id}/"><h3>${esc(byId[id].name)}网页设计</h3><p>${esc(schoolNotes[id].lede)}</p></a>`).join("");
+  const nSkel = data.schools.filter(isStructure).length;
+  home = replaceOnce(home, /<p class="bench-summary">[^<]*<\/p>/, `<p class="bench-summary">混合工作台 · ${nSkel} 副骨架 × ${data.schools.length} 种表皮</p>`);
+  home = replaceOnce(home, /<span id="colophon-count"><\/span>/, `<span id="colophon-count">${data.schools.length} 个艺术流派 · 全部色板均通过 WCAG AA 对比度校验</span>`);
+  const reading = `<a class="reading-item" href="guides/art-movement-web-design/"><h3>使用教程：怎么把画派拆成网页规则</h3><p>选骨架、换表皮、对照预览，再把 DESIGN.md 和提示词交给代码或生图工具。</p></a><a class="reading-item" href="guides/tasteux-redesign/"><h3>改版实录：拿 Style Mix 改我们自己的官网</h3><p>推翻最初温吞的“极简 × 水墨”，先看二十件馆藏原作，再一轮轮跑检查、过盲评。</p></a>` + FEATURED_IDS.map((id) => `<a class="reading-item" href="schools/${id}/"><h3>${esc(byId[id].name)}网页设计</h3><p>${esc(schoolNotes[id].lede)}</p></a>`).join("");
   home = replaceOnce(home, /<div class="reading-list" id="reading-list"><\/div>/, `<div class="reading-list" id="reading-list">${reading}</div>`);
   await publish(path.join(output, "index.html"), home);
   for (const id of FEATURED_IDS) {
@@ -297,13 +298,12 @@ export async function buildSite(output) {
     const cards = enSchools.flatMap((x, i) => isStructure(x) === (role === "structure") ? [plateMarkup(x, i, assets.imageBase, "en")] : []).join("\n");
     enHome = replaceOnce(enHome, new RegExp(`<div class="plates plates-${role}" id="plates-${role}"></div>`), `<div class="plates plates-${role}" id="plates-${role}">${cards}</div>`);
   }
-  const nSkel = data.schools.filter(isStructure).length;
-  enHome = replaceOnce(enHome, /<p class="bench-summary">[^<]*<\/p>/, `<p class="bench-summary">Web design style &amp; AI prompt generator · ${data.schools.length} art movements</p>`);
+  enHome = replaceOnce(enHome, /<p class="bench-summary">[^<]*<\/p>/, `<p class="bench-summary">Interactive mixer · ${nSkel} structures × ${data.schools.length} surfaces</p>`);
   enHome = replaceOnce(enHome, /<h2 id="plates-title">[^<]*<\/h2>/, `<h2 id="plates-title">Catalog: ${data.schools.length} movements</h2>`);
-  enHome = replaceOnce(enHome, /<h3 id="structure-title">[^<]*<\/h3>/, `<h3 id="structure-title">${nSkel} with structure</h3>`);
-  enHome = replaceOnce(enHome, /<h3 id="surface-title">[^<]*<\/h3>/, `<h3 id="surface-title">${data.schools.length - nSkel} surface-only</h3>`);
+  enHome = replaceOnce(enHome, /<h3 id="structure-title">[^<]*<\/h3>/, `<h3 id="structure-title">${nSkel} movements with their own layout structure</h3>`);
+  enHome = replaceOnce(enHome, /<h3 id="surface-title">[^<]*<\/h3>/, `<h3 id="surface-title">${data.schools.length - nSkel} movements for color &amp; imagery</h3>`);
   enHome = replaceOnce(enHome, /<span id="colophon-count"><\/span>/, `<span id="colophon-count">${data.schools.length} movements · every palette passes WCAG AA contrast</span>`);
-  const enReading = `<a class="reading-item" href="${EN_PATHS.guide}"><h3>Guide: from art movements to AI prompts</h3><p>Pick a structure, pair a surface, inspect the preview, and hand the rules to your coding agent.</p></a>` + `<a class="reading-item" href="${EN_PATHS.redesign}"><h3>Case study: redesigning tasteux.com with Style Mix</h3><p>From a rejected Minimalism × Ink Wash to Constructivism × Ukiyo-e: choosing a direction, checking every round, and what the reviews caught.</p></a>` + FEATURED_IDS.map((id) => `<a class="reading-item" href="${EN_PATHS.school(id)}"><h3>${esc(byId[id].en)} web design</h3><p>${esc(enSchoolNotes[id].lede)}</p></a>`).join("");
+  const enReading = `<a class="reading-item" href="${EN_PATHS.guide}"><h3>Guide: turning art movements into web rules</h3><p>Pick a structure, pair a surface, check the diff in the preview, and hand the spec to your coding or image tool.</p></a>` + `<a class="reading-item" href="${EN_PATHS.redesign}"><h3>Case study: redesigning tasteux.com with Style Mix</h3><p>Why we threw out our safe first draft, studied twenty museum originals, and rebuilt the site round by round.</p></a>` + FEATURED_IDS.map((id) => `<a class="reading-item" href="${EN_PATHS.school(id)}"><h3>${esc(byId[id].en)} web design</h3><p>${esc(enSchoolNotes[id].lede)}</p></a>`).join("");
   enHome = replaceOnce(enHome, /<div class="reading-list" id="reading-list"><\/div>/, `<div class="reading-list" id="reading-list">${enReading}</div>`);
   // 模板里的相对路径按 / 写的，放到 /en/ 下要改成绝对路径（../skill/ 从 /en/ 解析也是 /skill/，不用改）。
   enHome = enHome.replace(/(src|srcset)="art\//g, '$1="/art/').replace(/, art\//g, ", /art/");
@@ -374,37 +374,37 @@ export async function buildSite(output) {
   await fs.writeFile(path.join(output, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((url) => `  <url><loc>${ORIGIN}${url}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}</url>`).join("\n")}\n</urlset>\n`);
   await fs.writeFile(path.join(output, "llms.txt"), `# Style Mix by tasteux（流派混合）
 
-> Mix two art movements into one web design system: one movement owns the structure (layout, type, motion), the other the surface (color, texture, motifs). Every decision belongs to one movement, nothing is averaged, and the same pair gives the same result every time. Outputs a DESIGN.md, a coding prompt and an image prompt for page illustrations. Also an agent skill: \`npx skills add tokensflow/tasteux\`.
+> Pair two art movements into one web design system: one movement builds the structure (layout, type, motion), the other dresses the surface (color, texture, motifs). Neither side gets watered down, and the same pair yields the exact same design system every time, complete with DESIGN.md, a coding prompt, and an image prompt for illustrations. Also available as an agent skill: \`npx skills add tokensflow/tasteux\`.
 >
-> 把两个艺术流派混成一套网页风格：一个管骨架（布局、字体、动效），一个管表皮（配色、质感、母题），规则固定，同一组合每次结果一样。中文版在网站根目录。
+> 把两个艺术流派混成一套网页设计系统：一副骨架管版式、字体与动效，一层表皮给色彩、肌理与母题。两边各管各的，不折中、不拼凑，同一组搭配每次结果都一样。中文版在网站根目录。
 
-${data.schools.length} movements, ${data.schools.filter(isStructure).length} of which can be the structure. English site: ${ORIGIN}${EN} · 中文：${ORIGIN}${HOME}
+${data.schools.length} movements in the library, ${data.schools.filter(isStructure).length} with their own layout structure. English site: ${ORIGIN}${EN} · 中文：${ORIGIN}${HOME}
 
 ## English
 - [Style Mix in English](${ORIGIN}${EN}): interactive mixer for pairing movement structure and surface, 24-movement catalog, and agent skill setup
-- [Guide: From art movements to web design systems and AI prompts](${ORIGIN}${EN_PATHS.guide})
-- [Case study: redesigning tasteux.com with Style Mix](${ORIGIN}${EN_PATHS.redesign}): choosing a pairing from three directions, structure vs. surface, check.mjs sign-off and two visitor reviews
+- [Guide: How to turn art movements into web design systems and AI prompts](${ORIGIN}${EN_PATHS.guide})
+- [Case study: Redesigning tasteux.com with Style Mix](${ORIGIN}${EN_PATHS.redesign}): how we scrapped our first draft, studied 20 museum originals, built Constructivism × Ukiyo-e and later Art Deco × Surrealism, and audited every round with check.mjs
 ${FEATURED_IDS.map((id) => `- [${byId[id].en} web design](${ORIGIN}${EN_PATHS.school(id)}): ${enSchoolNotes[id].lede}`).join("\n")}
-- [About tasteux and Style Mix](${ORIGIN}${EN_PATHS.about}): creator, rule sources, public-domain originals, and contact
-- [Privacy policy](${ORIGIN}${EN_PATHS.privacy}): local-only mixer, Cloudflare hosting, Google Fonts, and AdSense consent
-- [Commissions](${ORIGIN}${EN_PATHS.custom}): a style brief ($300) or a finished homepage ($1,200) from two art movements; inquiries via GitHub Issues
+- [About tasteux and Style Mix](${ORIGIN}${EN_PATHS.about}): who makes it, where the rules and public-domain originals come from, and how to reach us
+- [Privacy policy](${ORIGIN}${EN_PATHS.privacy}): local-only browser mixer, Cloudflare hosting, Google Fonts, and AdSense consent
+- [Commissions](${ORIGIN}${EN_PATHS.custom}): a custom style brief ($300) or a finished homepage ($1,200) built from two art movements; inquiries via GitHub Issues
 
 ## Skill
 - [SKILL.md](${ORIGIN}/skill/SKILL.md): skill entry point and workflow
-- [mixing.md](${ORIGIN}/skill/references/mixing.md): how structure and surface split the work (in Chinese)
-- [format.md](${ORIGIN}/skill/references/format.md): DESIGN.md format
-- [schools.json](${ORIGIN}/skill/schools.json): colors, type, rules and public-domain originals for every movement (bilingual)
+- [mixing.md](${ORIGIN}/skill/references/mixing.md): how structure and surface divide the work (in Chinese)
+- [format.md](${ORIGIN}/skill/references/format.md): DESIGN.md specification
+- [schools.json](${ORIGIN}/skill/schools.json): palettes, typography, layout rules, and public-domain originals for all 24 movements (bilingual)
 
-## 中文 · 教程
+## 中文 · 教程与实录
 - [${GUIDE_TITLE}](${ORIGIN}${GUIDE})
-- [tasteux.com 改版实录](${ORIGIN}${REDESIGN}): 从极简 × 水墨到构成主义 × 浮世绘，三个方向、骨架和表皮分工、check.mjs 验收和两轮评审
+- [tasteux.com 改版实录](${ORIGIN}${REDESIGN}): 推翻最初的“极简 × 水墨”，先看二十件馆藏原作，落地“构成主义 × 浮世绘”与“装饰艺术 × 超现实主义”的全过程
 
-## 关于
-- [关于 tasteux 和流派混合](${ORIGIN}${ABOUT}): 作者 tokensflow、规则和原作的来源、联系方式（GitHub Issues）
-- [隐私政策](${ORIGIN}${PRIVACY}): 工作台不上传、托管、字体、Google AdSense 广告与同意设置
-- [定制服务](${ORIGIN}${CUSTOM}): 按两个流派给网站定风格，风格方案 ¥1,200、首页落地 ¥4,800，询价走 GitHub Issues
+## 关于与服务
+- [关于 tasteux 和流派混合](${ORIGIN}${ABOUT}): 维护者 tokensflow、流派规则与公有领域原作来历、GitHub Issues 联系方式
+- [隐私政策](${ORIGIN}${PRIVACY}): 工作台本地计算不上传、Cloudflare 托管、Google Fonts 字体与 AdSense 广告说明
+- [定制服务](${ORIGIN}${CUSTOM}): 挑两个艺术流派替你的产品定风格，风格方案 ¥1,200、首页落地 ¥4,800，每月两单
 
-## 流派
+## 流派用法笔记
 ${FEATURED_IDS.map((id) => `- [${byId[id].name}网页设计](${ORIGIN}${schoolPath(id)}): ${schoolNotes[id].lede}`).join("\n")}
 `);
   await fs.writeFile(path.join(output, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);
