@@ -264,20 +264,25 @@ function audit(spec) {
   const page = canvas && canvas[3] > 0 ? canvas : parse(getComputedStyle(document.body).backgroundColor)?.[3] > 0 ? parse(getComputedStyle(document.body).backgroundColor) : [255, 255, 255, 1];
   const probeStyle = Object.assign(document.createElement("style"), { textContent: "*, *::before, *::after { pointer-events: auto !important; } html { scroll-behavior: auto !important; }" });
   document.head.append(probeStyle);
+  // 每次都把探测点滚到视口中间，免得点落在吸顶导航下面；x 在视口外时取不到元素栈，调用方改走祖先链
+  const inView = (x) => x >= 0 && x < innerWidth;
   const stackAt = (x, absY) => {
-    const vh = innerHeight;
-    if (absY < scrollY || absY >= scrollY + vh) scrollTo(0, Math.max(0, absY - vh / 2));
-    return document.elementsFromPoint(Math.min(Math.max(x, 1), innerWidth - 1), absY - scrollY);
+    scrollTo(0, Math.max(0, absY - innerHeight / 2));
+    return document.elementsFromPoint(x, absY - scrollY);
   };
+  const ancestors = (el) => { const a = []; for (let n = el; n && n !== document.documentElement; n = n.parentElement) a.push(n); return a; };
   const center = (r) => [r.left + r.width / 2, r.top + scrollY + r.height / 2];
   // 页面坐标（不随滚动变）：stackAt 会滚动页面，比较前后两个矩形时都要用它
   const abs = (el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top + scrollY, bottom: r.bottom + scrollY }; };
   // 质感层这类半透明或带遮罩的层不算底色
   const layer = (n) => { const cs = getComputedStyle(n); return Number(cs.opacity) >= 0.99 && cs.maskImage === "none" && (cs.webkitMaskImage ?? "none") === "none"; };
   const backdrop = (el) => {
-    const stack = stackAt(...center(el.getBoundingClientRect()));
-    const i = stack.findIndex((n) => n === el || n.contains(el));
-    const chain = i >= 0 ? stack.slice(i) : (() => { const a = []; for (let n = el; n && n !== document.documentElement; n = n.parentElement) a.push(n); return a; })();
+    // 元素栈里要真有这个元素本身才用它（只命中祖先说明点没落在元素上，比如移到屏幕外的跳转链接）；
+    // 栈里在它下面的 fixed / sticky 层（吸顶导航）不是它的底色，跳过。否则退回祖先链
+    const [x, y] = center(el.getBoundingClientRect());
+    const stack = inView(x) ? stackAt(x, y) : [];
+    const i = stack.indexOf(el);
+    const chain = i >= 0 ? stack.slice(i).filter((n) => n.contains(el) || !/^(fixed|sticky)$/.test(getComputedStyle(n).position)) : ancestors(el);
     const layers = [];
     for (const n of chain) {
       if (n === document.documentElement) break;
@@ -295,7 +300,8 @@ function audit(spec) {
   const lowContrast = [];
   let unknown = 0;
   for (const el of shown) {
-    if (inArt(el) || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+    // 收起的 <details> 里、content-visibility 隐藏的文字看不见，不量
+    if (inArt(el) || el.checkVisibility?.() === false || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
     const cs = styles.get(el);
     const bg = backdrop(el);
     if (!bg) { unknown++; continue; }
@@ -472,7 +478,7 @@ function audit(spec) {
         const r = abs(el);
         const w = Math.min(r.right, tr.right) - Math.max(r.left, tr.left);
         const h = Math.min(r.bottom, tr.bottom) - Math.max(r.top, tr.top);
-        if (w < 2 || h < 2) continue;
+        if (w < 2 || h < 2 || !inView(Math.max(r.left, tr.left) + w / 2)) continue;
         const stack = stackAt(Math.max(r.left, tr.left) + w / 2, Math.max(r.top, tr.top) + h / 2);
         const mine = stack.findIndex((n) => n === target || target.contains(n));
         const theirs = stack.findIndex((n) => n === el || el.contains(n));

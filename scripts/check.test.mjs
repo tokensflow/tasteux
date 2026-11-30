@@ -57,6 +57,8 @@ const fontPage = (src700) => page(`${base} @font-face { font-family: "Jost"; fon
 const slab = (top) => page(`${base} main { position: relative; z-index: 1; } .slab { position: absolute; left: 0; top: ${top}; width: 100%; height: 160px; background: var(--line); z-index: 0; }`, "").replace("<body>", '<body><div class="slab"></div>');
 // 原作上压了装饰：aria-hidden 的印章盖在画上、色条横穿图注，都要报
 const stamped = page(`${base} .hang { grid-column: 1 / -1; position: relative; }`, `<div class="hang">${art}<svg aria-hidden="true" width="40" height="40" style="position: absolute; left: 10px; top: 10px"><circle r="20" cx="20" cy="20" fill="var(--accent)"/></svg><div style="position: absolute; left: 0; width: 100%; bottom: 12px; height: 6px; background: var(--accent)"></div></div>`);
+// tasteux.com 上的误报：吸顶导航（--bg 底）、移到屏幕外的跳转链接、导航下面的反相区块、收起的 <details> 里的文字，都不能量成压在导航上
+const chrome = page(`${base} .bar { position: fixed; top: 0; left: 0; right: 0; height: 54px; background: var(--bg); z-index: 5; } .skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: var(--bg); } .inv { grid-column: 1 / -1; background: var(--ink); color: var(--bg); padding: 0 16px; } body { padding-top: 0; }`, `<details><summary>More</summary><dl style="background: var(--ink)"><dt style="color: var(--bg)">Hidden term</dt></dl></details>`).replace("<body>", '<body><a class="skip" href="#main">Skip to content</a><div class="bar"></div><div class="inv" style="position: relative; z-index: 6; margin-top: 60px"></div><div class="inv" style="position: absolute; top: 10px; left: 0; right: 0; z-index: 1">Under the header</div>');
 const minimal = page(`${base} .glass { backdrop-filter: blur(8px); background: var(--accent2); }`, `<div class="glass">玻璃</div>`);
 
 async function chromeAvailable() {
@@ -148,6 +150,8 @@ test("browser check passes a page that follows DESIGN.md and fails each broken r
     const onSlab = await check(dir, "slab", slab("0"), "--design", design);
     assert.ok(onSlab.findings.some((f) => f.check === "contrast" && f.level === "FAIL" && f.samples.some((x) => x.startsWith("main > h1"))), JSON.stringify(onSlab.findings, null, 2));
     assert.ok(!failed(await check(dir, "slab-away", slab("3000px"), "--design", design)).has("contrast"));
+    const bar = await check(dir, "chrome", chrome, "--design", design);
+    assert.ok(!failed(bar).has("contrast"), JSON.stringify(bar.findings.filter((f) => f.check === "contrast"), null, 2));
     // 原作和图注上压了东西要报；good 页面里铺在底下的质感层不算
     const stamp = (await check(dir, "stamped", stamped, "--design", design)).findings.find((f) => f.check === "originals" && f.level === "FAIL");
     assert.ok(stamp && stamp.samples.includes("main > div.hang > svg over img") && !stamp.samples.some((x) => x.includes("circle")) && stamp.samples.some((x) => x.endsWith("figcaption")), JSON.stringify(stamp));
