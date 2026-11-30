@@ -197,6 +197,33 @@ test("output is English unless --lang zh is passed, and each language says how t
   assert.match(style.codePrompt(m), /【无障碍】/);
 });
 
+test("Art Deco buttons switch to an accent that reads on --ink, and surfaces without originals never borrow the structure's", () => {
+  const button = (S, F, lang) => style.designDoc(style.resolve([S, F], lang), undefined, lang).match(/^- (?:Buttons|按钮)[:：].*$/m)[0];
+  // 超现实主义的 --accent 在 --ink 上只有 2.33:1，--accent2 有 6.80:1
+  assert.match(button("art-deco", "surrealism", "en"), /--accent reaches only 2\.33:1 on --ink, so set the button text and hairline in --accent2 \(6\.80:1 on --ink\)$/);
+  assert.match(button("art-deco", "surrealism", "zh"), /改用 --accent2（6\.80:1，在 --ink 上）$/);
+  // 装饰艺术本身两个强调色都不够，退到 --bg；孟菲斯的 --accent 够用，原样不加
+  assert.match(button("art-deco", "art-deco", "en"), /in --bg \(15\.56:1 on --ink\)$/);
+  assert.match(button("art-deco", "memphis", "en"), /never buttons$/);
+  // 别的骨架不受影响
+  assert.doesNotMatch(button("bauhaus", "surrealism", "en"), /reaches only/);
+  // 波普没有原作：不出\"原作\"一节，也不能拿达达的原作当主视觉
+  const pop = style.designDoc(style.resolve(["dada", "pop"], "en"), undefined, "en");
+  assert.doesNotMatch(pop, /## Originals/);
+  assert.match(pop, /Pop Art has no public-domain originals, so generate the hero with the image prompt\. Do not use Dada originals instead/);
+  assert.match(style.codePrompt(style.resolve(["dada", "pop"], "zh")), /不要拿达达的原作代替/);
+  assert.doesNotMatch(style.codePrompt(style.resolve(["minimalism", "pop"], "en")), /\[Hero visual\]/, "the structure has no originals to borrow");
+});
+
+test("the dapple texture is scaled down like the other saturated textures", async () => {
+  // 色斑用饱和强调色，同强度下比噪点抢眼：系数压到 0.3 以下（0.35 实测仍像彩纸屑墙纸），技能和工作台两份 CSS 一致
+  for (const file of ["../skill/references/textures.css", "../site/preview.css"]) {
+    const css = await fs.readFile(new URL(file, import.meta.url), "utf8");
+    const k = Number(css.match(/data-texture="dapple"\][^{]*\{[^}]*opacity: calc\(var\(--tex-level\) \* ([\d.]+)\)/)[1]);
+    assert.ok(k <= 0.3, `${file}: ${k}`);
+  }
+});
+
 test("style.mjs is a pure module the site can import, and pick falls back to Chinese", async () => {
   const src = await fs.readFile(new URL("../skill/scripts/style.mjs", import.meta.url), "utf8");
   assert.doesNotMatch(src, /^import\b|\bnode:|\brequire\(|\bprocess\./m);

@@ -1569,6 +1569,7 @@
           "duration": "480ms"
         },
         "button": "主按钮是 --ink 实心底配 --accent 全大写字，字距拉宽，外面一圈 1px --accent 细线；双线只用于区块框，按钮最多一层细线",
+        "buttonOnInk": true,
         "reading": "保留居中排版和双线框标题；去掉放射纹、扇形纹和阶梯层叠"
       },
       "frames": [

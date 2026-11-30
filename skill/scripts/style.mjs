@@ -173,6 +173,20 @@ export function createStyle(data) {
     ];
   }
 
+  // 按钮：骨架要求 --ink 实心底配强调色字（装饰艺术）时，强调色在多数表皮上压不住 --ink，按调色板挑一个 ≥ 4.5:1 的，都不够就用 --bg
+  function button(m, en) {
+    const st = m.S.structure;
+    if (!st.buttonOnInk) return st.button;
+    const p = m.F.palette;
+    const r = (k) => contrast(p[k], p.ink);
+    if (r("accent") >= 4.5) return st.button;
+    const k = m.accents.slice(1).find((x) => r(x) >= 4.5) ?? "bg";
+    const fix = `${k === "bg" ? "--bg" : `--${k}`} (${r(k).toFixed(2)}:1 on --ink)`;
+    return en
+      ? `${st.button}. In this palette --accent reaches only ${r("accent").toFixed(2)}:1 on --ink, so set the button text and hairline in ${fix}`
+      : `${st.button}。这套调色板里 --accent 在 --ink 上只有 ${r("accent").toFixed(2)}:1，按钮的字和细线改用 ${fix.replace(" (", "（").replace(" on --ink)", "，在 --ink 上）")}`;
+  }
+
   // ---------- 输出用的固定句子 ----------
   const T = {
     zh: {
@@ -272,12 +286,12 @@ export function createStyle(data) {
         `Google Fonts: ${t.google.join(" / ")}`, `Loading: ${L.fontLoad}`, "",
         "[Layout]", `Grid: ${st.grid}`, ...st.rules.map((r) => `- ${r}`), ...(m.pure ? [] : [L.roleWords]),
         `Corners ${st.radius}; borders ${lc(st.border)}; shadows ${lc(st.shadow)}; density ${lc(st.density)}`,
-        `Buttons: ${st.button}`, "",
+        `Buttons: ${button(m, true)}`, "",
         "[Page types]", ...pageTypes(st, true), "",
         `[Texture] ${texture(m, true)}${m.kind === "none" ? "" : "; background only, never over text"}`,
         `[Motifs] ${m.motifs.join(", ")}. ${motifRule(m, true)}`,
         ...(F.frames?.length ? [`[UI frames] ${F.frames.join("; ")}`] : []),
-        ...(F.works?.length ? [`[Hero visual] Prefer public-domain ${F.name} originals first (see "Originals" in DESIGN.md), credited with source and license; no filters, texture, or cropped inscriptions.`] : []),
+        ...(F.works?.length ? [`[Hero visual] Prefer public-domain ${F.name} originals first (see "Originals" in DESIGN.md), credited with source and license; no filters, texture, or cropped inscriptions.`] : S.works?.length && !m.pure ? [`[Hero visual] ${F.name} has no public-domain originals, so generate the hero with the image prompt. Do not use ${S.name} originals instead: the surface movement owns the visuals.`] : []),
         `[Motion] ${motion(st, true)}`,
         `[Don't] ${m.dont.join(", ")}. Avoid gradient text, default glassmorphic cards, or generic rounded card grids with soft drop shadows.`,
         "[Accessibility]", ...a11y(m, "en"), L.target,
@@ -295,12 +309,12 @@ export function createStyle(data) {
       `Google Fonts：${t.google.join(" / ")}`, `加载：${L.fontLoad}`, "",
       "【布局】", `栅格：${st.grid}`, ...st.rules.map((r) => `- ${r}`), ...(m.pure ? [] : [L.roleWords]),
       `圆角 ${st.radius}；边框 ${st.border}；阴影 ${st.shadow}；密度 ${st.density}`,
-      `按钮：${st.button}`, "",
+      `按钮：${button(m, false)}`, "",
       "【页面类型】", ...pageTypes(st), "",
       `【质感】${texture(m)}${m.kind === "none" ? "" : "，只铺在背景上，不盖住文字"}`,
       `【母题】${m.motifs.join("、")}。${motifRule(m)}`,
       ...(F.frames?.length ? [`【界面框式】${F.frames.join("；")}`] : []),
-      ...(F.works?.length ? [`【主视觉】优先用${F.name}的公有领域原作（见 DESIGN.md「原作」），写明出处和许可，不加滤镜、不铺质感、不裁题款。`] : []),
+      ...(F.works?.length ? [`【主视觉】优先用${F.name}的公有领域原作（见 DESIGN.md「原作」），写明出处和许可，不加滤镜、不铺质感、不裁题款。`] : S.works?.length && !m.pure ? [`【主视觉】${F.name}没有公有领域原作，主视觉用生图提示词生成；不要拿${S.name}的原作代替，画面归表皮流派管。`] : []),
       `【动效】${motion(st)}`,
       `【禁止】${m.dont.join("、")}。不要使用渐变文字、默认玻璃卡片、通用圆角阴影卡片网格。`,
       "【无障碍】", ...a11y(m, "zh"), L.target,
@@ -435,7 +449,7 @@ export function createStyle(data) {
       `- Loading: ${L.fontLoad}`, "",
       "## Layout", `- Grid: ${st.grid}`, "- Rules:", ...st.rules.map((r) => `  - ${r}`), ...(m.pure ? [] : [`  - ${L.roleWords}`]),
       `- Corners: ${st.radius}; borders: ${lc(st.border)}; shadows: ${lc(st.shadow)}; density: ${lc(st.density)}`,
-      `- Buttons: ${st.button}`, "",
+      `- Buttons: ${button(m, true)}`, "",
       "## Page types", ...pageTypes(st, true), "",
       "## Texture", texture(m, true),
       "Texture strength runs from 0 to 1, judged visually: 0.15 is barely perceptible, 0.3 noticeable, 0.5 prominent, 0.6 heavy. Keep the texture layer on the page background behind body copy—never inside cards, over text, or over original artworks.",
@@ -485,7 +499,7 @@ export function createStyle(data) {
       `- 加载：${L.fontLoad}`, "",
       "## 布局", `- 栅格：${st.grid}`, "- 规则：", ...st.rules.map((r) => `  - ${r}`), ...(m.pure ? [] : [`  - ${L.roleWords}`]),
       `- 圆角：${st.radius}；边框：${st.border}；阴影：${st.shadow}；密度：${st.density}`,
-      `- 按钮：${st.button}`, "",
+      `- 按钮：${button(m, false)}`, "",
       "## 页面类型", ...pageTypes(st), "",
       "## 质感", texture(m),
       "强度是质感的浓淡（0–1），按观感理解：0.15 几乎看不见，0.3 能看出，0.5 明显，0.6 很重。质感层铺在页面底色上、正文下层，不进卡片，不压文字，也不盖在原作上。",

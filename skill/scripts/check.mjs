@@ -257,12 +257,34 @@ function audit(spec) {
   const styles = new Map(all.map((el) => [el, getComputedStyle(el)]));
   const shown = all.filter((el) => visible(el, styles.get(el)) && !(spec.ignore.length && el.closest(spec.ignore.join(", "))));
 
-  // 对比度：每个直接带文字的元素，对它下面第一层不透明的底色
+  // 对比度：每个直接带文字的元素，对它下面实际画出来的第一层不透明底色。
+  // 不只看祖先：绝对定位的色面、相邻区块压在文字下面时也要算进去，所以在文字中心点按绘制顺序取元素栈（elementsFromPoint）。
+  // 探测时临时让所有元素都能被点中（装饰层常设 pointer-events: none），视口外的元素先滚到视口里再取。
   const canvas = parse(getComputedStyle(document.documentElement).backgroundColor);
   const page = canvas && canvas[3] > 0 ? canvas : parse(getComputedStyle(document.body).backgroundColor)?.[3] > 0 ? parse(getComputedStyle(document.body).backgroundColor) : [255, 255, 255, 1];
+  const probeStyle = Object.assign(document.createElement("style"), { textContent: "*, *::before, *::after { pointer-events: auto !important; } html { scroll-behavior: auto !important; }" });
+  document.head.append(probeStyle);
+  const stackAt = (x, absY) => {
+    const vh = innerHeight;
+    if (absY < scrollY || absY >= scrollY + vh) scrollTo(0, Math.max(0, absY - vh / 2));
+    return document.elementsFromPoint(Math.min(Math.max(x, 1), innerWidth - 1), absY - scrollY);
+  };
+  const center = (r) => [r.left + r.width / 2, r.top + scrollY + r.height / 2];
+  // 页面坐标（不随滚动变）：stackAt 会滚动页面，比较前后两个矩形时都要用它
+  const abs = (el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top + scrollY, bottom: r.bottom + scrollY }; };
+  // 质感层这类半透明或带遮罩的层不算底色
+  const layer = (n) => { const cs = getComputedStyle(n); return Number(cs.opacity) >= 0.99 && cs.maskImage === "none" && (cs.webkitMaskImage ?? "none") === "none"; };
   const backdrop = (el) => {
+    const stack = stackAt(...center(el.getBoundingClientRect()));
+    const i = stack.findIndex((n) => n === el || n.contains(el));
+    const chain = i >= 0 ? stack.slice(i) : (() => { const a = []; for (let n = el; n && n !== document.documentElement; n = n.parentElement) a.push(n); return a; })();
     const layers = [];
-    for (let n = el; n && n !== document.documentElement; n = n.parentElement) {
+    for (const n of chain) {
+      if (n === document.documentElement) break;
+      if (n !== el && !n.contains(el) && (n.matches("img, svg, picture, video, canvas") || !layer(n))) {
+        if (n.matches("img, svg, picture, video, canvas")) return null;
+        continue;
+      }
       const cs = getComputedStyle(n);
       if (cs.backgroundImage !== "none") return null;
       const c = parse(cs.backgroundColor);
@@ -440,8 +462,29 @@ function audit(spec) {
     }
     if (bad.length) add("originals", "FAIL", t("An original has a filter, blend mode or transparency", "原作被加了滤镜、混合模式或半透明"), [`${sel(fig)} ${bad.join(t("; ", "；"))}`]);
     const cap = fig.querySelector("figcaption");
+    // 原作和图注上不能压任何东西：在重叠区域的中心点看绘制顺序，画在原作或图注上面的外部元素（装饰、印章、色条、文字）都报
+    const over = new Set();
+    for (const target of [img, cap].filter(Boolean)) {
+      const tr = abs(target);
+      const hit = [];
+      for (const el of shown) {
+        if (fig.contains(el) || el.contains(fig) || hit.some((x) => x.contains(el))) continue;
+        const r = abs(el);
+        const w = Math.min(r.right, tr.right) - Math.max(r.left, tr.left);
+        const h = Math.min(r.bottom, tr.bottom) - Math.max(r.top, tr.top);
+        if (w < 2 || h < 2) continue;
+        const stack = stackAt(Math.max(r.left, tr.left) + w / 2, Math.max(r.top, tr.top) + h / 2);
+        const mine = stack.findIndex((n) => n === target || target.contains(n));
+        const theirs = stack.findIndex((n) => n === el || el.contains(n));
+        if (theirs >= 0 && (mine < 0 || theirs < mine)) hit.push(el), over.add(`${sel(el)} ${t("over", "压在")} ${target === img ? "img" : "figcaption"}`);
+      }
+    }
+    if (over.size) add("originals", "FAIL", t("Something is drawn on top of an original or its caption (no text, ornament or texture over originals)", "原作或图注上压了别的元素（原作上不压文字、装饰和质感）"), [...over]);
     if (!cap || !cap.querySelector("a[href]")) add("originals", "FAIL", t("An original has no caption with a source link (figcaption: artist, title, collection, license, linked to the source)", "原作没有带出处链接的图注（figcaption 里写作者、标题、收藏方、许可并链接出处）"), [sel(fig)]);
   }
+
+  probeStyle.remove();
+  scrollTo(0, 0);
 
   // 页面结构
   if (!document.documentElement.lang) add("structure", "FAIL", t("<html> has no lang", "<html> 没有 lang"));

@@ -451,7 +451,7 @@
 
 .pv[data-texture="dapple"] .pv-tex {
   inset: -30%;
-  opacity: calc(var(--tex-level) * 0.6);
+  opacity: calc(var(--tex-level) * 0.25); /* 色斑用的是饱和的强调色，同样强度下比噪点抢眼得多，系数压低 */
   transform: rotate(-24deg);
   background:
     radial-gradient(24px 7px at 30% 40%, var(--accent2) 0 80%, transparent 100%) 0 0 / 92px 68px,
