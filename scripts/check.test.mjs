@@ -69,6 +69,8 @@ const drifting = page(`${base} .hang { grid-column: 1 / -1; margin-bottom: 3000p
 const tall = "<p>line</p>".repeat(30);
 const nested = (panel) => page(`${base} .panel { grid-column: 1 / -1; max-height: 120px; overflow-y: auto; overscroll-behavior: contain; } pre { grid-column: 1 / -1; overflow-x: auto; white-space: pre; }`, `${panel ? `<div class="panel">${tall}</div>` : ""}<pre>${"x".repeat(400)}</pre><dialog open style="max-height: 120px; overflow-y: auto">${tall}</dialog>`);
 // 镜头速度：小卡片 75vw 的冲入挤进 entry 0% entry 90%（几十像素的滚动）要 WARN；14vw 配 cover 0% cover 45% 不报
+// 同样的冲入换成 steps(6)：按 jolt 规则一步一跳，不报 camera
+const jolt = page(`${base} .lane { grid-column: 1 / -1; margin: 1600px 0 1600px; overflow-x: clip; } .dash { width: 200px; height: 60px; background: var(--surface); animation: dash steps(6) both; animation-timeline: view(); animation-range: entry 0% entry 90%; } @keyframes dash { from { translate: -75vw 0; } to { translate: 0 0; } }`, `<div class="lane"><div class="dash"></div></div>`);
 const dash = (fast) => page(`${base} .lane { grid-column: 1 / -1; margin: 1600px 0 1600px; overflow-x: clip; } .dash { width: 200px; height: 60px; background: var(--surface); animation: dash linear both; animation-timeline: view(); animation-range: ${fast ? "entry 0% entry 90%" : "cover 0% cover 45%"}; } @keyframes dash { from { translate: ${fast ? "-75vw" : "-14vw"} 0; } to { translate: 0 0; } }`, `<div class="lane"><div class="dash"></div></div>`);
 const minimal = page(`${base} .glass { backdrop-filter: blur(8px); background: var(--accent2); }`, `<div class="glass">玻璃</div>`);
 
@@ -176,6 +178,7 @@ test("browser check passes a page that follows DESIGN.md and fails each broken r
     assert.ok(shake.length && shake.every((f) => f.level === "WARN") && shake[0].samples[0].includes("div.dash"), JSON.stringify(shake));
     const calm = await check(dir, "dash-calm", dash(false), "--design", design);
     assert.ok(!calm.findings.some((f) => f.check === "camera"), JSON.stringify(calm.findings.filter((f) => f.check === "camera")));
+    assert.ok(!(await check(dir, "dash-steps", jolt, "--design", design)).findings.some((f) => f.check === "camera"));
     const drift = await check(dir, "drift", drifting, "--design", design);
     assert.ok(!failed(drift).has("originals"), JSON.stringify(drift.findings.filter((f) => f.check === "originals")));
     // 原作和图注上压了东西要报；good 页面里铺在底下的质感层不算

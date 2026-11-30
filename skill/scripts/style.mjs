@@ -231,12 +231,12 @@ export function createStyle(data) {
   // 滚动镜头：展示页随滚动运动的镜头。每个骨架在 structure.motion.camera 里定方式（glide / pullback / split / jolt / none），cameraMove 写具体怎么动
   const CAMERA = {
     glide: {
-      en: "hero scenery scales 1 → 2.4 over the first 110vh; section headings pull back from 1.9 → 1; sections enter at scale 0.82 → 1 with up to 12vh translate; door or curtain reveals at most one viewport tall",
-      zh: "主视觉景物在前 110vh 里从 1 放大到 2.4；区块标题从 1.9 拉回 1；区块进场 0.82 → 1 缩放，位移不超过 12vh；开门、拉幕这类揭开最多一屏高",
+      en: "hero scenery scales 1 → 2.4 over the first 110vh, with linear or ease-in timing and its edge kept within the speed cap ((scale − 1) × half its width ≤ the scroll length; a front-loaded ease-out breaks this at the start); section headings pull back from 1.9 → 1; sections enter at scale 0.82 → 1 with up to 12vh translate; door or curtain reveals at most one viewport tall",
+      zh: "主视觉景物在前 110vh 里从 1 放大到 2.4，用 linear 或 ease-in 计时，边缘也要守住速度上限（(缩放 − 1) × 一半宽度 ≤ 滚动距离；ease-out 这类前快后慢的缓动会在一开头超速）；区块标题从 1.9 拉回 1；区块进场 0.82 → 1 缩放，位移不超过 12vh；开门、拉幕这类揭开最多一屏高",
     },
     pullback: { en: "scale 1.06 → 1 and at most 4vh translate per section; the grid itself never moves", zh: "每个区块 1.06 → 1 缩放、位移不超过 4vh；网格本身不动" },
     split: { en: "facets part by at most 8vh, alternating direction from one section to the next, with no zoom", zh: "碎面错开不超过 8vh，相邻区块方向交替，不做缩放" },
-    jolt: { en: "steps() timing, rotation within ±6°, no smooth zoom or glide", zh: "用 steps() 计时，旋转不超过 ±6°，不做平滑的推拉和滑行" },
+    jolt: { en: "steps() timing, each step moving at most 40px, rotation within ±6°, no smooth zoom or glide; stepped moves are exempt from the 1px-per-px speed cap below, the step size caps them instead", zh: "用 steps() 计时，每一步移动不超过 40px，旋转不超过 ±6°，不做平滑的推拉和滑行；分步动画不受下面每滚 1px 最多 1px 的限制，改由每步 40px 管住" },
   };
   function camera(m, en) {
     const mo = m.S.structure.motion;

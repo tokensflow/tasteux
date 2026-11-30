@@ -648,6 +648,12 @@ async function checkPage(b, target, opts, spec, out, baseline, saved) {
       const name = (n) => `${n.parentElement && n.parentElement !== document.body ? `${n.parentElement.tagName.toLowerCase()}${n.parentElement.id ? `#${n.parentElement.id}` : n.parentElement.classList.length ? `.${n.parentElement.classList[0]}` : ""} > ` : ""}${n.tagName.toLowerCase()}${n.id ? `#${n.id}` : n.classList.length ? `.${[...n.classList].slice(0, 2).join(".")}` : ""}`;
       const moving = (n) => { const cs = getComputedStyle(n); return cs.transform !== "none" || cs.translate !== "none" || cs.scale !== "none" || cs.rotate !== "none"; };
       const skip = ignore.length ? ignore.join(", ") : null;
+      // steps() 分步动画（达达、孟菲斯的 jolt）按设计一步一跳，规则改用每步 ≤ 40px 管，这里不量：动画目标本身和它里面的元素都跳过
+      const stepped = document.getAnimations().filter((a) => {
+        const fx = a.effect;
+        return fx && (/steps\(/.test(fx.getTiming?.().easing ?? "") || (fx.getKeyframes?.() ?? []).some((k) => /steps\(/.test(k.easing ?? "")));
+      }).map((a) => a.effect.target).filter(Boolean);
+      const jolting = (n) => stepped.some((x) => x === n || x.contains(n));
       const out = new Map();
       let prev = new Map(), prevY = null;
       const max = Math.min(document.documentElement.scrollHeight, 30000);
@@ -656,7 +662,7 @@ async function checkPage(b, target, opts, spec, out, baseline, saved) {
         await frame();
         const now = new Map();
         for (const n of document.body.querySelectorAll("*")) {
-          if (!moving(n) || (skip && n.closest(skip))) continue;
+          if (!moving(n) || (skip && n.closest(skip)) || jolting(n)) continue;
           const r = n.getBoundingClientRect();
           if (r.width < 2 || r.height < 2) continue;
           now.set(n, [r.left, r.top + scrollY]);

@@ -232,6 +232,10 @@ test("each structure decides its scroll camera, and every output says icons are 
   assert.match(cam("dada"), /jolt\): clippings are slapped on in steps\(5–7\).*rotation within ±6°/);
   assert.match(cam("cubism"), /split\): facets split apart on exit/);
   assert.match(cam("bauhaus"), /pullback\): .*scale 1\.06 → 1/);
+  // 和速度上限衔接：jolt 每步 ≤ 40px、不受 1px/px 限制；glide 主视觉守住边缘速度
+  assert.match(cam("dada"), /each step moving at most 40px.*exempt from the 1px-per-px speed cap/);
+  assert.match(cam("art-deco"), /linear or ease-in timing.*\(scale − 1\) × half its width ≤ the scroll length/);
+  assert.match(cam("memphis", "zh"), /每一步移动不超过 40px/);
   assert.doesNotMatch(cam("bauhaus"), /2\.4/, "grids never get the big push");
   assert.match(cam("suprematism", "zh"), /^- 滚动镜头（只在展示页，glide）：沿陡斜的主对角线（约 28°）整体滑入/);
   const motion = doc("art-deco", "ukiyo-e").split("## Motion")[1].split("\n## ")[0];
