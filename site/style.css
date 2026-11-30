@@ -583,11 +583,13 @@ html:not(.js) .install .targets, html:not(.js) .install .sheet, html:not(.js) .i
 
 /* 章节 */
 .chapter { max-width: var(--max); margin-inline: auto; padding: 96px var(--gutter) 112px; }
-.chapter + .chapter { border-top: 1px solid var(--c-rule); }
 
-.chapter-head { display: grid; gap: 10px; margin-bottom: 56px; }
-.chapter-head h2 { font-size: clamp(30px, 3.4vw, 44px); line-height: 1.2; }
-.chapter-head p { max-width: 40em; font-size: 16px; color: var(--c-muted); }
+/* 章节标题沿中轴，和首屏同一套装饰艺术语言：细线框住的标题、外面再一圈细线、金色双线分隔章节 */
+.chapter + .chapter { border-top: 3px double var(--accent2); }
+.chapter-head { display: grid; justify-items: center; gap: 22px; margin-bottom: 64px; text-align: center; }
+.chapter-head h2 { padding: 0.26em 0.9em; border: 1px solid var(--accent2); outline: 1px solid var(--accent2); outline-offset: 5px; font: 400 clamp(28px, 3.4vw, 46px)/1.2 "Poiret One", "Songti SC", "Noto Serif SC", serif; letter-spacing: 0.06em; }
+.chapter-head h2:lang(en) { letter-spacing: 0.12em; text-transform: uppercase; }
+.chapter-head p { max-width: 40em; font-size: 16px; line-height: 1.75; color: var(--c-muted); }
 
 .group-head {
   display: grid;
