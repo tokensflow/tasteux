@@ -89,7 +89,7 @@ function page(template, metadata, name, content) {
   ${assets}
 </head>
 <body>
-  <div class="pv doc-tex" data-texture="paper" aria-hidden="true"><div class="pv-tex"></div></div>
+  <div class="pv doc-tex" data-texture="sky" aria-hidden="true"><div class="pv-tex"></div></div>
   <a class="skip" href="#article">${en ? "Skip to content" : "跳到正文"}</a>
   <header class="bar"><a class="brand" href="/"><b>tasteux</b><em lang="en">Style Mix</em></a><nav aria-label="${en ? "Pages" : "页面"}">${en ? `<a href="${EN}#workbench">Mix</a><a href="${EN}#plates">Catalog</a><a href="${EN}#install">Install</a><a href="${metadata.alt?.zh ?? HOME}" hreflang="zh-CN" lang="zh-CN">中文</a>` : `<a href="/#workbench">混合</a><a href="/#plates">图鉴</a><a href="/#install">安装</a><a href="${metadata.alt?.en ?? EN}" hreflang="en" lang="en">EN</a>`}</nav></header>
   <main class="article-page" id="article">

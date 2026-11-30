@@ -1,25 +1,25 @@
 ---
 version: alpha
-name: "构成主义 × 浮世绘"
-description: "构成主义搭骨架：倾斜 -8° 到 -15° 的对角网格；浮世绘上颜色：普鲁士蓝做主色面和 CTA。"
-x-style-mix: "constructivism+ukiyo-e" # 重新生成：node scripts/mix.mjs constructivism ukiyo-e --lang zh；数据 schools.json v1
+name: "装饰艺术 × 超现实主义"
+description: "装饰艺术搭骨架：严格中轴对称；超现实主义上颜色：沙色做底。"
+x-style-mix: "art-deco+surrealism" # 重新生成：node scripts/mix.mjs art-deco surrealism --lang zh；数据 schools.json v1
 colors:
-  primary: "oklch(0.42 0.11 245)" # --accent
-  on-primary: "oklch(0.96 0.02 85)" # --on-accent
-  secondary: "oklch(0.6 0.18 35)" # --accent2
-  background: "oklch(0.93 0.03 85)" # --bg
-  on-background: "oklch(0.22 0.04 255)" # --ink
-  surface: "oklch(0.89 0.035 80)" # --surface
-  on-surface: "oklch(0.22 0.04 255)" # --ink
+  primary: "oklch(0.45 0.12 250)" # --accent
+  on-primary: "oklch(0.97 0.015 70)" # --on-accent
+  secondary: "oklch(0.72 0.11 60)" # --accent2
+  background: "oklch(0.9 0.04 70)" # --bg
+  on-background: "oklch(0.22 0.03 260)" # --ink
+  surface: "oklch(0.85 0.05 230)" # --surface
+  on-surface: "oklch(0.22 0.03 260)" # --ink
   on-surface-variant: "oklch(0.42 0.04 250)" # --muted
-  outline: "oklch(0.3 0.04 255)" # --line
+  outline: "oklch(0.55 0.05 250)" # --line
 typography:
   display:
-    fontFamily: "Oswald"
-    fontWeight: 700
-    letterSpacing: 0.01em
+    fontFamily: "Poiret One"
+    fontWeight: 400
+    letterSpacing: 0.12em
   body:
-    fontFamily: "PT Sans"
+    fontFamily: "Josefin Sans"
     fontWeight: 400
 rounded:
   none: 0px
@@ -42,33 +42,34 @@ components:
     rounded: "{rounded.none}"
   secondary-block:
     backgroundColor: "{colors.secondary}"
+    textColor: "{colors.on-background}"
   divider:
     backgroundColor: "{colors.outline}"
 ---
-# 构成主义 × 浮世绘
+# 装饰艺术 × 超现实主义
 
 ## 展签
-主 · 构成主义 Constructivism，副 · 浮世绘 Ukiyo-e
+主 · 装饰艺术 Art Deco，副 · 超现实主义 Surrealism
 
-**构成主义 Constructivism** · 骨架 · 1915–1930s · 俄国
+**装饰艺术 Art Deco** · 骨架 · 1920s–1930s · 法国 / 美国
 
-构成主义 1910 年代在俄国兴起，塔特林、罗德琴科、李西茨基是代表。它主张艺术为社会服务，海报和书籍大量使用斜线、照片蒙太奇和粗体字。
-
-这次负责：
-- 排版：倾斜 -8° 到 -15° 的对角网格
-- 标题字体：Oswald
-
-**浮世绘 Ukiyo-e** · 表皮 · 17–19 世纪 · 日本江户
-
-浮世绘是日本江户时代的风俗画，以木版画最为人熟知，描绘市井生活、歌舞伎和风景。葛饰北斋的《神奈川冲浪里》用普鲁士蓝印出巨浪，后来影响了欧洲印象派。
+装饰艺术因 1925 年巴黎装饰艺术博览会得名，盛行于两次大战之间。它把机器时代的流线型和古典的对称结合在一起，常见于摩天楼、海报和远洋邮轮。
 
 这次负责：
-- 配色：普鲁士蓝做主色面和 CTA
-- 质感：和纸纤维纹，带木版压印感，强度 0.5
-- 主视觉：巨浪、霞形云带
+- 排版：严格中轴对称
+- 标题字体：Poiret One
+
+**超现实主义 Surrealism** · 表皮 · 1924–1940s · 法国
+
+超现实主义随 1924 年布勒东的宣言诞生，受弗洛伊德梦的理论影响。达利、马格利特把精确写实的物体放进不可能的场景，呈现潜意识的逻辑。
+
+这次负责：
+- 配色：沙色做底
+- 质感：从上往下褪开的天色，强度 0.5
+- 主视觉：空旷地平线、长长的投影
 
 ## 主张
-构成主义搭骨架：倾斜 -8° 到 -15° 的对角网格；浮世绘上颜色：普鲁士蓝做主色面和 CTA。
+装饰艺术搭骨架：严格中轴对称；超现实主义上颜色：沙色做底。
 
 ## 适用范围
 官网 tasteux.com 的页面外壳：顶栏、首屏标题区、章节标题、按钮、安装区。图鉴图版、轮播海报和工作台预览展示的是其他组合，按各自流派的数据渲染，不归本文件管；流派原作按"原作"一节放在 `figure[data-original]` 里。
@@ -90,86 +91,70 @@ components:
 ## 色彩
 ```css
 :root {
-  --bg: oklch(0.93 0.03 85);
-  --surface: oklch(0.89 0.035 80);
-  --ink: oklch(0.22 0.04 255);
+  --bg: oklch(0.9 0.04 70);
+  --surface: oklch(0.85 0.05 230);
+  --ink: oklch(0.22 0.03 260);
   --muted: oklch(0.42 0.04 250);
-  --line: oklch(0.3 0.04 255);
-  --accent: oklch(0.42 0.11 245);
-  --on-accent: oklch(0.96 0.02 85);
-  --accent2: oklch(0.6 0.18 35);
+  --line: oklch(0.55 0.05 250);
+  --accent: oklch(0.45 0.12 250);
+  --on-accent: oklch(0.97 0.015 70);
+  --accent2: oklch(0.72 0.11 60);
 }
 ```
-用法：普鲁士蓝做主色面和 CTA，朱红只做印章式小块，赭黄做次级面板。
-只使用 2 个强调色（构成主义的规矩）。上面的用法如果提到更多颜色，以这一条为准。
+用法：沙色做底，天蓝做面板，深蓝做 CTA；琥珀色只用在受光面。
+只使用 2 个强调色（装饰艺术的规矩）。上面的用法如果提到更多颜色，以这一条为准。
 
 ## 字体
-- 标题：font-family: "Oswald", "PingFang SC", "Noto Sans SC", sans-serif；字重 700；全大写；字距 0.01em
-- 正文：font-family: "PT Sans", "PingFang SC", "Noto Sans SC", sans-serif；字重 400
+- 标题：font-family: "Poiret One", "Songti SC", "Noto Serif SC", serif；字重 400；全大写；字距 0.12em
+- 正文：font-family: "Josefin Sans", "Songti SC", "Noto Serif SC", serif；字重 400
 - 中文标题：拉丁标题字体没有中文字形，中文会落到回退字体，所以中文标题单独指定 700–900 字重，和拉丁标题的分量一致；字距不要用负值
 - 中文大标题不套用全大写和窄体：中文用 900 字重、字距 0 到 0.05em；要窄体的分量感时，在中文大标题上方配一行全大写的拉丁小标题。不要用 font-stretch、transform: scaleX 压扁汉字，也不要用 skewX 或 oblique 做伪斜体；骨架要求倾斜时用 rotate 把整块标题转过去。
-- Google Fonts：Oswald:wght@700 / PT Sans:wght@400;700
+- Google Fonts：Poiret One / Josefin Sans:wght@400;600
 - 加载：整站只用一种 font-display（推荐 swap），每个字体族只请求一次：在每个页面的 <head> 里用同一条 Google Fonts 链接加载，并 preconnect fonts.gstatic.com；不要在某个区块或懒加载的模块里再请求一次
 
 ## 布局
-- 栅格：倾斜 -8° 到 -15° 的对角网格，主轴从左下冲向右上
+- 栅格：严格中轴对称，内容居中，两侧镜像
 - 规则：
-  - 大标题全大写窄体，沿对角线倾斜放置
-  - 一条贯穿页面的斜向色带
-  - 用箭头和粗线把视线引向 CTA
-  - 图片做成裁切的蒙太奇块
+  - 所有区块居中，用双线框包住
+  - 标题区做成阶梯式层叠
+  - 用放射纹或扇形纹做分隔
+  - 标题全大写，字距拉宽
   - 规则里的颜色词只表示角色：黑线 = --line，黑字 = --ink，白格 = --bg，彩色格 = 强调色。
-- 圆角：0；边框：粗黑线 3–6px；阴影：无；密度：紧凑
-- 按钮：主按钮是 --accent 实心色块配 --on-accent 全大写窄体字，右侧接一个 --ink 实心箭头块（伪元素做，不用 box-shadow）；无描边、无双层框、无内凹；次按钮是 3px --ink 实线框配 --ink 字
+- 圆角：0（扇形与拱形作为图形可用）；边框：1px 金线，常用双线；阴影：无；密度：中等
+- 按钮：主按钮是 --ink 实心底配 --accent 全大写字，字距拉宽，外面一圈 1px --accent 细线；双线只用于区块框，按钮最多一层细线。这套调色板里 --accent 在 --ink 上只有 2.33:1，按钮的字和细线改用 --accent2（6.80:1，在 --ink 上）
 
 ## 页面类型
 - 展示页（首页、落地页、作品或流派展示页）：用上面全部布局规则。
-- 阅读页（文档、教程、关于、隐私、条款、文章）：色彩、字体、圆角、边框、按钮和展示页完全一样；不放贯穿斜带，标题横排不倾斜；保留全大写窄体标题和粗黑线分隔。正文单栏，每行 35–45 个汉字或 60–75 个字母，质感强度减半，主视觉和装饰不压正文。
+- 阅读页（文档、教程、关于、隐私、条款、文章）：色彩、字体、圆角、边框、按钮和展示页完全一样；保留居中排版和双线框标题；去掉放射纹、扇形纹和阶梯层叠。正文单栏，每行 35–45 个汉字或 60–75 个字母，质感强度减半，主视觉和装饰不压正文。
 - 导航和页脚全站一套：同样的条目、顺序和写法，只在各语言版本里翻译。
 
 ## 质感
-和纸纤维纹，带木版压印感，强度 0.5
+从上往下褪开的天色，强度 0.5
 强度是质感的浓淡（0–1），按观感理解：0.15 几乎看不见，0.3 能看出，0.5 明显，0.6 很重。质感层铺在页面底色上、正文下层，不进卡片，不压文字，也不盖在原作上。
-实现：复制本技能 references/textures.css，页面里放 `<div class="texture" data-texture="paper" aria-hidden="true"></div>`，在 :root 设 `--tex-level: 0.5;`。
+实现：复制本技能 references/textures.css，页面里放 `<div class="texture" data-texture="sky" aria-hidden="true"></div>`，在 :root 设 `--tex-level: 0.5;`。
 
 ## 母题
-巨浪、霞形云带、松枝、题签框
+空旷地平线、长长的投影、漂浮的物体、融化的钟
 母题首先用在主视觉和插图里。和骨架规则不冲突时，也可以做成界面上的单个图形，但不要铺成重复的底纹。有冲突时按 mixing.md 第 4 条只放进插图。
 
-界面框式（可以直接做成顶栏、卡片边框、图片框，不进生图提示词）：
-- 顶部一条普鲁士蓝向下褪开的晕染带（广重画顶的天空），可做顶栏
-- 竖长的色块题签条贴在图片一角，只放短标题
-
-## 原作
-主视觉优先用浮世绘的公有领域原作，没有合适的才用下面的生图提示词。规则：
-- 放在 `<figure data-original>` 里，图片用 `<picture>` 或 `<img>`，`<figcaption>` 写作者、标题、年代、收藏方和许可，并链接到出处页。
-- 不裁掉题款和印章，不加滤镜、混合模式或半透明，不铺质感，不在画面上压文字。可以整幅缩放，横卷可以只取一段，但要在图注里写明是局部。
-- 下载后存进项目，不要直接热链博物馆的图片地址。
-
-- 《神奈川冲浪里》 Under the Wave off Kanagawa，葛饰北斋 Katsushika Hokusai，1830–33。芝加哥艺术博物馆，CC0。出处：https://www.artic.edu/artworks/24645
-- 《见附·天龙川渡船》 Mitsuke: Ferries Crossing the Tenryu River，歌川广重 Utagawa Hiroshige，约 1837–42。芝加哥艺术博物馆，CC0。出处：https://www.artic.edu/artworks/4368
-- 《山下白雨》 Shower Below the Summit，葛饰北斋 Katsushika Hokusai，约 1830–33。芝加哥艺术博物馆，CC0。出处：https://www.artic.edu/artworks/87008
-
 ## 动效
-沿斜线快速滑入，果断停住，220ms cubic-bezier(0.2, 0.8, 0.2, 1)。按下时也要有反馈。用键盘快捷键触发的状态切换不加过渡，遵守 prefers-reduced-motion。
+缓慢、庄重：淡入，金线逐段描出，480ms cubic-bezier(0.2, 0, 0, 1)。按下时也要有反馈。用键盘快捷键触发的状态切换不加过渡，遵守 prefers-reduced-motion。
 
 ## 禁止
-- 居中对称
-- 圆角
-- 细小正文做主角
-- 写实光影
-- 霓虹色
-- 3D 效果
-- 大面积渐变（只允许天空或海面的单色晕染）
+- 不对称散乱布局
+- 大圆角
+- 杂乱拼贴
+- 粗糙笔触
+- 平面装饰
 - 渐变文字、默认玻璃卡片、通用圆角阴影卡片网格
 
 ## 无障碍
-- 正文与背景对比度 ≥ 4.5:1（--ink / --bg 14.09:1，--muted / --bg 6.86:1）。
-- --accent 上的文字用 --on-accent（7.45:1）。
-- --accent2 上只放 24px 以上或 18.7px 以上粗体的大字或图标，用 --ink（4.04:1）；正文和小字不放在 --accent2 上。
-- --accent 可以直接做 --bg 上的文字色（6.81:1）。
-- --accent2 在 --bg 上只做 24px 以上或 18.7px 以上粗体的大字、图标和边框（3.49:1）。
-- 反相区块（深色通栏，比如展厅、页脚）：--ink 做底，--bg 做字（14.09:1），次要文字也用 --bg，不用 --muted（只有 2.05:1），按钮仍是 --accent 配 --on-accent；不要另造调色板以外的深色。
+- 正文与背景对比度 ≥ 4.5:1（--ink / --bg 12.79:1，--muted / --bg 6.23:1）。
+- --accent 上的文字用 --on-accent（6.81:1）。
+- --accent2 上的文字用 --ink（6.80:1）。
+- --accent 可以直接做 --bg 上的文字色（5.49:1）。
+- --accent2 不做 --bg 上的文字色（1.88:1），链接和强调文字用 --ink 加下划线或粗细区分。
+- 反相区块（深色通栏，比如展厅、页脚）：--ink 做底，--bg 做字（12.79:1），次要文字也用 --bg，不用 --muted（只有 2.05:1），按钮仍是 --accent 配 --on-accent；不要另造调色板以外的深色。
 - 焦点环 2px，颜色在 --ink 和 --accent 里选与所在背景对比度 ≥ 3:1 的那个。即使主流派禁止描边，焦点环也必须保留。
 - 点按目标：手机上可点元素 ≥ 32×32px（按钮、导航、标签、图片出处链接、轮播圆点都算）；正文句子里的行内链接除外。
 
@@ -177,66 +162,65 @@ components:
 
 ### 写代码用
 ```text
-请按下面的设计系统实现页面：构成主义（Constructivism）的结构 × 浮世绘（Ukiyo-e）的色彩与质感。
-构成主义搭骨架：倾斜 -8° 到 -15° 的对角网格；浮世绘上颜色：普鲁士蓝做主色面和 CTA。
+请按下面的设计系统实现页面：装饰艺术（Art Deco）的结构 × 超现实主义（Surrealism）的色彩与质感。
+装饰艺术搭骨架：严格中轴对称；超现实主义上颜色：沙色做底。
 
 【CSS 变量】
 :root {
-  --bg: oklch(0.93 0.03 85);
-  --surface: oklch(0.89 0.035 80);
-  --ink: oklch(0.22 0.04 255);
+  --bg: oklch(0.9 0.04 70);
+  --surface: oklch(0.85 0.05 230);
+  --ink: oklch(0.22 0.03 260);
   --muted: oklch(0.42 0.04 250);
-  --line: oklch(0.3 0.04 255);
-  --accent: oklch(0.42 0.11 245);
-  --on-accent: oklch(0.96 0.02 85);
-  --accent2: oklch(0.6 0.18 35);
+  --line: oklch(0.55 0.05 250);
+  --accent: oklch(0.45 0.12 250);
+  --on-accent: oklch(0.97 0.015 70);
+  --accent2: oklch(0.72 0.11 60);
 }
-用色：普鲁士蓝做主色面和 CTA，朱红只做印章式小块，赭黄做次级面板。
-只使用 2 个强调色（构成主义的规矩）。上面的用法如果提到更多颜色，以这一条为准。
+用色：沙色做底，天蓝做面板，深蓝做 CTA；琥珀色只用在受光面。
+只使用 2 个强调色（装饰艺术的规矩）。上面的用法如果提到更多颜色，以这一条为准。
 
 【字体】
-标题：Oswald 700，全大写，字距 0.01em
-正文：PT Sans 400
-中文回退："PingFang SC", "Noto Sans SC", sans-serif；中文标题 700–900 字重，字距不用负值。中文大标题不套用全大写和窄体：中文用 900 字重、字距 0 到 0.05em；要窄体的分量感时，在中文大标题上方配一行全大写的拉丁小标题。不要用 font-stretch、transform: scaleX 压扁汉字，也不要用 skewX 或 oblique 做伪斜体；骨架要求倾斜时用 rotate 把整块标题转过去。
-Google Fonts：Oswald:wght@700 / PT Sans:wght@400;700
+标题：Poiret One 400，全大写，字距 0.12em
+正文：Josefin Sans 400
+中文回退："Songti SC", "Noto Serif SC", serif；中文标题 700–900 字重，字距不用负值。中文大标题不套用全大写和窄体：中文用 900 字重、字距 0 到 0.05em；要窄体的分量感时，在中文大标题上方配一行全大写的拉丁小标题。不要用 font-stretch、transform: scaleX 压扁汉字，也不要用 skewX 或 oblique 做伪斜体；骨架要求倾斜时用 rotate 把整块标题转过去。
+Google Fonts：Poiret One / Josefin Sans:wght@400;600
 加载：整站只用一种 font-display（推荐 swap），每个字体族只请求一次：在每个页面的 <head> 里用同一条 Google Fonts 链接加载，并 preconnect fonts.gstatic.com；不要在某个区块或懒加载的模块里再请求一次
 
 【布局】
-栅格：倾斜 -8° 到 -15° 的对角网格，主轴从左下冲向右上
-- 大标题全大写窄体，沿对角线倾斜放置
-- 一条贯穿页面的斜向色带
-- 用箭头和粗线把视线引向 CTA
-- 图片做成裁切的蒙太奇块
+栅格：严格中轴对称，内容居中，两侧镜像
+- 所有区块居中，用双线框包住
+- 标题区做成阶梯式层叠
+- 用放射纹或扇形纹做分隔
+- 标题全大写，字距拉宽
 规则里的颜色词只表示角色：黑线 = --line，黑字 = --ink，白格 = --bg，彩色格 = 强调色。
-圆角 0；边框 粗黑线 3–6px；阴影 无；密度 紧凑
-按钮：主按钮是 --accent 实心色块配 --on-accent 全大写窄体字，右侧接一个 --ink 实心箭头块（伪元素做，不用 box-shadow）；无描边、无双层框、无内凹；次按钮是 3px --ink 实线框配 --ink 字
+圆角 0（扇形与拱形作为图形可用）；边框 1px 金线，常用双线；阴影 无；密度 中等
+按钮：主按钮是 --ink 实心底配 --accent 全大写字，字距拉宽，外面一圈 1px --accent 细线；双线只用于区块框，按钮最多一层细线。这套调色板里 --accent 在 --ink 上只有 2.33:1，按钮的字和细线改用 --accent2（6.80:1，在 --ink 上）
 
 【页面类型】
 - 展示页（首页、落地页、作品或流派展示页）：用上面全部布局规则。
-- 阅读页（文档、教程、关于、隐私、条款、文章）：色彩、字体、圆角、边框、按钮和展示页完全一样；不放贯穿斜带，标题横排不倾斜；保留全大写窄体标题和粗黑线分隔。正文单栏，每行 35–45 个汉字或 60–75 个字母，质感强度减半，主视觉和装饰不压正文。
+- 阅读页（文档、教程、关于、隐私、条款、文章）：色彩、字体、圆角、边框、按钮和展示页完全一样；保留居中排版和双线框标题；去掉放射纹、扇形纹和阶梯层叠。正文单栏，每行 35–45 个汉字或 60–75 个字母，质感强度减半，主视觉和装饰不压正文。
 - 导航和页脚全站一套：同样的条目、顺序和写法，只在各语言版本里翻译。
 
-【质感】和纸纤维纹，带木版压印感，强度 0.5，只铺在背景上，不盖住文字
-【母题】巨浪、霞形云带、松枝、题签框。母题首先用在主视觉和插图里。和骨架规则不冲突时，也可以做成界面上的单个图形，但不要铺成重复的底纹。有冲突时按 mixing.md 第 4 条只放进插图。
-【界面框式】顶部一条普鲁士蓝向下褪开的晕染带（广重画顶的天空），可做顶栏；竖长的色块题签条贴在图片一角，只放短标题
-【主视觉】优先用浮世绘的公有领域原作（见 DESIGN.md「原作」），写明出处和许可，不加滤镜、不铺质感、不裁题款。
-【动效】沿斜线快速滑入，果断停住，220ms cubic-bezier(0.2, 0.8, 0.2, 1)。按下时也要有反馈。用键盘快捷键触发的状态切换不加过渡，遵守 prefers-reduced-motion。
-【禁止】居中对称、圆角、细小正文做主角、写实光影、霓虹色、3D 效果、大面积渐变（只允许天空或海面的单色晕染）。不要使用渐变文字、默认玻璃卡片、通用圆角阴影卡片网格。
+【质感】从上往下褪开的天色，强度 0.5，只铺在背景上，不盖住文字
+【母题】空旷地平线、长长的投影、漂浮的物体、融化的钟。母题首先用在主视觉和插图里。和骨架规则不冲突时，也可以做成界面上的单个图形，但不要铺成重复的底纹。有冲突时按 mixing.md 第 4 条只放进插图。
+【主视觉】超现实主义没有公有领域原作，主视觉用生图提示词生成；不要拿装饰艺术的原作代替，画面归表皮流派管。
+【动效】缓慢、庄重：淡入，金线逐段描出，480ms cubic-bezier(0.2, 0, 0, 1)。按下时也要有反馈。用键盘快捷键触发的状态切换不加过渡，遵守 prefers-reduced-motion。
+【禁止】不对称散乱布局、大圆角、杂乱拼贴、粗糙笔触、平面装饰。不要使用渐变文字、默认玻璃卡片、通用圆角阴影卡片网格。
 【无障碍】
-- 正文与背景对比度 ≥ 4.5:1（--ink / --bg 14.09:1，--muted / --bg 6.86:1）。
-- --accent 上的文字用 --on-accent（7.45:1）。
-- --accent2 上只放 24px 以上或 18.7px 以上粗体的大字或图标，用 --ink（4.04:1）；正文和小字不放在 --accent2 上。
-- --accent 可以直接做 --bg 上的文字色（6.81:1）。
-- --accent2 在 --bg 上只做 24px 以上或 18.7px 以上粗体的大字、图标和边框（3.49:1）。
-- 反相区块（深色通栏，比如展厅、页脚）：--ink 做底，--bg 做字（14.09:1），次要文字也用 --bg，不用 --muted（只有 2.05:1），按钮仍是 --accent 配 --on-accent；不要另造调色板以外的深色。
+- 正文与背景对比度 ≥ 4.5:1（--ink / --bg 12.79:1，--muted / --bg 6.23:1）。
+- --accent 上的文字用 --on-accent（6.81:1）。
+- --accent2 上的文字用 --ink（6.80:1）。
+- --accent 可以直接做 --bg 上的文字色（5.49:1）。
+- --accent2 不做 --bg 上的文字色（1.88:1），链接和强调文字用 --ink 加下划线或粗细区分。
+- 反相区块（深色通栏，比如展厅、页脚）：--ink 做底，--bg 做字（12.79:1），次要文字也用 --bg，不用 --muted（只有 2.05:1），按钮仍是 --accent 配 --on-accent；不要另造调色板以外的深色。
 - 焦点环 2px，颜色在 --ink 和 --accent 里选与所在背景对比度 ≥ 3:1 的那个。即使主流派禁止描边，焦点环也必须保留。
 - 点按目标：手机上可点元素 ≥ 32×32px（按钮、导航、标签、图片出处链接、轮播圆点都算）；正文句子里的行内链接除外。
 ```
 
 ### 生图用
 ```text
-a landing page for a tool that mixes two art movements into a web style, ukiyo-e woodblock print, Edo period, flat color areas, fine black keylines, bokashi gradation, washi paper, dynamic diagonal composition, tilted axis, strong forward momentum, palette of Prussian blue, vermilion, ochre, washi cream, sumi black, featuring great waves, banded clouds, pine branches, original composition, do not reproduce any famous artwork
-Negative: symmetry, rounded corners, ornament, photorealistic, neon, 3d render, lens flare, heavy gradient, text, letters, calligraphy, watermark, signature
+{主题：按场景写一个具体画面}, Surrealist oil painting, dreamlike impossible scene, hyper-precise rendering, vast desert horizon, twilight sky, strict central symmetry, stepped tiers rising to a central focal point, palette of desert sand, twilight blue, amber light, clay, long violet shadows, featuring an empty horizon, long cast shadows, floating objects, melting clocks, original composition, do not reproduce any famous artwork
+Negative: asymmetry, messy layout, collage, rough brushwork, flat pattern, cartoon, text, letters, calligraphy, watermark, signature
 ```
 
 ## 迭代记录
@@ -296,3 +280,4 @@ Negative: symmetry, rounded corners, ornament, photorealistic, neon, 3d render, 
 | 2026-11-30 | 新页面（改版实录，viki 同意，第一个案例兼教程）：build-site 生成 `/guides/tasteux-redesign/` 和 `/en/guides/tasteux-redesign/`，阅读页，正文按本表的迭代记录、原作观察笔记和两轮用户视角评审写：极简 × 水墨被否、先看 20 件公有领域原作、A/B/C 三个方向和减法版 A、骨架和表皮分工、skill 和官网互相约束、check.mjs 验收、两轮评审的发现和改法。截图 9 张放在 `site/redesign/`（webp）：改版前 1440/390、三个方向稿（B 裁掉了底部旧安装命令）、改版后中英文 1440/390。不写私人信息、提交号和对话链接。两页互为 hreflang，进 sitemap、llms.txt 和中英首页的“从流派到网页”列表；定制服务页案例按钮改指这篇（迭代记录上一行的待办之一）。12 页 check 0/0（新增两页，已存基线），52 个测试通过。 | 待办：爱发电链接 |
 | 2026-11-30 | 英文优先（viki 定方案 B：网址不动）：所有中英页面的 hreflang x-default 改指英文页；中文页底部加“Switch to English”提示条，只在浏览器首选语言是英文时显示，链到对应英文页，可关闭并记在 localStorage，不自动跳转（不产生重定向）。提示条按外壳规则：--ink 底反相横条、--accent 顶线、--accent 实心按钮、40px 方形关闭钮、无圆角无阴影；手机上只留按钮和关闭钮，按钮拉满。README、llms.txt 改成英文在前、中文在后；AGENTS.md 语言规则同步。12 页 check 0/0（检查用的浏览器是英文，提示条在场），52 个测试通过。 | 无 |
 | 2026-11-30 | 配合 skill 英文优先（mix.mjs、style.mjs 默认 en，中文要 --lang zh；check.mjs 默认英文报告，遇到中文 DESIGN.md 仍用中文；SKILL.md 改英文、保留中文触发词）：本文件前言的重新生成命令改为 `node scripts/mix.mjs constructivism ukiyo-e --lang zh`。网站代码不用改：工作台一直显式传语言。核对：全站静态页面逐字节不变；全部 264 组中文代码提示词、生图提示词不变，中文 DESIGN.md 只有前言那行命令多了 --lang zh。12 页 check 0/0（报告仍是中文），53 个测试通过。 | 无 |
+| 2026-11-30 | 换组合：viki 看过五版大胆预览后选定 v5，外壳改用 装饰艺术 × 超现实主义（严格中轴对称、双金线框、阶梯标题、放射纹分隔；沙色底、深蓝 CTA、琥珀受光面、天色质感 0.5）。按 skill 6f1f588 重新生成本文件，适用范围和旧记录保留。同一轮换外壳：色板、Poiret One / Josefin Sans（head 里一条 Google Fonts 链接，换下 Oswald / PT Sans）、子页质感从和纸换成天色；顶栏居中镜像（字标居中，导航两两分在两侧）、底边 3px 琥珀双线；页脚和章节分隔改琥珀双线；文章页标题区居中、h1 套双金线框，去掉斜带和倾斜；h2 前的朱红方块改成琥珀小菱形；流派页预览框居中、双金线；主按钮 --ink 底、--accent2 字和细线、宽字距，悬停字距拉开（480ms）；次按钮 1px --line 线框。首页首屏还是构成主义的斜带和倾斜标题，下一轮重做，这一轮不推送。6f1f588 的新对比度探测在本站误报 1.00:1（取到吸顶顶栏），已报 skill 线程；这一轮用 579ac2a 的 check.mjs 验收，12 页 0/0。baseline 未重存（首屏下一轮还要改）。 | 无 |
