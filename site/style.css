@@ -443,9 +443,6 @@ html:not(.js) .install .targets, html:not(.js) .install .sheet, html:not(.js) .i
 /* 收起状态（app.js foldBlocks）：不渲染，不内部滚动 */
 .room #code-out.is-folded { min-height: 0; max-height: calc(6.8em + 28px); overflow: clip; }
 .room .fold-toggle { align-self: flex-start; margin: 0 16px 16px; }
-.plates-structure.is-folded > .plate:nth-child(n+3), .plates-surface.is-folded > .plate:nth-child(n+4) { display: none; }
-@media (max-width: 1100px) { .plates-surface.is-folded > .plate:nth-child(n+3) { display: none; } }
-.plates + .fold-toggle { margin-top: 48px; }
 
 .sheet-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 10px 0 6px; border-bottom: 1px solid var(--c-room-rule); }
 .tabs { display: flex; }
@@ -1056,9 +1053,9 @@ body.has-lang-hint { padding-bottom: 64px; }
 .traits dt:first-child { margin-top: 0; }
 .traits dd { color: var(--ink); }
 .plate-actions { justify-content: center; gap: 10px; }
-.plate-actions .btn, .plates + .fold-toggle { min-height: 44px; padding: 8px 22px; background: var(--ink); color: var(--accent2); border: 1px solid var(--accent2); font: 600 12px/1.4 "Josefin Sans", var(--f-sans); letter-spacing: 0.24em; text-transform: uppercase; transition: letter-spacing 480ms cubic-bezier(0.2, 0, 0, 1), transform 120ms ease-out; }
-@media (hover: hover) { .plate-actions .btn:hover, .plates + .fold-toggle:hover { letter-spacing: 0.32em; border-color: var(--accent2); } }
-.plates + .fold-toggle { display: flex; margin-inline: auto; }
+.plate-actions .btn, #plates > .fold-toggle { min-height: 44px; padding: 8px 22px; background: var(--ink); color: var(--accent2); border: 1px solid var(--accent2); font: 600 12px/1.4 "Josefin Sans", var(--f-sans); letter-spacing: 0.24em; text-transform: uppercase; transition: letter-spacing 480ms cubic-bezier(0.2, 0, 0, 1), transform 120ms ease-out; }
+@media (hover: hover) { .plate-actions .btn:hover, #plates > .fold-toggle:hover { letter-spacing: 0.32em; border-color: var(--accent2); } }
+#plates > .fold-toggle { display: flex; margin: 56px auto 0; }
 .plate-more { justify-content: center; width: 100%; color: var(--ink); }
 
 .reading-list { gap: 28px; }
@@ -1086,3 +1083,39 @@ body.has-lang-hint { padding-bottom: 64px; }
   .reading-item { padding: 24px 20px 26px; }
 }
 .install-more, .install-more summary { border-color: var(--accent2); }
+
+/* 图鉴卡片：照 v5 预览——--bg 底、金色细线框，只留原作、流派名、年代和一句话；中间两张抬高 28px，悬停上浮 */
+.plates, .plates-structure, .plates-surface { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; align-items: start; }
+.plate { gap: 8px; padding: 14px 14px 22px; background: var(--bg); border: 1px solid var(--accent2); outline: 0; text-align: center; transition: transform 480ms cubic-bezier(0.2, 0, 0, 1); }
+@media (hover: hover) { .plate:hover { transform: translateY(-6px); } }
+.plate > .plate-pair, .plate > .plate-original, .plate > .slot { order: 1; }
+.plate h4 { order: 2; margin-top: 10px; font-size: 22px; } .plates-surface .plate h4 { font-size: 22px; }
+.plate h4:lang(en), :root[lang="en"] .plate h4 { letter-spacing: 0.12em; text-transform: uppercase; }
+.plate h4 .en { flex-basis: 100%; font-size: 11px; }
+.plate-meta { order: 3; padding: 0; border: 0; }
+.plate-no, .plate-intro, .traits, .plate-pair > :not(.plate-original), .plate > .pv-study { display: none; }
+.plate .essence { order: 4; font-size: 14px; line-height: 1.6; }
+.plate-actions { order: 5; padding-top: 10px; }
+.plate-pair { grid-template-columns: minmax(0, 1fr); }
+.plate-original picture, .plate-pair .plate-original picture { aspect-ratio: auto; background: none; }
+.plate-original img { height: auto; }
+.plate-original figcaption { min-height: 0; font-size: 11px; }
+.plate > .slot.plate-visual { aspect-ratio: 4 / 5; }
+/* 收起：整个图鉴变成一排四张精选，分组标题和其余图版不显示 */
+#plates.is-folded { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; align-items: start; }
+#plates.is-folded > * { grid-column: 1 / -1; }
+#plates.is-folded > .plates { display: contents; }
+#plates.is-folded > .group-head, #plates.is-folded .plate:not(#plate-art-deco, #plate-art-nouveau, #plate-bauhaus, #plate-ukiyo-e) { display: none; }
+#plates.is-folded .plate { grid-column: auto; }
+#plates.is-folded #plate-art-deco { order: 1; } #plates.is-folded #plate-art-nouveau { order: 2; margin-top: -28px; }
+#plates.is-folded #plate-bauhaus { order: 3; margin-top: -28px; } #plates.is-folded #plate-ukiyo-e { order: 4; }
+#plates.is-folded > .ad-slot { order: 10; } #plates.is-folded > .fold-toggle { order: 11; }
+#plates.is-folded > .chapter-head { margin-bottom: 36px; }
+@media (max-width: 1100px) { .plates, .plates-structure, .plates-surface { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  .plates, .plates-structure, .plates-surface, #plates.is-folded { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  #plates.is-folded #plate-art-nouveau, #plates.is-folded #plate-bauhaus { margin-top: 0; }
+  #plates.is-folded #plate-art-nouveau, #plates.is-folded #plate-ukiyo-e { margin-top: 30px; }
+  .plate { padding: 10px 10px 16px; } .plate .essence { display: none; } .plate h4, .plates-surface .plate h4 { font-size: 18px; }
+  .plate-actions .btn { padding: 6px 10px; letter-spacing: 0.12em; }
+}

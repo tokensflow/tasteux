@@ -699,13 +699,15 @@ function foldBlocks() {
     set(true);
     return set;
   };
-  const unfolds = [$("plates-structure"), $("plates-surface")].map((box) => toggle(box, (folded) => (folded ? L.showAll(box.children.length) : L.showLess)));
+  // 图鉴收起时只摆四张精选（装饰艺术、新艺术运动、包豪斯、浮世绘），展开后按骨架和表皮两组列出全部
+  const plates = $("plates");
+  const unfold = toggle(plates, (folded) => (folded ? L.showAll(schools.length) : L.showLess), plates.lastElementChild);
   toggle($("code-out"), (folded) => (folded ? L.codeOpen : L.codeClose));
   // 指向某张图版的链接（#plate-xxx）先展开它所在的组
   const reveal = () => {
     const el = location.hash.startsWith("#plate-") && document.getElementById(location.hash.slice(1));
     if (!el) return;
-    [$("plates-structure"), $("plates-surface")].forEach((box, i) => box.contains(el) && unfolds[i](false));
+    if (plates.contains(el)) unfold(false);
     el.scrollIntoView();
   };
   window.addEventListener("hashchange", reveal);
