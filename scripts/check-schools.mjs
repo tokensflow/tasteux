@@ -21,6 +21,9 @@ for (const s of data.schools) {
   if (!data.textureKinds[s.texture.kind]) { console.log(`${s.id}: bad texture ${s.texture.kind}`); fail++; }
   if (s.roles.includes("structure")) for (const k of sreq) if (s.structure?.[k] == null) { console.log(`${s.id}: missing structure.${k}`); fail++; }
   // 滚动镜头：每个骨架都要定 glide / pullback / split / jolt / none；除 none 外都要写镜头怎么动（中英文）
+  // 张力：骨架写力从哪来（structure.tension），每个流派写表皮带来的张力（tension）
+  const tn = s.structure?.tension;
+  if (s.structure && (!["diagonal", "axial", "horizontal", "balance", "offset", "clash", "multi-view"].includes(tn?.vector) || !(tn.displayToBody >= 2) || !(tn.accentMax > 0 && tn.accentMax < 1) || ["source", "breathe", "exception", "imperfect"].some((k) => !tn[k]))) { console.log(`${s.id}: structure.tension needs vector, displayToBody, accentMax, source, breathe, exception, imperfect`); fail++; }
   const cam = s.structure?.motion;
   if (cam && !["glide", "pullback", "split", "jolt", "none"].includes(cam.camera)) { console.log(`${s.id}: structure.motion.camera must be glide, pullback, split, jolt or none`); fail++; }
   if (cam && (cam.camera !== "none") !== Boolean(cam.cameraMove)) { console.log(`${s.id}: structure.motion.cameraMove is required unless camera is "none"`); fail++; }
@@ -35,10 +38,10 @@ for (const s of data.schools) {
   // 英文数据（i18n.en）：每个要翻译的字段都在，数组和中文一一对应，不带中文字
   const en = s.i18n?.en;
   const han = /[\u4e00-\u9fff]/;
-  const enReq = [["era"], ["essence"], ["intro"], ["colorUsage"], ["motifs"], ["dont"], ["frames"], ["texture", "desc"], ["works"]];
+  const enReq = [["tension"], ["era"], ["essence"], ["intro"], ["colorUsage"], ["motifs"], ["dont"], ["frames"], ["texture", "desc"], ["works"]];
   const enStruct = [["grid"], ["rules"], ["radius"], ["border"], ["shadow"], ["density"], ["button"], ["reading"], ["dont"], ["motion", "desc"]];
   const get = (o, path) => path.reduce((x, k) => x?.[k], o);
-  const pairs = [...enReq.map((k) => [k, k]), ...(s.roles.includes("structure") ? [...enStruct, ...(cam?.cameraMove ? [["motion", "cameraMove"]] : [])].map((k) => [["structure", ...k], ["structure", ...k]]) : [])];
+  const pairs = [...enReq.map((k) => [k, k]), ...(s.roles.includes("structure") ? [...enStruct, ...(cam?.cameraMove ? [["motion", "cameraMove"]] : []), ...(tn ? [["tension", "source"], ["tension", "breathe"], ["tension", "exception"], ["tension", "imperfect"]] : [])].map((k) => [["structure", ...k], ["structure", ...k]]) : [])];
   for (const [path] of pairs) {
     const zh = get(s, path), v = get(en, path);
     if (v == null) { console.log(`${s.id}: missing i18n.en.${path.join(".")}`); fail++; continue; }

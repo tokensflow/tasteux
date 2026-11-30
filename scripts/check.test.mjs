@@ -72,6 +72,9 @@ const nested = (panel) => page(`${base} .panel { grid-column: 1 / -1; max-height
 // 同样的冲入换成 steps(6)：按 jolt 规则一步一跳，不报 camera
 const jolt = page(`${base} .lane { grid-column: 1 / -1; margin: 1600px 0 1600px; overflow-x: clip; } .dash { width: 200px; height: 60px; background: var(--surface); animation: dash steps(6) both; animation-timeline: view(); animation-range: entry 0% entry 90%; } @keyframes dash { from { translate: -75vw 0; } to { translate: 0 0; } }`, `<div class="lane"><div class="dash"></div></div>`);
 const dash = (fast) => page(`${base} .lane { grid-column: 1 / -1; margin: 1600px 0 1600px; overflow-x: clip; } .dash { width: 200px; height: 60px; background: var(--surface); animation: dash linear both; animation-timeline: view(); animation-range: ${fast ? "entry 0% entry 90%" : "cover 0% cover 45%"}; } @keyframes dash { from { translate: ${fast ? "-75vw" : "-14vw"} 0; } to { translate: 0 0; } }`, `<div class="lane"><div class="dash"></div></div>`);
+// 张力（只报 WARN）：48px 标题只有正文 3 倍、12 条一模一样的放射线要提醒；包豪斯要 5 倍
+const rays = (same) => Array.from({ length: 12 }, (_, i) => `<line x1="100" y1="100" x2="${100 + (same ? 90 : 50 + (i % 2) * 40) * Math.cos(i / 2)}" y2="${100 + (same ? 90 : 50 + (i % 2) * 40) * Math.sin(i / 2)}" stroke="currentColor" stroke-width="${same ? 1.5 : 1 + (i % 2)}"/>`).join("");
+const tense = (same) => page(`${base} h1 { font-size: ${same ? 48 : 96}px; }`, `<svg class="sun" aria-hidden="true" width="200" height="200">${rays(same)}</svg>`);
 const minimal = page(`${base} .glass { backdrop-filter: blur(8px); background: var(--accent2); }`, `<div class="glass">玻璃</div>`);
 
 async function chromeAvailable() {
@@ -179,6 +182,11 @@ test("browser check passes a page that follows DESIGN.md and fails each broken r
     const calm = await check(dir, "dash-calm", dash(false), "--design", design);
     assert.ok(!calm.findings.some((f) => f.check === "camera"), JSON.stringify(calm.findings.filter((f) => f.check === "camera")));
     assert.ok(!(await check(dir, "dash-steps", jolt, "--design", design)).findings.some((f) => f.check === "camera"));
+    const flat = (await check(dir, "tense-flat", tense(true), "--design", design)).findings.filter((f) => f.check === "tension");
+    assert.ok(flat.every((f) => f.level === "WARN"), JSON.stringify(flat));
+    assert.ok(flat.some((f) => /largest type on the first screen is only 3\.0×/.test(f.msg)) && flat.some((f) => f.samples.some((x) => /12 × line/.test(x))), JSON.stringify(flat));
+    const alive = (await check(dir, "tense-alive", tense(false), "--design", design)).findings.filter((f) => f.check === "tension");
+    assert.deepEqual(alive, [], JSON.stringify(alive));
     const drift = await check(dir, "drift", drifting, "--design", design);
     assert.ok(!failed(drift).has("originals"), JSON.stringify(drift.findings.filter((f) => f.check === "originals")));
     // 原作和图注上压了东西要报；good 页面里铺在底下的质感层不算

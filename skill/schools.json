@@ -135,7 +135,16 @@
           "cameraMove": "离开时碎面向四周裂开，进场时各块从交替的错位锁回原位"
         },
         "button": "主按钮是 --accent 实心色块，clip-path 切掉一角成不规则四边形，无描边无阴影；悬停时背后错出一块半透明 --accent2 碎面；次按钮是 1px --ink 直线框",
-        "reading": "正文区不切碎面、标题不做残影；只在页眉保留一条穿过标题的 1px 素描辅助线"
+        "reading": "正文区不切碎面、标题不做残影；只在页眉保留一条穿过标题的 1px 素描辅助线",
+        "tension": {
+          "vector": "multi-view",
+          "displayToBody": 5,
+          "accentMax": 0.3,
+          "source": "同一个对象从两个角度同时出现，碎面互相叠压，力来自视角之间的错位",
+          "breathe": "碎面密集的地方和整块素面交替",
+          "exception": "每屏只有一个对象被拆成多视角，其余保持完整",
+          "imperfect": "碎面的角度各不相同"
+        }
       },
       "frames": [],
       "works": [
@@ -212,6 +221,12 @@
             "motion": {
               "desc": "Facet shift: sections slide slightly and lock back into place, as if the viewpoint just shifted",
               "cameraMove": "facets split apart on exit; on entry, sections lock back together from alternating offsets"
+            },
+            "tension": {
+              "source": "the same subject appears from two viewpoints at once and its facets press on one another; the force is the clash between views",
+              "breathe": "densely faceted areas alternate with whole plain planes",
+              "exception": "only one subject per screen is split into views; everything else stays whole",
+              "imperfect": "facet angles vary"
             }
           },
           "works": [
@@ -233,9 +248,11 @@
               "source": "Wikimedia Commons",
               "license": "Public domain"
             }
-          ]
+          ],
+          "tension": "facets of one object alternate light and dark"
         }
-      }
+      },
+      "tension": "同一物体的碎面深浅交错"
     },
     {
       "id": "futurism",
@@ -350,7 +367,16 @@
           "cameraMove": "从左侧沿动势矢量冲入，带轻微斜切和过冲，标题残影落后半拍"
         },
         "button": "主按钮是 --accent 实心平行四边形（容器 skewX(-12deg)，文字反向转回正），无描边；悬停时向右拖出 2 层逐次变淡的残影；次按钮是同形状的 --ink 实心块",
-        "reading": "标题不加残影，区块不切平行四边形；只在页眉保留一条力线"
+        "reading": "标题不加残影，区块不切平行四边形；只在页眉保留一条力线",
+        "tension": {
+          "vector": "diagonal",
+          "displayToBody": 6,
+          "accentMax": 0.3,
+          "source": "形体沿几条交叉的斜线冲出去，同一轮廓重复几遍叠在一起；网页上主角沿一条主斜线冲刺，旁边留一块不动的参照（原作没有这条，来自预览里\"在抖\"的教训）",
+          "breathe": "冲刺的密区之后接一段静止的留白",
+          "exception": "只有主角带重复轮廓",
+          "imperfect": "重复轮廓的间距由密到疏"
+        }
       },
       "frames": [],
       "works": [
@@ -417,6 +443,12 @@
             "motion": {
               "desc": "Dash: enter fast along the diagonal, leaving a motion trail",
               "cameraMove": "dashes in from the left along the motion vector with a slight skew and an overshoot; headline afterimages lag behind"
+            },
+            "tension": {
+              "source": "forms thrust out along a few crossing diagonals, the same contour repeated and overlapped; on the page the lead element dashes along one main diagonal next to something that stays still (not in the originals: learned from a preview that read as shaking)",
+              "breathe": "a dense dash is followed by a still, open stretch",
+              "exception": "only the lead element carries repeated contours",
+              "imperfect": "the spacing between repeated contours opens up from tight to loose"
             }
           },
           "works": [
@@ -432,9 +464,11 @@
               "source": "Wikimedia Commons",
               "license": "Public domain"
             }
-          ]
+          ],
+          "tension": "repeated contours in one color print the motion"
         }
-      }
+      },
+      "tension": "同色轮廓重复叠印出动势"
     },
     {
       "id": "suprematism",
@@ -550,7 +584,16 @@
           "cameraMove": "沿陡斜的主对角线（约 28°）整体滑入"
         },
         "button": "主按钮是 --ink 或 --accent 的实心长方形色面，无描边无阴影，一屏只有一个；可以跟所在色面一起沿主对角线倾斜；次按钮是一条细长色条下面的文字链接",
-        "reading": "正文横排、不倾斜，色面不压正文；只在页眉角落留一个小方块和一两条细长条"
+        "reading": "正文横排、不倾斜，色面不压正文；只在页眉角落留一个小方块和一两条细长条",
+        "tension": {
+          "vector": "diagonal",
+          "displayToBody": 5,
+          "accentMax": 0.25,
+          "source": "几个大块和许多细条悬浮在空白里，多数朝同一个方向倾斜；最大的一块定住主对角线",
+          "breathe": "形状聚成一团，四周是大片空白",
+          "exception": "一个形状横放或竖放，顶住其余的倾斜（马列维奇画里那根横放的黑条）",
+          "imperfect": "细条的长短、粗细和间距各不相同"
+        }
       },
       "frames": [],
       "works": [
@@ -627,6 +670,12 @@
             "motion": {
               "desc": "Float: slow drift and subtle rotation, as if weightless",
               "cameraMove": "slides along the steep main diagonal (about 28°)"
+            },
+            "tension": {
+              "source": "a few large blocks and many thin bars float in empty space, most leaning the same way; the largest block fixes the main diagonal",
+              "breathe": "the shapes gather into one cluster with wide empty space around it",
+              "exception": "one shape lies level or upright against the lean of the rest (like the horizontal black bar in Malevich)",
+              "imperfect": "thin bars vary in length, width and spacing"
             }
           },
           "works": [
@@ -648,9 +697,11 @@
               "source": "Wikimedia Commons",
               "license": "Public domain"
             }
-          ]
+          ],
+          "tension": "a few pure color blocks float on warm white, the heaviest color fixing the center of gravity"
         }
-      }
+      },
+      "tension": "少数纯色块悬浮在暖白里，最重的一块颜色定住重心"
     },
     {
       "id": "constructivism",
@@ -763,7 +814,16 @@
           "cameraMove": "沿左下到右上的主轴推进，果断停住"
         },
         "button": "主按钮是 --accent 实心色块配 --on-accent 全大写窄体字，右侧接一个 --ink 实心箭头块（伪元素做，不用 box-shadow）；无描边、无双层框、无内凹；次按钮是 3px --ink 实线框配 --ink 字",
-        "reading": "不放贯穿斜带，标题横排不倾斜；保留全大写窄体标题和粗黑线分隔"
+        "reading": "不放贯穿斜带，标题横排不倾斜；保留全大写窄体标题和粗黑线分隔",
+        "tension": {
+          "vector": "diagonal",
+          "displayToBody": 6,
+          "accentMax": 0.3,
+          "source": "一个楔形沿主斜线刺进一个圆或一块对立的形（利西茨基《红楔子打白军》）；网页上斜线的终点是 CTA",
+          "breathe": "大色面和小字条大小悬殊，交替出现",
+          "exception": "一块竖直或水平的块顶住斜线（《普朗 99》的竖向主轴）",
+          "imperfect": "蒙太奇图块的大小和角度各不相同"
+        }
       },
       "frames": [],
       "works": [
@@ -839,6 +899,12 @@
             "motion": {
               "desc": "Slide in sharply along the diagonal and stop dead",
               "cameraMove": "drives in along the main axis from lower left to upper right and stops dead"
+            },
+            "tension": {
+              "source": "a wedge drives along the main diagonal into a circle or an opposing form (Lissitzky's Beat the Whites with the Red Wedge); on the page the diagonal ends at the CTA",
+              "breathe": "large color planes and small type strips alternate, very unequal in size",
+              "exception": "one upright or level block holds against the diagonal (the vertical spine of Proun 99)",
+              "imperfect": "montage pieces vary in size and angle"
             }
           },
           "works": [
@@ -860,9 +926,11 @@
               "source": "Wikimedia Commons",
               "license": "Public domain"
             }
-          ]
+          ],
+          "tension": "one red form drives into wide black, white and neutral areas"
         }
-      }
+      },
+      "tension": "一块红色刺进大片黑白和中性色"
     },
     {
       "id": "dada",
@@ -978,7 +1046,16 @@
           "cameraMove": "剪报块用 steps(5–7) 一顿一顿地拍上去，标题词可以斜着飞出"
         },
         "button": "像剪下来的纸条：--surface 或 --accent 底，1px --ink 框，2px 2px 0 纸片投影，旋转 ±2°；同一屏的按钮可以用不同字体",
-        "reading": "正文区不旋转、不拼贴，纸片投影只留在按钮上；标题可以保留一处混排字体，印章只放页眉或页脚"
+        "reading": "正文区不旋转、不拼贴，纸片投影只留在按钮上；标题可以保留一处混排字体，印章只放页眉或页脚",
+        "tension": {
+          "vector": "clash",
+          "displayToBody": 5,
+          "accentMax": 0.35,
+          "source": "字体、方向和尺度在同一块地方打架：一个大块压着许多小碎片，碎片朝相反方向歪（施维特斯《Merz 50》）",
+          "breathe": "拼贴的密处和一块大字或空白交替",
+          "exception": "一块端正不歪的大块做锚（《Merz 50》中间的深色长方块）",
+          "imperfect": "本身就不规整：碎片的角度、字体和边缘各不相同"
+        }
       },
       "frames": [],
       "works": [
@@ -1045,6 +1122,12 @@
             "motion": {
               "desc": "Jolt: on hover, the element snaps to a new angle, disrupting order",
               "cameraMove": "clippings are slapped on in steps(5–7) jolts; headline words may fly off at angles"
+            },
+            "tension": {
+              "source": "type, direction and scale fight in the same area: one large block holds down many small scraps tilting in opposite directions (Schwitters' Merz 50)",
+              "breathe": "dense collage alternates with one big word or an empty patch",
+              "exception": "one large upright block anchors the rest (the dark central block in Merz 50)",
+              "imperfect": "irregular by nature: scraps differ in angle, typeface and edge"
             }
           },
           "works": [
@@ -1060,9 +1143,11 @@
               "source": "Wikimedia Commons",
               "license": "Public domain"
             }
-          ]
+          ],
+          "tension": "black-and-white newsprint collides with one or two flat colors"
         }
-      }
+      },
+      "tension": "剪报的黑白印刷和一两块纯色互相撞"
     },
     {
       "id": "de-stijl",
@@ -1182,7 +1267,16 @@
           "cameraMove": "区块进场时短促拉远，只沿水平或垂直方向"
         },
         "button": "按钮就是一个彩色格：--accent 实心矩形，四周的黑线就是格子间隙，无圆角无阴影；次按钮是白格里的 --ink 字",
-        "reading": "只在页眉保留一组黑线格，正文放进一个大白格里，彩色格只留一两个小格"
+        "reading": "只在页眉保留一组黑线格，正文放进一个大白格里，彩色格只留一两个小格",
+        "tension": {
+          "vector": "balance",
+          "displayToBody": 5,
+          "accentMax": 0.2,
+          "source": "不对称平衡：一小块彩色格顶住一大片白格；有的黑线停在半路",
+          "breathe": "大白格和小彩格交替",
+          "exception": "一根黑线不画到头",
+          "imperfect": "格子大小各不相同，不做等分网格"
+        }
       },
       "frames": [],
       "works": [
@@ -1261,6 +1355,12 @@
             "motion": {
               "desc": "Cells expand and grid lines extend strictly horizontally or vertically; nothing rotates",
               "cameraMove": "a short pull-back as each section enters, horizontal or vertical only"
+            },
+            "tension": {
+              "source": "asymmetric balance: a small colored cell holds up a large white field; some black lines stop short",
+              "breathe": "large white cells alternate with small colored ones",
+              "exception": "one black line stops before it reaches the edge or another line",
+              "imperfect": "cell sizes vary; never an evenly divided grid"
             }
           },
           "works": [
@@ -1282,9 +1382,11 @@
               "source": "Wikimedia Commons",
               "license": "Public domain"
             }
-          ]
+          ],
+          "tension": "a small block of primary color holds up a large white field"
         }
-      }
+      },
+      "tension": "一小块原色顶住大片白"
     },
     {
       "id": "bauhaus",
@@ -1396,7 +1498,16 @@
           "cameraMove": "区块进场时短促拉远，形状平移到栏线上停住"
         },
         "button": "主按钮是 --accent 实心矩形，无描边无阴影；可以配一个实心圆或三角做图标；次按钮是 --ink 字加 4px 粗黑条下划线",
-        "reading": "标题横排不竖放，不用圆方三角分区；保留左对齐大标题和 4–8px 粗黑条分隔"
+        "reading": "标题横排不竖放，不用圆方三角分区；保留左对齐大标题和 4–8px 粗黑条分隔",
+        "tension": {
+          "vector": "balance",
+          "displayToBody": 5,
+          "accentMax": 0.25,
+          "source": "一个偏离中心的大圆或大色块打破平衡，许多小形状在另一侧把它顶回来（康定斯基《构成第八号》）",
+          "breathe": "小形状聚成密团，大形四周留空",
+          "exception": "每屏只有一个几何形不对齐栏线",
+          "imperfect": "界面保持对齐；只有插图里的线条可以长短不一"
+        }
       },
       "frames": [],
       "works": [
@@ -1462,6 +1573,12 @@
             "motion": {
               "desc": "Mechanical and direct: elements slide or snap 90° with zero bounce",
               "cameraMove": "a short pull-back as each section enters; shapes slide onto the column lines and stop"
+            },
+            "tension": {
+              "source": "one large off-center circle or color mass tips the balance, and many small shapes on the other side push back (Kandinsky's Composition VIII)",
+              "breathe": "small shapes gather into a dense cluster while the large form gets open space",
+              "exception": "one geometric shape per screen breaks off the column lines",
+              "imperfect": "the interface stays aligned; only lines in illustrations may vary in length"
             }
           },
           "works": [
@@ -1477,9 +1594,11 @@
               "source": "Wikimedia Commons",
               "license": "Public domain"
             }
-          ]
+          ],
+          "tension": "primaries at very unequal sizes: one large plane against a few small dots"
         }
-      }
+      },
+      "tension": "三原色面积悬殊：一个大色面配几个小色点"
     },
     {
       "id": "art-deco",
@@ -1556,7 +1675,7 @@
         "grid": "严格中轴对称，内容居中，两侧镜像",
         "composition": "strict central symmetry, stepped tiers rising to a central focal point",
         "rules": [
-          "所有区块居中，用双线框包住",
+          "所有区块居中；双线框只给每屏的主角（或像巴比耶的版画那样框住整幅画面），其他区块用单线或不框",
           "标题区做成阶梯式层叠",
           "用放射纹或扇形纹做分隔",
           "标题全大写，字距拉宽"
@@ -1585,15 +1704,24 @@
           "zh": "\"Songti SC\", \"Noto Serif SC\", serif"
         },
         "motion": {
-          "desc": "缓慢、庄重：淡入，金线逐段描出",
+          "desc": "缓慢、庄重：金线从中轴向两侧描出，阶梯从下往上逐层亮起",
           "easing": "cubic-bezier(0.2, 0, 0, 1)",
           "duration": "480ms",
           "camera": "glide",
           "cameraMove": "沿中轴推向中心（比如画面里的太阳），再拉回"
         },
-        "button": "主按钮是 --ink 实心底配 --accent 全大写字，字距拉宽，外面一圈 1px --accent 细线；双线只用于区块框，按钮最多一层细线",
+        "button": "主按钮是 --ink 实心底配 --accent 全大写字，字距拉宽，外面一圈 1px --accent 细线；双线只给主角的框，按钮最多一层细线",
         "buttonOnInk": true,
-        "reading": "保留居中排版和双线框标题；去掉放射纹、扇形纹和阶梯层叠"
+        "reading": "保留居中排版和双线框标题；去掉放射纹、扇形纹和阶梯层叠",
+        "tension": {
+          "vector": "axial",
+          "displayToBody": 6,
+          "accentMax": 0.15,
+          "source": "中轴上只有一个足够强的主角，至少是两侧元素的 3 倍大；花纹集中在主角身上，四周是大面积素面（巴比耶的版画：花纹人物压在素净的深色底上）",
+          "breathe": "中轴和顶部密，两翼疏",
+          "exception": "主角里的一处姿态或方向不对称（巴比耶《科莫湖》的两个人一个侧身、一个回头）",
+          "imperfect": "放射线长短、粗细交替，越靠中轴越密"
+        }
       },
       "frames": [
         "图片外一圈细线框，下方居中两行图注：大写标题加小号副标题（巴比耶的时装版画）"
@@ -1645,7 +1773,7 @@
           "structure": {
             "grid": "Strict central symmetry: content centered with left and right mirrored",
             "rules": [
-              "Center every section inside a double-rule frame",
+              "Center every section; give the double-rule frame only to each screen's lead element (or, like Barbier's prints, to the whole picture), and use a single rule or no frame elsewhere",
               "Build the title block as stepped, stacked tiers",
               "Divide sections with sunburst or fan motifs",
               "Set headlines in all-caps with wide tracking"
@@ -1654,15 +1782,21 @@
             "border": "1px gold hairlines, often doubled",
             "shadow": "None",
             "density": "Medium",
-            "button": "Primary: a solid --ink fill with widely tracked --accent all-caps, bordered by a single 1px --accent hairline; reserve double rules for section frames, never buttons",
+            "button": "Primary: a solid --ink fill with widely tracked --accent all-caps, bordered by a single 1px --accent hairline; reserve double rules for the lead element's frame, never buttons",
             "reading": "Keep the centered axis and double-framed title; omit sunbursts, fan dividers, and stepped tiers",
             "dont": [
               "Asymmetric, scattered layouts",
               "Large rounded corners"
             ],
             "motion": {
-              "desc": "Slow and stately: elements fade in as gold rules draw themselves segment by segment",
+              "desc": "Slow and stately: gold rules draw outward from the central axis and stepped tiers light up from the bottom",
               "cameraMove": "pushes in along the central axis toward the center (the sun, for example), then pulls back"
+            },
+            "tension": {
+              "source": "one subject strong enough to own the axis, at least 3 times the size of anything beside it; ornament gathers on that subject against wide plain ground (Barbier's prints: patterned figures against a plain dark field)",
+              "breathe": "dense on the axis and at the top, sparse on the wings",
+              "exception": "one asymmetry of pose or direction inside the subject (in Barbier's Lake Como one figure turns sideways, the other looks back)",
+              "imperfect": "sunburst rays alternate long and short, thick and thin, denser near the axis"
             }
           },
           "works": [
@@ -1678,9 +1812,11 @@
               "source": "Wikimedia Commons",
               "license": "Public domain"
             }
-          ]
+          ],
+          "tension": "fine gold lines against a plain dark ground"
         }
-      }
+      },
+      "tension": "金色细线压在素净的深色底上"
     },
     {
       "id": "minimalism",
@@ -1790,7 +1926,16 @@
           "cameraMove": "区块进场时极轻的拉远，几乎察觉不到"
         },
         "button": "主按钮是 --accent 实心矩形，一屏只有一个；次按钮是纯文字加 1px 下划线；无描边无阴影",
-        "reading": "和展示页一样，本来就安静，留白照旧"
+        "reading": "和展示页一样，本来就安静，留白照旧",
+        "tension": {
+          "vector": "offset",
+          "displayToBody": 3,
+          "accentMax": 0.08,
+          "source": "一个小元素放在大片空白里一个明确偏离中心的位置，空白本身就是形状",
+          "breathe": "极少的内容配整块空白",
+          "exception": "只有那一个元素偏离，其余对齐",
+          "imperfect": "无，全部保持整齐"
+        }
       },
       "frames": [],
       "works": [],
@@ -1835,11 +1980,19 @@
             "motion": {
               "desc": "Nearly still: subtle opacity fades only",
               "cameraMove": "a barely perceptible pull-back as each section enters"
+            },
+            "tension": {
+              "source": "one small element sits in a wide empty field at a clearly off-center point; the emptiness is itself the shape",
+              "breathe": "very little content against whole blocks of empty space",
+              "exception": "only that one element is offset; everything else aligns",
+              "imperfect": "none; everything stays exact"
             }
           },
-          "works": []
+          "works": [],
+          "tension": "the single accent appears once"
         }
-      }
+      },
+      "tension": "一个强调色只出现一次"
     },
     {
       "id": "memphis",
@@ -1951,7 +2104,16 @@
           "cameraMove": "色块用回弹或 steps() 一下下跳进来"
         },
         "button": "主按钮是 --accent 底、3px --ink 描边加 6px 6px 0 无模糊硬投影，直角或全圆角；按下时投影缩到 2px，像按下去",
-        "reading": "卡片不旋转，背景不散布碎片；保留 3px 描边和硬投影，波浪线只放页眉"
+        "reading": "卡片不旋转，背景不散布碎片；保留 3px 描边和硬投影，波浪线只放页眉",
+        "tension": {
+          "vector": "clash",
+          "displayToBody": 5,
+          "accentMax": 0.45,
+          "source": "相邻元素朝相反方向旋转，硬投影互相碰撞（没有公有领域原作，按流派规则写）",
+          "breathe": "挤在一起的色块密区和单色留白交替",
+          "exception": "一块端正不歪的色块做锚",
+          "imperfect": "本身就不规整：图案和角度各不相同"
+        }
       },
       "frames": [],
       "works": [],
@@ -1995,11 +2157,19 @@
             "motion": {
               "desc": "Bouncy and playful: spring easing with a slight tilt on press",
               "cameraMove": "shapes hop in with a springy overshoot or steps() jolts"
+            },
+            "tension": {
+              "source": "neighbors rotate in opposite directions and their hard shadows collide (no public-domain originals; written from the movement's rules)",
+              "breathe": "packed clusters of color alternate with single-color open areas",
+              "exception": "one upright, untilted block anchors the rest",
+              "imperfect": "irregular by nature: patterns and angles all differ"
             }
           },
-          "works": []
+          "works": [],
+          "tension": "clashing color blocks against black-and-white patterns (no public-domain originals)"
         }
-      }
+      },
+      "tension": "撞色块配黑白图案（没有公有领域原作）"
     },
     {
       "id": "dunhuang",
@@ -2119,7 +2289,16 @@
           "cameraMove": "顺着横带横移推进，像沿着壁画走过去"
         },
         "button": "主按钮是 --accent 实心长条，上下各一条 1px 细线像壁画分带，无阴影无圆角；次按钮是 --ink 字配 1px 细线框",
-        "reading": "保留横带分节和细色线；去掉圆形背光和底部装饰带，正文放在一条通栏横带里"
+        "reading": "保留横带分节和细色线；去掉圆形背光和底部装饰带，正文放在一条通栏横带里",
+        "tension": {
+          "vector": "horizontal",
+          "displayToBody": 4,
+          "accentMax": 0.3,
+          "source": "横带一条条排开，中央一尊静止的主体和四周忙碌的人群对照（第 217 窟北壁）",
+          "breathe": "横带之间留窄缝，主体周围留宽",
+          "exception": "一处竖向的主体打破横带",
+          "imperfect": "重复的人物姿态各不相同"
+        }
       },
       "frames": [
         "圆形背光框住中心主体",
@@ -2204,6 +2383,12 @@
             "motion": {
               "desc": "Horizontal pan: content unfolds left to right along its register, like unrolling a mural",
               "cameraMove": "tracks sideways along the bands, like walking along the mural wall"
+            },
+            "tension": {
+              "source": "horizontal bands stack one after another, and a still central figure contrasts with the busy crowd around it (Cave 217, north wall)",
+              "breathe": "narrow gaps between bands, wide space around the central figure",
+              "exception": "one upright central figure breaks through the bands",
+              "imperfect": "repeated figures differ slightly in pose"
             }
           },
           "works": [
@@ -2225,9 +2410,11 @@
               "source": "Wikimedia Commons",
               "license": "Public domain"
             }
-          ]
+          ],
+          "tension": "earth red and mineral blue alternate on a weathered wall"
         }
-      }
+      },
+      "tension": "土红和石青在斑驳的墙面上交替"
     },
     {
       "id": "blue-green",
@@ -2374,9 +2561,11 @@
               "source": "Cleveland Museum of Art",
               "license": "CC0"
             }
-          ]
+          ],
+          "tension": "mineral blue-green peaks against wide open ground and sky"
         }
-      }
+      },
+      "tension": "石青石绿的山峰和大片空旷的地面、天空对照"
     },
     {
       "id": "ink",
@@ -2526,9 +2715,11 @@
               "source": "Cleveland Museum of Art",
               "license": "CC0"
             }
-          ]
+          ],
+          "tension": "blank space as shape: a dark-ink mass (the central peak in Early Spring) alternating with wide pale ink and emptiness"
         }
-      }
+      },
+      "tension": "计白当黑：浓墨的主体（《早春图》中央的主峰）和大片淡墨、空白交替"
     },
     {
       "id": "gongbi",
@@ -2675,9 +2866,11 @@
               "source": "Wikimedia Commons",
               "license": "Public domain"
             }
-          ]
+          ],
+          "tension": "a branch or a flock reaching into a wide empty ground (the cranes against the sky in Auspicious Cranes)"
         }
-      }
+      },
+      "tension": "一枝花或一群鸟伸进大片空底（《瑞鹤图》的群鹤对着天空）"
     },
     {
       "id": "ukiyo-e",
@@ -2826,9 +3019,11 @@
               "source": "Art Institute of Chicago",
               "license": "CC0"
             }
-          ]
+          ],
+          "tension": "a wave crest about to fall, and a huge foreground against a tiny distance (the wave and Mount Fuji in Under the Wave off Kanagawa)"
         }
-      }
+      },
+      "tension": "将落未落的浪头，巨大的近景对极小的远景（《神奈川冲浪里》的浪和富士山）"
     },
     {
       "id": "baroque",
@@ -2967,9 +3162,11 @@
               "source": "Cleveland Museum of Art",
               "license": "CC0"
             }
-          ]
+          ],
+          "tension": "light picks the subject out of deep darkness; struggling bodies run along a diagonal (Rubens' Samson Captured)"
         }
-      }
+      },
+      "tension": "一束光从深黑里照出主体；扭动的身体沿斜线（鲁本斯《参孙被擒》）"
     },
     {
       "id": "rococo",
@@ -3113,9 +3310,11 @@
               "source": "Art Institute of Chicago",
               "license": "CC0"
             }
-          ]
+          ],
+          "tension": "small gestures and glances between figures, soft curves"
         }
-      }
+      },
+      "tension": "人物之间的小手势和眼神，柔和的曲线"
     },
     {
       "id": "impressionism",
@@ -3256,9 +3455,11 @@
               "source": "Art Institute of Chicago",
               "license": "CC0"
             }
-          ]
+          ],
+          "tension": "broken strokes setting lit color against shadow color"
         }
-      }
+      },
+      "tension": "碎笔触里亮部和阴影的色彩对照"
     },
     {
       "id": "pointillism",
@@ -3403,9 +3604,11 @@
               "source": "Art Institute of Chicago",
               "license": "CC0"
             }
-          ]
+          ],
+          "tension": "a few small diagonals cutting into horizontal and vertical calm"
         }
-      }
+      },
+      "tension": "水平和竖直的安静里插进几条小斜线"
     },
     {
       "id": "art-nouveau",
@@ -3537,9 +3740,11 @@
               "source": "Art Institute of Chicago",
               "license": "CC0"
             }
-          ]
+          ],
+          "tension": "whiplash curves of hair around a head in a circular frame (Mucha's Zodiac)"
         }
-      }
+      },
+      "tension": "鞭线般的长发曲线绕着圆框里的头像（穆夏《黄道十二宫》）"
     },
     {
       "id": "fauvism",
@@ -3680,9 +3885,11 @@
               "source": "Wikimedia Commons",
               "license": "Public domain"
             }
-          ]
+          ],
+          "tension": "contrasting colors set side by side with little transition"
         }
-      }
+      },
+      "tension": "对比色直接相邻，少有过渡"
     },
     {
       "id": "expressionism",
@@ -3822,9 +4029,11 @@
               "source": "Wikimedia Commons",
               "license": "Public domain"
             }
-          ]
+          ],
+          "tension": "dissonant color and tilted, compressed space"
         }
-      }
+      },
+      "tension": "不调和的颜色，倾斜、挤压的空间"
     },
     {
       "id": "surrealism",
@@ -3914,9 +4123,11 @@
           "texture": {
             "desc": "Vertical sky gradient fading from top to bottom"
           },
-          "works": []
+          "works": [],
+          "tension": "a long shadow with no visible object casting it, mismatched light, empty space around it (de Chirico, still in copyright, research only)"
         }
-      }
+      },
+      "tension": "投下长影子却看不见投影的物体，光源对不上，四周空旷（基里科，仍在版权期，只作研究）"
     },
     {
       "id": "pop",
@@ -4005,9 +4216,11 @@
           "texture": {
             "desc": "Ben-Day halftone dots, each dot crisp and visible"
           },
-          "works": []
+          "works": [],
+          "tension": "one saturated color pressed into Ben-Day dots and heavy black outlines (no public-domain originals)"
         }
-      }
+      },
+      "tension": "网点和粗黑线里压进一块高饱和色（没有公有领域原作）"
     }
   ],
   "groups": {

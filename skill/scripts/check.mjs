@@ -23,7 +23,7 @@ const WIDTHS = [
   { width: 1440, height: 900, mobile: false },
   { width: 390, height: 844, mobile: true },
 ];
-const CHECKS = ["contrast", "radius", "shadow", "gradient", "glass", "palette", "fonts", "overflow", "targets", "structure", "images", "originals", "focus", "motion", "baseline", "buttons", "nav", "texture", "emoji", "scroll", "camera"];
+const CHECKS = ["contrast", "radius", "shadow", "gradient", "glass", "palette", "fonts", "overflow", "targets", "structure", "images", "originals", "focus", "motion", "baseline", "buttons", "nav", "texture", "emoji", "scroll", "camera", "tension"];
 
 // ---------- 参数 ----------
 function parseArgs(argv) {
@@ -86,6 +86,7 @@ function specFor(m) {
     slots: m.accents.length,
     gradients: m.dont.some((d) => d.includes("渐变")),
     display: st.type.display.family, body: st.type.body.family,
+    tension: st.tension, accents: allowed.filter((x) => x.name.startsWith("accent")),
   };
 }
 
@@ -212,6 +213,80 @@ const loadImages = (b, selector) => b.evaluate(async (s) => {
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   return imgs.filter((img) => img.currentSrc && (!img.complete || img.naturalWidth === 0)).map((img) => [img.currentSrc.slice(0, 120), img.complete]);
 }, selector).then((list) => list.map(([src, done]) => `${src}${done ? "" : t(" (not loaded within 10 s)", "（10 秒内没加载完）")}`));
+
+// ---------- 张力（只报 WARN）：在首屏量尺度、主角数、装饰的机械重复和强调色面积。浏览器上下文 ----------
+async function tensionProbe({ tn, accents, ignore, png }) {
+  const vw = innerWidth, vh = innerHeight;
+  const skip = ignore.length ? ignore.join(", ") : null;
+  const out = {};
+  const shown = (el) => { const cs = getComputedStyle(el); return cs.display !== "none" && cs.visibility !== "hidden" && Number(cs.opacity) > 0; };
+  const inFold = (r) => r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw && r.width > 1 && r.height > 1;
+  const name = (n) => `${n.tagName.toLowerCase()}${n.id ? `#${n.id}` : n.classList?.length ? `.${[...n.classList].slice(0, 2).join(".")}` : ""}`;
+  const all = [...document.body.querySelectorAll("*")].filter((el) => !(skip && el.closest(skip)) && shown(el));
+  // 1. 尺度：首屏最大的字 ÷ 正文字号（全页按字数加权的众数）
+  const weight = new Map();
+  let biggest = 0, who = null;
+  for (const el of all) {
+    const text = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join("");
+    if (!text || el.closest("svg, [aria-hidden='true']")) continue;
+    const size = Math.round(parseFloat(getComputedStyle(el).fontSize));
+    weight.set(size, (weight.get(size) ?? 0) + text.length);
+    if (inFold(el.getBoundingClientRect()) && size > biggest) { biggest = size; who = el; }
+  }
+  const body = [...weight].sort((a, b) => b[1] - a[1])[0]?.[0] ?? 16;
+  out.scale = { ratio: biggest / body, biggest, body, el: who ? name(who) : "" };
+  // 2. 主角：首屏里面积超过视口 8% 的图像或和页面底色对比 ≥ 3 的色块；超过视口 60% 的算底，不算主角；嵌套的只算最外层
+  const lum = ([r, g, b]) => [r, g, b].map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const ctx = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+  const rgba = (c) => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = "#000"; ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); return [...ctx.getImageData(0, 0, 1, 1).data]; };
+  const pageBg = rgba(getComputedStyle(document.body).backgroundColor)[3] > 0 ? rgba(getComputedStyle(document.body).backgroundColor) : rgba(getComputedStyle(document.documentElement).backgroundColor);
+  const ratio = (x, y) => { const [h, l] = [lum(x), lum(y)].sort((p, q) => q - p); return (h + 0.05) / (l + 0.05); };
+  const leads = [];
+  for (const el of all) {
+    // 装饰组（aria-hidden 的容器）里的色面是主导动作的一部分，不算抢戏的主角
+    if (el.closest(".texture") || (!el.matches("img, picture, video, canvas, svg, [data-original]") && el.closest("[aria-hidden='true']")) || leads.some((x) => x.contains(el))) continue;
+    const r = el.getBoundingClientRect();
+    if (!inFold(r)) continue;
+    const area = (Math.min(r.right, vw) - Math.max(r.left, 0)) * (Math.min(r.bottom, vh) - Math.max(r.top, 0)) / (vw * vh);
+    if (area < 0.08 || area > 0.6) continue;
+    const media = el.matches("img, picture, video, canvas, svg, [data-original]");
+    const c = rgba(getComputedStyle(el).backgroundColor);
+    if (media || (c[3] > 200 && ratio(c, pageBg) >= 3)) leads.push(el);
+  }
+  out.leads = leads.map((el) => name(el));
+  // 3. 机械重复：装饰（svg 或 aria-hidden 里）同一父元素下 8 个以上同类元素，长度（或宽高）相差不到 3%，粗细一样
+  const repeats = [];
+  for (const parent of new Set(all.filter((el) => el.closest("svg, [aria-hidden='true']")).map((el) => el.parentElement))) {
+    const byTag = new Map();
+    for (const c of parent.children) if (shown(c)) byTag.set(c.tagName, [...(byTag.get(c.tagName) ?? []), c]);
+    for (const [tag, list] of byTag) {
+      if (list.length < 8) continue;
+      const sizes = list.map((c) => (c instanceof SVGGeometryElement ? [c.getTotalLength(), 1] : [c.offsetWidth || c.getBoundingClientRect().width, c.offsetHeight || c.getBoundingClientRect().height]));
+      const same = [0, 1].every((d) => { const v = sizes.map((x) => x[d]); return Math.min(...v) > 0 && Math.max(...v) / Math.min(...v) < 1.03; });
+      const strokes = new Set(list.map((c) => getComputedStyle(c).strokeWidth));
+      if (same && strokes.size === 1) repeats.push(`${name(parent)} > ${list.length} × ${tag.toLowerCase()}`);
+    }
+  }
+  out.repeats = repeats;
+  // 4. 强调色面积：首屏截图每 4px 取一点，图片、原作和排除区域里的不算
+  const img = new Image();
+  await new Promise((r) => { img.onload = r; img.src = `data:image/png;base64,${png}`; });
+  const cv = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height });
+  const c2 = cv.getContext("2d", { willReadFrequently: true });
+  c2.drawImage(img, 0, 0);
+  const px = c2.getImageData(0, 0, img.width, img.height).data;
+  const k = img.width / vw;
+  const holes = [...document.querySelectorAll(`img, picture, video, canvas, [data-original]${skip ? `, ${skip}` : ""}`)].map((el) => el.getBoundingClientRect()).filter(inFold);
+  let total = 0, hit = 0;
+  for (let y = 0; y < vh; y += 4) for (let x = 0; x < vw; x += 4) {
+    if (holes.some((r) => x >= r.left && x < r.right && y >= r.top && y < r.bottom)) continue;
+    const i = (Math.floor(y * k) * img.width + Math.floor(x * k)) * 4;
+    total++;
+    if (accents.some((a) => Math.hypot(px[i] - a.rgb[0], px[i + 1] - a.rgb[1], px[i + 2] - a.rgb[2]) < 30)) hit++;
+  }
+  out.accent = total ? hit / total : 0;
+  return out;
+}
 
 // ---------- 页面里运行的检查（浏览器上下文，不能用外部变量） ----------
 function audit(spec) {
@@ -681,6 +756,21 @@ async function checkPage(b, target, opts, spec, out, baseline, saved) {
       return [...out].sort((a, b) => b[1].px - a[1].px).slice(0, 5).map(([n, v]) => `${name(n)} ${v.px}px / 100px @ ${v.at}`);
     }, spec.ignore);
     if (fast.length) findings.push({ check: "camera", level: "WARN", msg: t(`${fast.length} elements move more than 120px per 100px of scroll and will look like shaking; cap travel at 1px per px of scroll (small elements: animation-range cover 0% cover 45%, entrances ≤ 14vw)`, `${fast.length} 个元素每滚 100px 移动超过 120px，滚轮一快就像在抖；每滚 1px 最多移动 1px（小元素用 animation-range: cover 0% cover 45%，进场横移 ≤ 14vw）`), samples: fast, width: view.width });
+    if (!view.mobile && spec.tension && opts.targets[0] === target) {
+      // 张力只量第一个页面（展示页放第一个）的 1440 首屏，在静止状态下（减少动态效果）量；阅读页本来就该安静，不量
+      await b.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+      await b.evaluate(() => new Promise((r) => { scrollTo({ top: 0, left: 0, behavior: "instant" }); requestAnimationFrame(() => requestAnimationFrame(r)); }));
+      const { data: png } = await b.send("Page.captureScreenshot", { format: "png" });
+      const tn = spec.tension;
+      const got = await b.evaluate(tensionProbe, { tn, accents: spec.accents, ignore: spec.ignore, png });
+      await b.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
+      if (process.env.STYLE_MIX_TENSION_DEBUG) process.stderr.write(`TENSION ${key} ${JSON.stringify(got)}\n`);
+      const warn = (msg, samples = []) => findings.push({ check: "tension", level: "WARN", msg, samples, width: view.width });
+      if (got.scale.ratio < tn.displayToBody) warn(t(`The largest type on the first screen is only ${got.scale.ratio.toFixed(1)}× the body size (${got.scale.biggest}px / ${got.scale.body}px); DESIGN.md Tension asks for ${tn.displayToBody}×`, `首屏最大的字只有正文字号的 ${got.scale.ratio.toFixed(1)} 倍（${got.scale.biggest}px / ${got.scale.body}px），DESIGN.md“张力”要求 ${tn.displayToBody} 倍`), [got.scale.el]);
+      if (got.leads.length > 2) warn(t(`${got.leads.length} large high-contrast blocks compete on the first screen; keep one lead (two at most)`, `首屏有 ${got.leads.length} 个大而醒目的块在抢主角；只留一个主角（最多两个）`), got.leads);
+      if (got.repeats.length) warn(t("Ornament repeats mechanically (8+ identical copies); vary length and weight as DESIGN.md Tension says", "装饰是机器排出来的（8 个以上一模一样）；按 DESIGN.md“张力”让长短、粗细有变化"), got.repeats);
+      if (got.accent > tn.accentMax) warn(t(`Accent colors cover ${Math.round(got.accent * 100)}% of the first screen; DESIGN.md Tension allows ${Math.round(tn.accentMax * 100)}%`, `强调色占首屏 ${Math.round(got.accent * 100)}%，DESIGN.md“张力”上限 ${Math.round(tn.accentMax * 100)}%`));
+    }
     if (!view.mobile) {
       // 键盘焦点：按 Tab 走前 12 个可聚焦元素，每个都要有看得见的焦点环
       const bad = [];

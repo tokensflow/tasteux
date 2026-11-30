@@ -50,6 +50,9 @@ x-style-mix: "{主.id}+{副.id}"
 - 圆角：{radius}；边框：{border}；阴影：{shadow}；密度：{density}
 - 按钮：{structure.button}
 
+## 张力
+按 mixing.md 第 11 条写：主导动作（主.structure.tension.source）、表皮带来的张力（副.tension，冲突时作唯一例外）、尺度（displayToBody 倍、中等块 ≤ 2、强调色 ≤ accentMax）、疏密、例外、不规整、镜头蓄推停、怠速最多一处。
+
 ## 页面类型
 - 展示页（首页、落地页、作品或流派展示页）：用上面全部布局规则。
 - 阅读页（文档、教程、关于、隐私、条款、文章）：色彩、字体、圆角、边框、按钮和展示页完全一样；{structure.reading}。正文单栏，每行 35–45 个汉字或 60–75 个字母，质感强度减半，主视觉和装饰不压正文。

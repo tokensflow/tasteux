@@ -45,7 +45,7 @@ export function localize(school, lang = "en") {
     ...school, ...top, name: school.en,
     texture: { ...school.texture, ...etx },
     works: school.works.map((w, i) => ({ ...w, ...(ew?.[i] ?? {}) })),
-    ...(school.structure ? { structure: { ...school.structure, ...est, motion: { ...school.structure.motion, ...est?.motion } } } : {}),
+    ...(school.structure ? { structure: { ...school.structure, ...est, motion: { ...school.structure.motion, ...est?.motion }, tension: { ...school.structure.tension, ...est?.tension } } } : {}),
   };
 }
 
@@ -289,6 +289,36 @@ export function createStyle(data) {
     ];
   }
 
+  // 张力：力从哪来。骨架管方向、尺度、疏密、例外和镜头的蓄与放（structure.tension），表皮管颜色和母题带来的张力（顶层 tension）
+  function tension(m, en) {
+    const { S, F } = m;
+    const tn = S.structure.tension;
+    const moving = (S.structure.motion.camera ?? "none") !== "none";
+    const surface = m.pure ? [] : [en
+      ? `- Tension from the surface (${F.name}): ${F.tension}. Where it fights the structure's force, it becomes the one exception on the screen: it must have a visible cause, agree with the light and direction, and point toward the next step (the CTA or the next section).`
+      : `- 表皮带来的张力（${F.name}）：${F.tension}。它和骨架的力冲突时，就作为这一屏唯一的例外：要看得出来由什么造成，方向和光源一致，并指向下一步（CTA 或下一个区块）。`];
+    if (en) return [
+      `- Dominant move (${S.name}): ${tn.source}. The whole screen has this one line of force; everything else gives way to it.`,
+      ...(m.pure ? [`- Color tension: ${F.tension}.`] : surface),
+      `- Scale: the largest type on the first screen is at least ${tn.displayToBody}× the body size; at most 2 medium-sized blocks on the first screen, the rest very large or very small. Accent colors cover at most ${Math.round(tn.accentMax * 100)}% of the first screen.`,
+      `- Breathing: ${tn.breathe}. Section spacing uses at least two sizes, tight and loose in turn.`,
+      `- Exception: ${tn.exception}. At most one rule broken per screen.`,
+      `- Irregularity: ${tn.imperfect}; only in ornament and illustrations. Buttons, forms and navigation stay exact.`,
+      ...(moving ? ["- Camera with wind-up: hold still for the first 10–15vh, then push (ease-in), then rest; keep one large element still while anything moves."] : []),
+      "- Idle motion: at most one slow infinite loop on the first screen.",
+    ];
+    return [
+      `- 主导动作（${S.name}）：${tn.source}。整屏只有这一条力线，其余元素给它让路。`,
+      ...(m.pure ? [`- 颜色张力：${F.tension}。`] : surface),
+      `- 尺度：首屏最大的字至少是正文字号的 ${tn.displayToBody} 倍；首屏中等尺寸的块不超过 2 个，其余要么极大要么极小。强调色最多占首屏面积的 ${Math.round(tn.accentMax * 100)}%。`,
+      `- 疏密：${tn.breathe}。区块间距至少两档，紧、松交替。`,
+      `- 例外：${tn.exception}。每屏最多一处打破规则。`,
+      `- 不规整：${tn.imperfect}；只在装饰和插图里，按钮、表单、导航保持整齐。`,
+      ...(moving ? ["- 镜头要蓄、推、停：首屏开头 10–15vh 先不动，再推进（ease-in），到位后停；有东西在动时，保留一个不动的大块做参照。"] : []),
+      "- 怠速：首屏最多一处无限循环的慢动作。",
+    ];
+  }
+
   // 页面类型：展示页用骨架的全部规则；阅读页保留色彩、字体、边框、按钮、导航和页脚，去掉骨架的招牌动作
   function pageTypes(st, en) {
     if (en) return [
@@ -322,6 +352,7 @@ export function createStyle(data) {
         "[Layout]", `Grid: ${st.grid}`, ...st.rules.map((r) => `- ${r}`), ...(m.pure ? [] : [L.roleWords]),
         `Corners ${st.radius}; borders ${lc(st.border)}; shadows ${lc(st.shadow)}; density ${lc(st.density)}`,
         `Buttons: ${button(m, true)}`, "",
+        "[Tension]", ...tension(m, true), "",
         "[Page types]", ...pageTypes(st, true), "",
         `[Texture] ${texture(m, true)}${m.kind === "none" ? "" : "; background only, never over text"}`,
         `[Motifs] ${m.motifs.join(", ")}. ${motifRule(m, true)}`,
@@ -346,6 +377,7 @@ export function createStyle(data) {
       "【布局】", `栅格：${st.grid}`, ...st.rules.map((r) => `- ${r}`), ...(m.pure ? [] : [L.roleWords]),
       `圆角 ${st.radius}；边框 ${st.border}；阴影 ${st.shadow}；密度 ${st.density}`,
       `按钮：${button(m, false)}`, "",
+      "【张力】", ...tension(m, false), "",
       "【页面类型】", ...pageTypes(st), "",
       `【质感】${texture(m)}${m.kind === "none" ? "" : "，只铺在背景上，不盖住文字"}`,
       `【母题】${m.motifs.join("、")}。${motifRule(m)}`,
@@ -487,6 +519,7 @@ export function createStyle(data) {
       "## Layout", `- Grid: ${st.grid}`, "- Rules:", ...st.rules.map((r) => `  - ${r}`), ...(m.pure ? [] : [`  - ${L.roleWords}`]),
       `- Corners: ${st.radius}; borders: ${lc(st.border)}; shadows: ${lc(st.shadow)}; density: ${lc(st.density)}`,
       `- Buttons: ${button(m, true)}`, "",
+      "## Tension", ...tension(m, true), "",
       "## Page types", ...pageTypes(st, true), "",
       "## Texture", texture(m, true),
       "Texture strength runs from 0 to 1, judged visually: 0.15 is barely perceptible, 0.3 noticeable, 0.5 prominent, 0.6 heavy. Keep the texture layer on the page background behind body copy—never inside cards, over text, or over original artworks.",
@@ -538,6 +571,7 @@ export function createStyle(data) {
       "## 布局", `- 栅格：${st.grid}`, "- 规则：", ...st.rules.map((r) => `  - ${r}`), ...(m.pure ? [] : [`  - ${L.roleWords}`]),
       `- 圆角：${st.radius}；边框：${st.border}；阴影：${st.shadow}；密度：${st.density}`,
       `- 按钮：${button(m, false)}`, "",
+      "## 张力", ...tension(m, false), "",
       "## 页面类型", ...pageTypes(st), "",
       "## 质感", texture(m),
       "强度是质感的浓淡（0–1），按观感理解：0.15 几乎看不见，0.3 能看出，0.5 明显，0.6 很重。质感层铺在页面底色上、正文下层，不进卡片，不压文字，也不盖在原作上。",

@@ -148,7 +148,7 @@ test("English DESIGN.md has the Chinese sections in the same order, without Chin
   const heads = (doc) => doc.match(/^#{2,3} .+$/gm);
   const zh = style.designDoc(style.resolve(["constructivism", "ukiyo-e"], "zh"));
   assert.equal(heads(en).length, heads(zh).length);
-  assert.deepEqual(heads(en), ["## Label", "## Thesis", "## Scope", "## Color", "## Typography", "## Layout", "## Page types", "## Texture", "## Motifs", "## Originals", "## Motion", "## Icons", "## Don't", "## Accessibility", "## Prompts", "### Code prompt", "### Image prompt", "## Iteration log"]);
+  assert.deepEqual(heads(en), ["## Label", "## Thesis", "## Scope", "## Color", "## Typography", "## Layout", "## Tension", "## Page types", "## Texture", "## Motifs", "## Originals", "## Motion", "## Icons", "## Don't", "## Accessibility", "## Prompts", "### Code prompt", "### Image prompt", "## Iteration log"]);
   assert.match(en, /font-family: "Oswald", sans-serif;/);
   assert.doesNotMatch(en, /PingFang|Noto Sans SC/);
   // check.mjs 读这三样
@@ -258,6 +258,30 @@ test("each structure decides its scroll camera, and every output says icons are 
       assert.match(text, /one scroll per page|一页只有一个滚动/i);
     }
   }
+});
+
+test("every structure says where its tension comes from, and Art Deco frames only the lead", () => {
+  const doc = (S, F, lang = "en") => style.designDoc(style.resolve([S, F], lang), undefined, lang);
+  const section = (text, head) => text.split(`${head}\n`)[1].split("\n## ")[0];
+  for (const lang of ["en", "zh"]) for (const S of data.schools.filter((x) => x.structure)) {
+    const t = section(doc(S.id, "ukiyo-e", lang), lang === "en" ? "## Tension" : "## 张力");
+    assert.match(t, lang === "en" ? /^- Dominant move \(/ : /^- 主导动作（/, `${S.id} ${lang}`);
+    assert.match(t, new RegExp(`${S.structure.tension.displayToBody} ?(×|倍)`), `${S.id} ${lang}`);
+    if (S.id !== "ukiyo-e") assert.match(t, lang === "en" ? /Tension from the surface \(Ukiyo-e\): a wave crest about to fall/ : /表皮带来的张力（浮世绘）：将落未落的浪头/);
+  }
+  // 冲突时表皮张力是唯一例外；纯粹形态只写颜色张力
+  const v5 = section(doc("art-deco", "surrealism"), "## Tension");
+  assert.match(v5, /long shadow with no visible object.*becomes the one exception on the screen.*point toward the next step/);
+  assert.match(section(doc("bauhaus", "bauhaus"), "## Tension"), /^- Color tension: primaries at very unequal sizes/m);
+  // 原作核对后改掉的草稿：构成主义不写\"左下冲到右上\"，装饰艺术不写\"严格对称\"
+  assert.doesNotMatch(section(doc("constructivism", "ukiyo-e", "zh"), "## 张力"), /左下冲到右上/);
+  // 装饰艺术：双线框只给主角，动效不是淡入
+  const ad = doc("art-deco", "art-deco");
+  assert.match(ad, /give the double-rule frame only to each screen's lead element/);
+  assert.doesNotMatch(ad, /Center every section inside a double-rule frame|fade in/);
+  assert.match(ad, /gold rules draw outward from the central axis/);
+  assert.match(doc("art-deco", "art-deco", "zh"), /双线框只给每屏的主角/);
+  assert.match(style.codePrompt(style.resolve(["art-deco", "surrealism"], "zh")), /【张力】\n- 主导动作（装饰艺术）/);
 });
 
 test("style.mjs is a pure module the site can import, and pick falls back to Chinese", async () => {
