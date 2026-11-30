@@ -74,7 +74,12 @@ const jolt = page(`${base} .lane { grid-column: 1 / -1; margin: 1600px 0 1600px;
 const dash = (fast) => page(`${base} .lane { grid-column: 1 / -1; margin: 1600px 0 1600px; overflow-x: clip; } .dash { width: 200px; height: 60px; background: var(--surface); animation: dash linear both; animation-timeline: view(); animation-range: ${fast ? "entry 0% entry 90%" : "cover 0% cover 45%"}; } @keyframes dash { from { translate: ${fast ? "-75vw" : "-14vw"} 0; } to { translate: 0 0; } }`, `<div class="lane"><div class="dash"></div></div>`);
 // 张力（只报 WARN）：48px 标题只有正文 3 倍、12 条一模一样的放射线要提醒；包豪斯要 5 倍
 const rays = (same) => Array.from({ length: 12 }, (_, i) => `<line x1="100" y1="100" x2="${100 + (same ? 90 : 50 + (i % 2) * 40) * Math.cos(i / 2)}" y2="${100 + (same ? 90 : 50 + (i % 2) * 40) * Math.sin(i / 2)}" stroke="currentColor" stroke-width="${same ? 1.5 : 1 + (i % 2)}"/>`).join("");
-const tense = (same) => page(`${base} h1 { font-size: ${same ? 48 : 96}px; }`, `<svg class="sun" aria-hidden="true" width="200" height="200">${rays(same)}</svg>`);
+// 强调色：铺开的条纹（零散强调色，占首屏三成多）要提醒；一个大圆当主角不算，按钮里线框图标的 13 条一样的线也不算装饰
+const wire = `<button class="pick" aria-pressed="false"><svg class="wire" aria-hidden="true" width="40" height="40">${Array.from({ length: 13 }, (_, i) => `<line x1="${3 * i}" y1="0" x2="${3 * i}" y2="40" stroke="currentColor"/>`).join("")}</svg>De Stijl</button>`;
+const tense = (same) => page(`${base} h1 { font-size: ${same ? 48 : 96}px; } .stripes { position: absolute; z-index: -1; left: 0; right: 0; top: 300px; height: 600px; background: repeating-linear-gradient(90deg, var(--accent) 0 20px, transparent 20px 40px); } .disc { position: absolute; z-index: -1; right: 0; top: 0; }`,
+  `<svg class="sun" aria-hidden="true" width="200" height="200">${rays(same)}</svg>${same ? '<div class="stripes"></div>' : `<svg class="disc" aria-hidden="true" width="700" height="700"><circle cx="350" cy="350" r="350" style="fill: var(--accent)"/></svg>${wire}`}`);
+// 压在渐变上的文字：隐藏文字后按最差的底色像素算，半边渐变到 --bg 的要 FAIL，整条深色的不报
+const overGrad = (good) => page(`${base} .band { grid-column: 1 / -1; padding: 40px; background: linear-gradient(90deg, var(--ink), ${good ? "var(--muted)" : "var(--bg)"}); } .band p { color: var(--bg); margin: 0; }`, `<div class="band"><p>Text over a gradient</p></div>`);
 const minimal = page(`${base} .glass { backdrop-filter: blur(8px); background: var(--accent2); }`, `<div class="glass">玻璃</div>`);
 
 async function chromeAvailable() {
@@ -184,9 +189,13 @@ test("browser check passes a page that follows DESIGN.md and fails each broken r
     assert.ok(!(await check(dir, "dash-steps", jolt, "--design", design)).findings.some((f) => f.check === "camera"));
     const flat = (await check(dir, "tense-flat", tense(true), "--design", design)).findings.filter((f) => f.check === "tension");
     assert.ok(flat.every((f) => f.level === "WARN"), JSON.stringify(flat));
-    assert.ok(flat.some((f) => /largest type on the first screen is only 3\.0×/.test(f.msg)) && flat.some((f) => f.samples.some((x) => /12 × line/.test(x))), JSON.stringify(flat));
+    assert.ok(flat.some((f) => /largest type on the first screen is only 3\.0×/.test(f.msg)) && flat.some((f) => f.samples.some((x) => /12 × line/.test(x))) && flat.some((f) => /^Accent colors cover/.test(f.msg)), JSON.stringify(flat));
     const alive = (await check(dir, "tense-alive", tense(false), "--design", design)).findings.filter((f) => f.check === "tension");
     assert.deepEqual(alive, [], JSON.stringify(alive));
+    const grad = (await check(dir, "grad-bad", overGrad(false), "--design", design)).findings.filter((f) => f.check === "contrast");
+    assert.ok(grad.some((f) => f.level === "FAIL" && f.samples.some((x) => /^p "Text over a grad" worst background pixel 1\.\d\d:1 \(needs 4\.5\)$/.test(x))), JSON.stringify(grad));
+    const gradOk = (await check(dir, "grad-ok", overGrad(true), "--design", design)).findings.filter((f) => f.check === "contrast");
+    assert.deepEqual(gradOk, [], JSON.stringify(gradOk));
     const drift = await check(dir, "drift", drifting, "--design", design);
     assert.ok(!failed(drift).has("originals"), JSON.stringify(drift.findings.filter((f) => f.check === "originals")));
     // 原作和图注上压了东西要报；good 页面里铺在底下的质感层不算

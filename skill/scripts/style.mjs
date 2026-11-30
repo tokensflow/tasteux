@@ -300,7 +300,7 @@ export function createStyle(data) {
     if (en) return [
       `- Dominant move (${S.name}): ${tn.source}. The whole screen has this one line of force; everything else gives way to it.`,
       ...(m.pure ? [`- Color tension: ${F.tension}.`] : surface),
-      `- Scale: the largest type on the first screen is at least ${tn.displayToBody}× the body size; at most 2 medium-sized blocks on the first screen, the rest very large or very small. Accent colors cover at most ${Math.round(tn.accentMax * 100)}% of the first screen.`,
+      `- Scale: the largest type on the first screen is at least ${tn.displayToBody}× the body size; at most 2 medium-sized blocks on the first screen, the rest very large or very small. Scattered accents cover at most ${Math.round(tn.accentMax * 100)}% of the first screen; the one lead shape in an accent color (a cropped sun, a red wedge) does not count.`,
       `- Breathing: ${tn.breathe}. Section spacing uses at least two sizes, tight and loose in turn.`,
       `- Exception: ${tn.exception}. At most one rule broken per screen.`,
       `- Irregularity: ${tn.imperfect}; only in ornament and illustrations. Buttons, forms and navigation stay exact.`,
@@ -310,7 +310,7 @@ export function createStyle(data) {
     return [
       `- 主导动作（${S.name}）：${tn.source}。整屏只有这一条力线，其余元素给它让路。`,
       ...(m.pure ? [`- 颜色张力：${F.tension}。`] : surface),
-      `- 尺度：首屏最大的字至少是正文字号的 ${tn.displayToBody} 倍；首屏中等尺寸的块不超过 2 个，其余要么极大要么极小。强调色最多占首屏面积的 ${Math.round(tn.accentMax * 100)}%。`,
+      `- 尺度：首屏最大的字至少是正文字号的 ${tn.displayToBody} 倍；首屏中等尺寸的块不超过 2 个，其余要么极大要么极小。零散的强调色最多占首屏面积的 ${Math.round(tn.accentMax * 100)}%；作为主角的那一个强调色大形（裁切的落日、红楔）不算在内。`,
       `- 疏密：${tn.breathe}。区块间距至少两档，紧、松交替。`,
       `- 例外：${tn.exception}。每屏最多一处打破规则。`,
       `- 不规整：${tn.imperfect}；只在装饰和插图里，按钮、表单、导航保持整齐。`,

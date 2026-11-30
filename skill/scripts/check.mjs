@@ -214,6 +214,54 @@ const loadImages = (b, selector) => b.evaluate(async (s) => {
   return imgs.filter((img) => img.currentSrc && (!img.complete || img.naturalWidth === 0)).map((img) => [img.currentSrc.slice(0, 120), img.complete]);
 }, selector).then((list) => list.map(([src, done]) => `${src}${done ? "" : t(" (not loaded within 10 s)", "（10 秒内没加载完）")}`));
 
+// ---------- 压在图片或渐变上的文字：只隐藏字形（-webkit-text-fill-color，currentColor 画的线和底不受影响），
+// 截下文字框的像素，拿最差的一点和文字颜色比。最多量 40 处，量不了的（框太大、尺寸为 0）仍报 WARN ----------
+async function pixelContrast(b) {
+  const boxes = await b.evaluate(() => {
+    const name = (n) => `${n.tagName.toLowerCase()}${n.id ? `#${n.id}` : n.classList.length ? `.${[...n.classList].slice(0, 2).join(".")}` : ""}`;
+    return [...document.querySelectorAll("[data-sm-px]")].map((el) => {
+      const r = el.getBoundingClientRect();
+      return { need: Number(el.dataset.smPx), fg: getComputedStyle(el).color, label: `${name(el)} "${el.textContent.trim().replace(/\s+/g, " ").slice(0, 16)}"`,
+        clip: { x: Math.max(0, r.left + scrollX), y: Math.max(0, r.top + scrollY), width: Math.ceil(r.width), height: Math.ceil(r.height), scale: 1 } };
+    });
+  });
+  if (!boxes.length) return { failed: [], unknown: 0 };
+  await b.evaluate(() => new Promise((r) => {
+    document.head.append(Object.assign(document.createElement("style"), { id: "sm-px-hide", textContent: "*, *::before, *::after { -webkit-text-fill-color: transparent !important; text-shadow: none !important; -webkit-text-stroke-width: 0 !important; text-decoration-line: none !important; caret-color: transparent !important; }" }));
+    requestAnimationFrame(() => requestAnimationFrame(r));
+  }));
+  const failed = [];
+  let unknown = 0;
+  for (const [i, box] of boxes.entries()) {
+    if (i >= 40 || box.clip.width < 1 || box.clip.height < 1 || box.clip.width * box.clip.height > 2e6) { unknown++; continue; }
+    const { data } = await b.send("Page.captureScreenshot", { format: "png", clip: box.clip, captureBeyondViewport: true });
+    const worst = await b.evaluate(async ({ png, fg }) => {
+      const img = new Image();
+      await new Promise((r) => { img.onload = r; img.src = `data:image/png;base64,${png}`; });
+      const cv = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height });
+      const c = cv.getContext("2d", { willReadFrequently: true });
+      c.fillStyle = "#000"; c.fillStyle = fg; c.fillRect(0, 0, 1, 1);
+      const [fr, fg2, fb, fa] = c.getImageData(0, 0, 1, 1).data;
+      c.clearRect(0, 0, 1, 1);
+      c.drawImage(img, 0, 0);
+      const px = c.getImageData(0, 0, img.width, img.height).data;
+      const lum = (r, g, b) => [r, g, b].map((v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, k) => s + v * [0.2126, 0.7152, 0.0722][k], 0);
+      const a = fa / 255;
+      let min = Infinity;
+      for (let i = 0; i < px.length; i += 4) {
+        const L1 = lum(px[i], px[i + 1], px[i + 2]);
+        const L2 = lum(fr * a + px[i] * (1 - a), fg2 * a + px[i + 1] * (1 - a), fb * a + px[i + 2] * (1 - a));
+        const r = (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
+        if (r < min) min = r;
+      }
+      return min;
+    }, { png: data, fg: box.fg });
+    if (worst < box.need) failed.push(t(`${box.label} worst background pixel ${worst.toFixed(2)}:1 (needs ${box.need})`, `${box.label} 最差的底色像素 ${worst.toFixed(2)}:1（需要 ${box.need}）`));
+  }
+  await b.evaluate(() => { document.getElementById("sm-px-hide")?.remove(); for (const el of document.querySelectorAll("[data-sm-px]")) el.removeAttribute("data-sm-px"); });
+  return { failed, unknown };
+}
+
 // ---------- 张力（只报 WARN）：在首屏量尺度、主角数、装饰的机械重复和强调色面积。浏览器上下文 ----------
 async function tensionProbe({ tn, accents, ignore, png }) {
   const vw = innerWidth, vh = innerHeight;
@@ -254,9 +302,11 @@ async function tensionProbe({ tn, accents, ignore, png }) {
     if (media || (c[3] > 200 && ratio(c, pageBg) >= 3)) leads.push(el);
   }
   out.leads = leads.map((el) => name(el));
-  // 3. 机械重复：装饰（svg 或 aria-hidden 里）同一父元素下 8 个以上同类元素，长度（或宽高）相差不到 3%，粗细一样
+  // 3. 机械重复：装饰（svg 或 aria-hidden 里）同一父元素下 8 个以上同类元素，长度（或宽高）相差不到 3%，粗细一样。
+  // 按钮、表单这类控件里的图标（比如风格骨架的线框图）本来就该规整，不算装饰
   const repeats = [];
-  for (const parent of new Set(all.filter((el) => el.closest("svg, [aria-hidden='true']")).map((el) => el.parentElement))) {
+  const control = "button, [role='button'], [aria-pressed], form";
+  for (const parent of new Set(all.filter((el) => el.closest("svg, [aria-hidden='true']") && !el.closest(control)).map((el) => el.parentElement))) {
     const byTag = new Map();
     for (const c of parent.children) if (shown(c)) byTag.set(c.tagName, [...(byTag.get(c.tagName) ?? []), c]);
     for (const [tag, list] of byTag) {
@@ -268,7 +318,24 @@ async function tensionProbe({ tn, accents, ignore, png }) {
     }
   }
   out.repeats = repeats;
-  // 4. 强调色面积：首屏截图每 4px 取一点，图片、原作和排除区域里的不算
+  // 4. 强调色面积：首屏截图每 4px 取一点，图片、原作和排除区域里的不算。
+  // 主角本身不算：首屏里自身填色或底色是强调色、面积最大的那一个形（裁切的落日、红楔），只要超过视口 8%，它覆盖的点跳过。
+  // 上限管的是零散的强调色，不是主导动作
+  const near = (c) => c[3] > 200 && accents.some((a) => Math.hypot(c[0] - a.rgb[0], c[1] - a.rgb[1], c[2] - a.rgb[2]) < 30);
+  let lead = null, leadArea = 0.08;
+  for (const el of all) {
+    const paint = getComputedStyle(el)[el instanceof SVGGeometryElement ? "fill" : "backgroundColor"];
+    if (!/^(rgb|oklch|oklab|lab|lch|hsl|hwb|color|#)/.test(paint) || !near(rgba(paint))) continue;
+    const r = el.getBoundingClientRect();
+    if (!inFold(r)) continue;
+    const area = (Math.min(r.right, vw) - Math.max(r.left, 0)) * (Math.min(r.bottom, vh) - Math.max(r.top, 0)) / (vw * vh);
+    if (area > leadArea) { lead = el; leadArea = area; }
+  }
+  const inLead = !lead ? () => false : lead instanceof SVGGeometryElement ? (() => {
+    const m = lead.getScreenCTM()?.inverse();
+    return (x, y) => { if (!m) return false; const p = new DOMPoint(x, y).matrixTransform(m); return lead.isPointInFill(p); };
+  })() : (() => { const r = lead.getBoundingClientRect(); return (x, y) => x >= r.left && x < r.right && y >= r.top && y < r.bottom; })();
+  out.lead = lead ? name(lead) : "";
   const img = new Image();
   await new Promise((r) => { img.onload = r; img.src = `data:image/png;base64,${png}`; });
   const cv = Object.assign(document.createElement("canvas"), { width: img.width, height: img.height });
@@ -276,10 +343,14 @@ async function tensionProbe({ tn, accents, ignore, png }) {
   c2.drawImage(img, 0, 0);
   const px = c2.getImageData(0, 0, img.width, img.height).data;
   const k = img.width / vw;
-  const holes = [...document.querySelectorAll(`img, picture, video, canvas, [data-original]${skip ? `, ${skip}` : ""}`)].map((el) => el.getBoundingClientRect()).filter(inFold);
+  // 排除区域盖住首屏 60% 以上的是铺满的底层（比如带排除类名的质感层），不挖掉，否则底下的东西全量不到
+  const cover = (r) => (Math.min(r.right, vw) - Math.max(r.left, 0)) * (Math.min(r.bottom, vh) - Math.max(r.top, 0)) / (vw * vh);
+  const holes = [...document.querySelectorAll(`img, picture, video, canvas, [data-original]${skip ? `, ${skip}` : ""}`)]
+    .filter((el) => el.matches("img, picture, video, canvas, [data-original]") || cover(el.getBoundingClientRect()) <= 0.6)
+    .map((el) => el.getBoundingClientRect()).filter(inFold);
   let total = 0, hit = 0;
   for (let y = 0; y < vh; y += 4) for (let x = 0; x < vw; x += 4) {
-    if (holes.some((r) => x >= r.left && x < r.right && y >= r.top && y < r.bottom)) continue;
+    if (holes.some((r) => x >= r.left && x < r.right && y >= r.top && y < r.bottom) || inLead(x, y)) continue;
     const i = (Math.floor(y * k) * img.width + Math.floor(x * k)) * 4;
     total++;
     if (accents.some((a) => Math.hypot(px[i] - a.rgb[0], px[i + 1] - a.rgb[1], px[i + 2] - a.rgb[2]) < 30)) hit++;
@@ -373,22 +444,22 @@ function audit(spec) {
     return layers.reverse().reduce((under, c) => blend(c, under), page.slice(0, 3));
   };
   const lowContrast = [];
-  let unknown = 0;
+  for (const el of document.querySelectorAll("[data-sm-px]")) el.removeAttribute("data-sm-px");
   for (const el of shown) {
     // 收起的 <details> 里、content-visibility 隐藏的文字看不见，不量
     if (inArt(el) || el.checkVisibility?.() === false || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
     const cs = styles.get(el);
-    const bg = backdrop(el);
-    if (!bg) { unknown++; continue; }
-    const fg = parse(cs.color);
-    const color = fg[3] < 1 ? blend(fg, bg) : fg;
     const size = parseFloat(cs.fontSize);
     const large = size >= 24 || (size >= 18.66 && Number(cs.fontWeight) >= 700);
+    const bg = backdrop(el);
+    // 压在图片或渐变上：标记出来，调用方隐藏文字后截这块的像素，按最差的一点算（pixelContrast）
+    if (!bg) { el.setAttribute("data-sm-px", large ? "3" : "4.5"); continue; }
+    const fg = parse(cs.color);
+    const color = fg[3] < 1 ? blend(fg, bg) : fg;
     const r = ratio(color, bg);
     if (r < (large ? 3 : 4.5)) lowContrast.push(t(`${sel(el)} "${el.textContent.trim().slice(0, 16)}" ${r.toFixed(2)}:1 (needs ${large ? 3 : 4.5})`, `${sel(el)}「${el.textContent.trim().slice(0, 16)}」${r.toFixed(2)}:1（需要 ${large ? 3 : 4.5}）`));
   }
   if (lowContrast.length) add("contrast", "FAIL", t(`${lowContrast.length} text elements lack contrast`, `${lowContrast.length} 处文字对比度不够`), lowContrast);
-  if (unknown) add("contrast", "WARN", t(`${unknown} text elements sit on an image or gradient; contrast cannot be computed, check the screenshots`, `${unknown} 处文字压在图片或渐变上，没法自动算对比度，请看截图`));
 
   // 圆角：只允许 0，或者整个元素就是一个圆 / 胶囊（几何图形）
   const rounded = shown.filter((el) => {
@@ -692,6 +763,9 @@ async function checkPage(b, target, opts, spec, out, baseline, saved) {
     // 对比度和原作压盖不会量到动画半途的位置。截图和滚动溢出仍按正常动效
     await b.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
     const audited = await b.evaluate(audit, { ...spec, mobile: view.mobile });
+    const px = await pixelContrast(b);
+    if (px.failed.length) audited.push({ check: "contrast", level: "FAIL", msg: t(`${px.failed.length} text elements over an image or gradient lack contrast (worst background pixel, text hidden)`, `${px.failed.length} 处压在图片或渐变上的文字对比度不够（隐藏文字后按最差的底色像素算）`), samples: px.failed.slice(0, 5) });
+    if (px.unknown) audited.push({ check: "contrast", level: "WARN", msg: t(`${px.unknown} text elements sit on an image or gradient and could not be measured; check the screenshots`, `${px.unknown} 处文字压在图片或渐变上，没法自动量，请看截图`), samples: [] });
     await b.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
     for (const f of audited) findings.push({ ...f, width: view.width });
     // 滚动途中的横向溢出：滚动驱动的镜头、视差会在页面中段把元素放大撑出视口，首屏量不到。按半屏一步滚完整页，每一步都量
