@@ -2,7 +2,7 @@
 version: alpha
 name: "构成主义 × 浮世绘"
 description: "构成主义搭骨架：倾斜 -8° 到 -15° 的对角网格；浮世绘上颜色：普鲁士蓝做主色面和 CTA。"
-x-style-mix: "constructivism+ukiyo-e" # 重新生成：node scripts/mix.mjs constructivism ukiyo-e；数据 schools.json v1
+x-style-mix: "constructivism+ukiyo-e" # 重新生成：node scripts/mix.mjs constructivism ukiyo-e --lang zh；数据 schools.json v1
 colors:
   primary: "oklch(0.42 0.11 245)" # --accent
   on-primary: "oklch(0.96 0.02 85)" # --on-accent
@@ -295,3 +295,4 @@ Negative: symmetry, rounded corners, ornament, photorealistic, neon, 3d render, 
 | 2026-11-30 | 新页面（定制服务，viki 定，见变现调研第 7、8 节）：build-site 生成 `/custom/` 和 `/en/custom/`，阅读页，文案按调研第 8 节：首屏加 6 个区块（风格方案 ¥1,200 / $300、首页落地 ¥4,800 / $1,200、流程、案例、条款、联系），每块一个标题、一句话、一个按钮；价格下一行写首批案例价（前 3 单八折，需同意作品放官网当案例；满 3 单后删 editorial 里这两行）。询价按钮都链到 GitHub Issue 模板 commission.yml（新增，自动打 commission 标签，顶部提醒 Issue 公开、别贴未公开信息）。机密资料：中文页写"下单后私信沟通"，爱发电主页建好再补链接；英文页写进 PayPal 账单备注，不提爱发电。案例区块原文案"看改版实录"那篇还没写，按钮先指向首页。入口只放页脚（导航四项在 390 已经满了）。JSON-LD 用 Service + Offer，两页互为 hreflang，进 sitemap 和 llms.txt。另加一句关注版本更新（Watch → Custom → Releases），放在中英文教程末尾和安装区；viki 定不收邮箱。阅读页正文里的按钮沿用首屏按钮样式。10 页 check 0/0（新增两页），52 个测试通过。 | 待办：爱发电链接；改版实录写好后换案例按钮 |
 | 2026-11-30 | 新页面（改版实录，viki 同意，第一个案例兼教程）：build-site 生成 `/guides/tasteux-redesign/` 和 `/en/guides/tasteux-redesign/`，阅读页，正文按本表的迭代记录、原作观察笔记和两轮用户视角评审写：极简 × 水墨被否、先看 20 件公有领域原作、A/B/C 三个方向和减法版 A、骨架和表皮分工、skill 和官网互相约束、check.mjs 验收、两轮评审的发现和改法。截图 9 张放在 `site/redesign/`（webp）：改版前 1440/390、三个方向稿（B 裁掉了底部旧安装命令）、改版后中英文 1440/390。不写私人信息、提交号和对话链接。两页互为 hreflang，进 sitemap、llms.txt 和中英首页的“从流派到网页”列表；定制服务页案例按钮改指这篇（迭代记录上一行的待办之一）。12 页 check 0/0（新增两页，已存基线），52 个测试通过。 | 待办：爱发电链接 |
 | 2026-11-30 | 英文优先（viki 定方案 B：网址不动）：所有中英页面的 hreflang x-default 改指英文页；中文页底部加“Switch to English”提示条，只在浏览器首选语言是英文时显示，链到对应英文页，可关闭并记在 localStorage，不自动跳转（不产生重定向）。提示条按外壳规则：--ink 底反相横条、--accent 顶线、--accent 实心按钮、40px 方形关闭钮、无圆角无阴影；手机上只留按钮和关闭钮，按钮拉满。README、llms.txt 改成英文在前、中文在后；AGENTS.md 语言规则同步。12 页 check 0/0（检查用的浏览器是英文，提示条在场），52 个测试通过。 | 无 |
+| 2026-11-30 | 配合 skill 英文优先（mix.mjs、style.mjs 默认 en，中文要 --lang zh；check.mjs 默认英文报告，遇到中文 DESIGN.md 仍用中文；SKILL.md 改英文、保留中文触发词）：本文件前言的重新生成命令改为 `node scripts/mix.mjs constructivism ukiyo-e --lang zh`。网站代码不用改：工作台一直显式传语言。核对：全站静态页面逐字节不变；全部 264 组中文代码提示词、生图提示词不变，中文 DESIGN.md 只有前言那行命令多了 --lang zh。12 页 check 0/0（报告仍是中文），53 个测试通过。 | 无 |
