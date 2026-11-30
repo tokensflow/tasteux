@@ -944,3 +944,12 @@ html:not(.js) .quick-install .btn { display: none; }
 .case-shot figcaption { margin-top: 10px; font-size: 13px; color: var(--muted, var(--c-muted)); }
 .case-pair { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 @media (max-width: 640px) { .case-pair { grid-template-columns: minmax(0, 1fr); } .case-pair .case-shot:last-child { max-width: 60%; } }
+/* 中文页给英文浏览器的切换提示：底部一条反相横条，不遮首屏，可关闭 */
+.lang-hint { position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 16px; padding: 10px var(--gutter, 20px); background: var(--ink); color: var(--bg); border-top: 3px solid var(--accent); font: 400 15px/1.4 "PT Sans", system-ui, sans-serif; }
+.lang-hint[hidden] { display: none; }
+.lang-hint p { margin: 0; }
+.lang-hint-go { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; background: var(--accent); color: var(--on-accent); font: 700 15px/1 Oswald, "PT Sans", sans-serif; text-transform: uppercase; letter-spacing: 0.02em; text-decoration: none; }
+.lang-hint-x { margin-left: auto; width: 40px; height: 40px; padding: 0; border: 2px solid var(--bg); background: none; color: var(--bg); font-size: 22px; line-height: 1; cursor: pointer; }
+body.has-lang-hint { padding-bottom: 64px; }
+@media (max-width: 640px) { .lang-hint { gap: 10px; font-size: 14px; } .lang-hint p { display: none; } .lang-hint-go { flex: 1; justify-content: center; } }
+@media (prefers-reduced-motion: no-preference) { .lang-hint-go { transition: transform 160ms ease-out; } .lang-hint-go:active { transform: translateY(2px); } }

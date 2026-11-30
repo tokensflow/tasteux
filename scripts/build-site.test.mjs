@@ -96,7 +96,7 @@ test("every Chinese page and its English page declare each other with hreflang a
   for (const zh of zhPages) {
     const en = `/en${zh}`;
     assert.ok(pages.includes(en), `${zh} 没有英文页 ${en}`);
-    const expected = [`hreflang="zh-CN" href="${origin}${zh}"`, `hreflang="en" href="${origin}${en}"`, `hreflang="x-default" href="${origin}${zh}"`];
+    const expected = [`hreflang="zh-CN" href="${origin}${zh}"`, `hreflang="en" href="${origin}${en}"`, `hreflang="x-default" href="${origin}${en}"`];
     for (const [url, lang, locale] of [[zh, "zh-CN", "zh_CN"], [en, "en", "en_US"]]) {
       const html = await fs.readFile(pageFile(url), "utf8");
       for (const link of expected) assert.ok(html.includes(`<link rel="alternate" ${link}>`), `${url} 缺少 ${link}`);

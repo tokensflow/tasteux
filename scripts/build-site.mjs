@@ -22,8 +22,8 @@ const PRIVACY = "/privacy/";
 const ABOUT = "/about/";
 const CUSTOM = "/custom/";
 const EN = "/en/";
-// 中英页面两两互为 hreflang 备选，x-default 指中文页。
-const hreflangPair = (zh, en) => `<link rel="alternate" hreflang="zh-CN" href="${ORIGIN}${zh}">\n  <link rel="alternate" hreflang="en" href="${ORIGIN}${en}">\n  <link rel="alternate" hreflang="x-default" href="${ORIGIN}${zh}">`;
+// 中英页面两两互为 hreflang 备选，x-default 指英文页（英文优先，网址不动）。
+const hreflangPair = (zh, en) => `<link rel="alternate" hreflang="zh-CN" href="${ORIGIN}${zh}">\n  <link rel="alternate" hreflang="en" href="${ORIGIN}${en}">\n  <link rel="alternate" hreflang="x-default" href="${ORIGIN}${en}">`;
 const hreflang = hreflangPair(HOME, EN);
 const GUIDE_TITLE = "如何把艺术流派变成网页设计与 AI 提示词";
 // Google AdSense 发布商 ID（ca-pub-…）。留空则不输出广告代码和 ads.txt。
@@ -221,7 +221,17 @@ export async function buildSite(output) {
   await buildSkillPackages(output);
   const assets = await buildAssets(output, data);
   const adsense = ADSENSE_CLIENT ? `  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>\n</head>` : "</head>";
+  // 中文页底部的“Switch to English”提示：只在浏览器首选语言是英文时显示，可关闭并记住；不自动跳转，不产生重定向。
+  const langHint = (html) => {
+    const en = html.match(/hreflang="en" href="https:\/\/tasteux\.com([^"]+)"/)?.[1];
+    if (!html.includes('<html lang="zh-CN"') || !en) return html;
+    const hint = `<aside class="lang-hint" id="lang-hint" lang="en" aria-label="Language" hidden><p>This page is in Chinese.</p><a class="lang-hint-go" href="${en}" hreflang="en">Switch to English</a><button class="lang-hint-x" type="button" aria-label="Dismiss">×</button></aside>
+  <script>(function () { var k = "tasteux-lang-hint", b = document.getElementById("lang-hint"); try { if (localStorage.getItem(k) === "off") return; } catch (e) {} var l = (navigator.languages && navigator.languages[0]) || navigator.language || ""; if (!/^en/i.test(l)) return; b.hidden = false; document.body.classList.add("has-lang-hint"); b.querySelector("button").onclick = function () { b.hidden = true; document.body.classList.remove("has-lang-hint"); try { localStorage.setItem(k, "off"); } catch (e) {} }; })();</script>
+</body>`;
+    return html.replace("</body>", hint);
+  };
   const publish = (file, html) => {
+    html = langHint(html);
     const footerAd = adSlotMarkup(ADSENSE_CLIENT, AD_SLOTS.footer, html.includes('<html lang="en"'));
     return fs.writeFile(file, versionPage(html, assets).replace("</head>", adsense).replace('<footer class="colophon">', `${footerAd}<footer class="colophon">`));
   };
@@ -362,11 +372,13 @@ export async function buildSite(output) {
   const pages = [HOME, EN, ...FEATURED_IDS.map(schoolPath), GUIDE, REDESIGN, ABOUT, PRIVACY, CUSTOM, ...FEATURED_IDS.map(EN_PATHS.school), EN_PATHS.guide, EN_PATHS.redesign, EN_PATHS.about, EN_PATHS.privacy, EN_PATHS.custom];
   const lastmod = contentDate();
   await fs.writeFile(path.join(output, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((url) => `  <url><loc>${ORIGIN}${url}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ""}</url>`).join("\n")}\n</urlset>\n`);
-  await fs.writeFile(path.join(output, "llms.txt"), `# Style Mix（流派混合）by tasteux
+  await fs.writeFile(path.join(output, "llms.txt"), `# Style Mix by tasteux（流派混合）
 
-> 把两个艺术流派混成一套网页风格：一个管骨架（布局、字体、动效），一个管表皮（配色、质感、母题），每一项只归一个流派管，规则固定，同一组合每次结果一样。输出 DESIGN.md、代码提示词和网页插图用的生图提示词。也是一个 Agent Skill：\`npx skills add tokensflow/tasteux\`。
+> Mix two art movements into one web design system: one movement owns the structure (layout, type, motion), the other the surface (color, texture, motifs). Every decision belongs to one movement, nothing is averaged, and the same pair gives the same result every time. Outputs a DESIGN.md, a coding prompt and an image prompt for page illustrations. Also an agent skill: \`npx skills add tokensflow/tasteux\`.
+>
+> 把两个艺术流派混成一套网页风格：一个管骨架（布局、字体、动效），一个管表皮（配色、质感、母题），规则固定，同一组合每次结果一样。中文版在网站根目录。
 
-共 ${data.schools.length} 个流派，其中 ${data.schools.filter(isStructure).length} 个能当骨架。网站：${ORIGIN}${HOME}
+${data.schools.length} movements, ${data.schools.filter(isStructure).length} of which can be the structure. English site: ${ORIGIN}${EN} · 中文：${ORIGIN}${HOME}
 
 ## English
 - [Style Mix in English](${ORIGIN}${EN}): interactive mixer for pairing movement structure and surface, 24-movement catalog, and agent skill setup
@@ -378,12 +390,12 @@ ${FEATURED_IDS.map((id) => `- [${byId[id].en} web design](${ORIGIN}${EN_PATHS.sc
 - [Commissions](${ORIGIN}${EN_PATHS.custom}): a style brief ($300) or a finished homepage ($1,200) from two art movements; inquiries via GitHub Issues
 
 ## Skill
-- [SKILL.md](${ORIGIN}/skill/SKILL.md): 技能入口和工作流程
-- [mixing.md](${ORIGIN}/skill/references/mixing.md): 骨架和表皮怎么分工
-- [format.md](${ORIGIN}/skill/references/format.md): DESIGN.md 的格式
-- [schools.json](${ORIGIN}/skill/schools.json): 全部流派的颜色、字体、规则和原作出处
+- [SKILL.md](${ORIGIN}/skill/SKILL.md): skill entry point and workflow
+- [mixing.md](${ORIGIN}/skill/references/mixing.md): how structure and surface split the work (in Chinese)
+- [format.md](${ORIGIN}/skill/references/format.md): DESIGN.md format
+- [schools.json](${ORIGIN}/skill/schools.json): colors, type, rules and public-domain originals for every movement (bilingual)
 
-## 教程
+## 中文 · 教程
 - [${GUIDE_TITLE}](${ORIGIN}${GUIDE})
 - [tasteux.com 改版实录](${ORIGIN}${REDESIGN}): 从极简 × 水墨到构成主义 × 浮世绘，三个方向、骨架和表皮分工、check.mjs 验收和两轮评审
 
