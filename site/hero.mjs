@@ -1,20 +1,24 @@
 import { esc } from "./catalog.mjs";
 import { imageMarkup } from "./images.mjs";
+import { UI } from "./i18n.mjs";
 
 export const HERO_SLIDES = [
-  { s: "bauhaus", f: "fauvism", title: ["包豪斯定网格，", "野兽派给颜色。"], description: "版面按包豪斯的几何模块分栏，颜色换成野兽派的朱红、翠绿和钴蓝。排版规整，色块更大胆。", mood: "模块与纯色" },
-  { s: "minimalism", f: "ukiyo-e", title: ["大面积留白，", "只放一张木版画。"], description: "极简骨架只留单栏和一个强调色，主视觉用浮世绘的平涂套色、细黑轮廓与浪纹。", mood: "留白与木版画" },
-  { s: "art-deco", f: "dunhuang", title: ["中轴对称的双线框，", "填上土红与石青。"], description: "装饰艺术的细线框沿中轴展开，颜色取敦煌壁画的土红、石青和赭黄，壁面斑驳被骨架调淡。", mood: "中轴与矿物色" },
-  { s: "memphis", f: "fauvism", title: ["错位的几何块，", "加一层硬投影。"], description: "孟菲斯负责错位排列和硬投影，野兽派提供撞色底和粗笔触插图，适合市集、演出等活动主视觉。", mood: "错位与硬投影" },
+  { s: "bauhaus", f: "fauvism", title: ["包豪斯定网格，", "野兽派给颜色。"], description: "版面按包豪斯的几何模块分栏，颜色换成野兽派的朱红、翠绿和钴蓝。排版规整，色块更大胆。", mood: "模块与纯色", en: { title: ["Bauhaus sets the grid,", "Fauvism brings the color."], description: "Columns follow Bauhaus's geometric modules, painted in Fauvism's vermilion, emerald and cobalt. A tidy layout with bolder blocks of color.", mood: "Modules and pure color" } },
+  { s: "minimalism", f: "ukiyo-e", title: ["大面积留白，", "只放一张木版画。"], description: "极简骨架只留单栏和一个强调色，主视觉用浮世绘的平涂套色、细黑轮廓与浪纹。", mood: "留白与木版画", en: { title: ["Wide open space,", "one woodblock print."], description: "The Minimalism skeleton keeps one column and one accent; the hero is Ukiyo-e flat color, fine black outlines and waves.", mood: "Space and woodblock" } },
+  { s: "art-deco", f: "dunhuang", title: ["中轴对称的双线框，", "填上土红与石青。"], description: "装饰艺术的细线框沿中轴展开，颜色取敦煌壁画的土红、石青和赭黄，壁面斑驳被骨架调淡。", mood: "中轴与矿物色", en: { title: ["Double frames on a central axis,", "filled with earth red and azurite."], description: "Art Deco's fine frames run down the axis; color comes from the Dunhuang murals, with the weathered wall toned down by the skeleton.", mood: "Axis and mineral color" } },
+  { s: "memphis", f: "fauvism", title: ["错位的几何块，", "加一层硬投影。"], description: "孟菲斯负责错位排列和硬投影，野兽派提供撞色底和粗笔触插图，适合市集、演出等活动主视觉。", mood: "错位与硬投影", en: { title: ["Offset geometric blocks,", "with a hard shadow."], description: "Memphis handles the offsets and hard shadows; Fauvism brings clashing grounds and rough-brush art. Made for markets, gigs and events.", mood: "Offsets and hard shadows" } },
 ];
 
-export function heroMarkup(schools, imageBase) {
+// schools 已经是目标语言的视图；lang 决定固定文字和每组轮播的文案。
+export function heroMarkup(schools, imageBase, lang = "zh") {
+  const L = UI[lang];
+  const copy = (slide) => (lang === "en" ? slide.en : slide);
   const byId = Object.fromEntries(schools.map((s) => [s.id, s]));
   const names = [];
   const slides = HERO_SLIDES.map((slide, i) => {
     const S = byId[slide.s];
     const F = byId[slide.f];
-    if (!S?.roles.includes("structure") || !F) throw new Error(`无效轮播组合：${slide.s} + ${slide.f}`);
+    if (!S?.roles.includes("structure") || !F) throw new Error(L.badSlide(slide.s, slide.f));
     const name = `${S.name} × ${F.name}`;
     names.push(name);
     const st = S.structure;
@@ -25,13 +29,13 @@ export function heroMarkup(schools, imageBase) {
     vars.push(`--font-display:"${st.type.display.family}",${st.type.zh}`, `--font-body:"${st.type.body.family}",${st.type.zh}`, `--display-weight:${st.type.display.weight}`, `--display-tracking:${st.type.display.tracking}`, `--display-transform:${st.type.display.transform}`, `--tex-level:${level}`);
     let visual = imageMarkup(F.id, { imageBase, sizes, loading: i ? "lazy" : "eager", priority: i ? "low" : "high" });
     if (i) visual = visual.replace(/\b(src|srcset)=/g, "data-$1=");
-    return `<article class="hero-slide" id="hero-slide-${i + 1}"${i ? " hidden" : ""} role="group" aria-roledescription="幻灯片" aria-label="${i + 1} / ${HERO_SLIDES.length}：${esc(name)}" data-s="${S.id}" data-f="${F.id}" style="${esc(vars.join(";"))}">
-      <div class="hero-copy"><p class="hero-mix"><span>${String(i + 1).padStart(2, "0")}</span> ${esc(name)}</p><h2>${slide.title.map((line) => `<span>${esc(line)}</span>`).join("")}</h2><p class="hero-description">${esc(slide.description)}</p><a class="hero-cta" href="#mix=${S.id}+${F.id}" data-hero-mix>试试这组风格 <span aria-hidden="true">↗</span></a><p class="hero-roles">骨架 / ${esc(S.name)}<br>表皮 / ${esc(F.name)}</p></div>
-      <div class="hero-poster pv" data-structure="${S.id}" data-texture="${level ? F.texture.kind : "none"}" aria-hidden="true"><div class="pv-tex"></div><div class="hero-poster-content"><span class="hero-poster-meta">流派混合 / 风格实验 ${String(i + 1).padStart(2, "0")}</span><span class="hero-wordmark" lang="en"><span>Style</span><span>Mix<span class="hero-period">.</span></span></span><figure class="hero-art">${visual}</figure><div class="hero-shapes"><i></i><i></i><i></i></div><div class="hero-poster-foot"><span>${esc(slide.mood)}</span><span>${schools.filter((s) => s.roles.includes("structure")).length} 副骨架 × ${schools.length} 层表皮</span></div></div></div>
+    return `<article class="hero-slide" id="hero-slide-${i + 1}"${i ? " hidden" : ""} role="group" aria-roledescription="${L.slide}" aria-label="${i + 1} / ${HERO_SLIDES.length}${lang === "en" ? ": " : "："}${esc(name)}" data-s="${S.id}" data-f="${F.id}" style="${esc(vars.join(";"))}">
+      <div class="hero-copy"><p class="hero-mix"><span>${String(i + 1).padStart(2, "0")}</span> ${esc(name)}</p><h2>${copy(slide).title.map((line) => `<span>${esc(line)}</span>`).join("")}</h2><p class="hero-description">${esc(copy(slide).description)}</p><a class="hero-cta" href="#mix=${S.id}+${F.id}" data-hero-mix>${L.tryPair} <span aria-hidden="true">↗</span></a><p class="hero-roles">${L.skeleton} / ${esc(S.name)}<br>${L.skin} / ${esc(F.name)}</p></div>
+      <div class="hero-poster pv" data-structure="${S.id}" data-texture="${level ? F.texture.kind : "none"}" aria-hidden="true"><div class="pv-tex"></div><div class="hero-poster-content"><span class="hero-poster-meta">${L.posterMeta(String(i + 1).padStart(2, "0"))}</span><span class="hero-wordmark" lang="en"><span>Style</span><span>Mix<span class="hero-period">.</span></span></span><figure class="hero-art">${visual}</figure><div class="hero-shapes"><i></i><i></i><i></i></div><div class="hero-poster-foot"><span>${esc(copy(slide).mood)}</span><span>${L.posterCount(schools.filter((s) => s.roles.includes("structure")).length, schools.length)}</span></div></div></div>
     </article>`;
   }).join("");
   const mixes = HERO_SLIDES.map((slide, i) => `<a href="#mix=${slide.s}+${slide.f}">${esc(names[i])}</a>`).join("");
-  return `<div class="hero-slides" id="hero-slides">${slides}</div><div class="hero-controls" hidden><button type="button" class="hero-rotation" data-hero-rotation aria-controls="hero-slides">自动播放</button><div class="hero-pickers" role="group" aria-label="选择风格示例">${names.map((name, i) => `<button type="button" data-hero-picker aria-controls="hero-slide-${i + 1}" aria-label="查看第 ${i + 1} 张：${esc(name)}" aria-pressed="${i === 0}"><span>${String(i + 1).padStart(2, "0")}</span><span>${esc(HERO_SLIDES[i].mood)}</span></button>`).join("")}</div><div class="hero-arrows"><button type="button" data-hero-prev aria-label="上一张风格示例" aria-controls="hero-slides">←</button><button type="button" data-hero-next aria-label="下一张风格示例" aria-controls="hero-slides">→</button></div></div><p class="hero-status" aria-live="polite" aria-atomic="true"></p><nav class="hero-combinations" aria-label="精选风格组合"><span>精选组合</span>${mixes}</nav><p class="hero-disclaimer">四组示例都由 Style Mix 按同一套规则生成。插图为 AI 生成的风格示意。</p>`;
+  return `<div class="hero-slides" id="hero-slides">${slides}</div><div class="hero-controls" hidden><button type="button" class="hero-rotation" data-hero-rotation aria-controls="hero-slides">${L.autoplay}</button><div class="hero-pickers" role="group" aria-label="${L.pickExample}">${names.map((name, i) => `<button type="button" data-hero-picker aria-controls="hero-slide-${i + 1}" aria-label="${esc(L.showSlide(i + 1, name))}" aria-pressed="${i === 0}"><span>${String(i + 1).padStart(2, "0")}</span><span>${esc(copy(HERO_SLIDES[i]).mood)}</span></button>`).join("")}</div><div class="hero-arrows"><button type="button" data-hero-prev aria-label="${L.prevExample}" aria-controls="hero-slides">←</button><button type="button" data-hero-next aria-label="${L.nextExample}" aria-controls="hero-slides">→</button></div></div><p class="hero-status" aria-live="polite" aria-atomic="true"></p><nav class="hero-combinations" aria-label="${L.featured}"><span>${L.featuredShort}</span>${mixes}</nav><p class="hero-disclaimer">${L.heroDisclaimer}</p>`;
 }
 
 export function enhanceHero(root, options = {}) {
@@ -42,6 +46,7 @@ export function enhanceHero(root, options = {}) {
   const rotation = root.querySelector("[data-hero-rotation]");
   const status = root.querySelector(".hero-status");
   const doc = root.ownerDocument;
+  const L = UI[options.lang ?? "zh"];
   const media = options.media ?? matchMedia("(prefers-reduced-motion: reduce)");
   const clock = options.clock ?? globalThis;
   let index = 0;
@@ -56,7 +61,7 @@ export function enhanceHero(root, options = {}) {
     root.dataset.rotation = running ? "playing" : "paused";
     status.setAttribute("aria-live", wanted ? "off" : "polite");
     rotation.disabled = media.matches;
-    rotation.textContent = media.matches ? "已减少动态效果" : wanted ? "暂停播放" : "自动播放";
+    rotation.textContent = media.matches ? L.reducedMotion : wanted ? L.pause : L.autoplay;
     if (running) timer = clock.setTimeout(() => show(index + 1), 6500);
   };
   const show = (next) => {
@@ -71,7 +76,7 @@ export function enhanceHero(root, options = {}) {
   };
   const manual = (next) => { wanted = false; show(next); };
   root.dataset.enhanced = "true";
-  root.setAttribute("aria-roledescription", "轮播");
+  root.setAttribute("aria-roledescription", L.carousel);
   root.querySelector(".hero-controls").hidden = false;
   root.querySelector("[data-hero-prev]").addEventListener("click", () => manual(index - 1));
   root.querySelector("[data-hero-next]").addEventListener("click", () => manual(index + 1));

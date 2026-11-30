@@ -11,6 +11,76 @@ export const EN_PATHS = {
   school: (id) => `/en/schools/${id}/`,
 };
 
+// 首页模板（site/index.html）的英文文案：[中文原文, 英文]，构建英文首页时逐段替换。
+export const HOME_EN = [
+  ["跳到混合工作台", "Skip to the mixer"],
+  ['<nav aria-label="页面">', '<nav aria-label="Pages">'],
+  ['<a href="#workbench">混合</a>', '<a href="#workbench">Mix</a>'],
+  ['<a href="#plates">图鉴</a>', '<a href="#plates">Catalogue</a>'],
+  ['<a href="#install">安装</a>', '<a href="#install">Install</a>'],
+  ['<a href="en/" hreflang="en" lang="en">EN</a>', '<a href="/" hreflang="zh-CN" lang="zh-CN">中文</a>'],
+  ["<p>网页设计风格与 AI 提示词生成器</p>", "<p>Web design style &amp; AI prompt generator</p>"],
+  ["<span>把两个艺术流派，</span><span>混成一套网页风格。</span>", "<span>Two art movements,</span><span>one web design system.</span>"],
+  ["一个流派当骨架，管排版、字体和动效；另一个当表皮，管配色、质感和母题。规则写死，不取平均，同一组合每次结果一样。", "One movement is the skeleton: layout, type and motion. The other is the skin: color, texture and motifs. Fixed rules, no averaging, so the same pair gives the same result every time."],
+  ["葛饰北斋《神奈川冲浪里》：普鲁士蓝的巨浪卷向三艘小船，远处是富士山", "Katsushika Hokusai, Under the Wave off Kanagawa: a Prussian-blue wave curls over three boats, Mount Fuji in the distance"],
+  ['葛饰北斋《神奈川冲浪里》，约 1830–33 年，木版画。<a href="https://www.artic.edu/artworks/24645">芝加哥艺术博物馆藏</a>，CC0。', 'Katsushika Hokusai, <cite>Under the Wave off Kanagawa</cite>, c. 1830–33, woodblock print. <a href="https://www.artic.edu/artworks/24645">Art Institute of Chicago</a>, CC0.'],
+  ["去混合你的风格", "Mix your own style"],
+  ["先选骨架定排版，再选表皮定颜色", "Pick a skeleton for the layout, then a skin for the color"],
+  ["<b>骨架</b>决定排版、字体和动效；<b>表皮</b>决定配色、质感和画面。", "The <b>skeleton</b> sets layout, type and motion; the <b>skin</b> sets color, texture and imagery."],
+  ['实时预览，导出代码提示词、生图提示词、DESIGN.md 和示例 HTML。<a href="guides/art-movement-web-design/">第一次使用？看教程 →</a>', `Live preview; exports a coding prompt, an image prompt, DESIGN.md and a sample HTML page. <a href="${EN_PATHS.guide}">First time? Read the guide →</a>`],
+  ["工作台需要 JavaScript；下方图鉴、流派用法和使用教程无需 JavaScript 也能阅读。", "The mixer needs JavaScript; the catalogue, movement pages and guide below work without it."],
+  ["<h2>预览 <span>一家独立书店的首页</span></h2>", "<h2>Preview <span>an independent bookshop's homepage</span></h2>"],
+  [">对比本次改动<", ">Compare with last change<"],
+  ["这次变了什么", "What changed"],
+  ["认识这两个流派 ↓", "Meet the two movements ↓"],
+  [">认识这两个流派<", ">Meet the two movements<"],
+  ["</span>选骨架</h3>", "</span>Pick a skeleton</h3>"],
+  ["定排版、字体、动效", "layout, type, motion"],
+  ["</span>选表皮</h3>", "</span>Pick a skin</h3>"],
+  ["定配色、质感、画面", "color, texture, imagery"],
+  ['aria-label="跳到分组"', 'aria-label="Jump to a group"'],
+  ["</span>复制提示词，下载文件</h3>", "</span>Copy the prompt, download files</h3>"],
+  ['aria-label="提示词用途"', 'aria-label="Prompt type"'],
+  [">写代码用<", ">For code<"],
+  [">生图用<", ">For images<"],
+  [">复制<", ">Copy<"],
+  ["贴给 Claude、Cursor、v0", "Paste into Claude, Cursor or v0"],
+  ['贴给 Midjourney、GPT-Image、Stable Diffusion · <span lang="en">English</span>', "Paste into Midjourney, GPT-Image or Stable Diffusion"],
+  ["<span>画面主题</span>", "<span>Subject</span>"],
+  [">下载文件<", ">Downloads<"],
+  ["下载书店示例 .html", "Download the bookshop sample .html"],
+  ["下载 DESIGN.md", "Download DESIGN.md"],
+  ["示例页是独立的 HTML 文件，主视觉已内嵌，可以直接打开或改。字体从 Google Fonts 联网加载，离线时会用系统字体。", "The sample is a single HTML file with the hero image embedded; open it or edit it as is. Fonts load from Google Fonts and fall back to system fonts offline."],
+  ["或者把整套规则装进 Agent →", "Or install the whole rule set in your agent →"],
+  ["骨架和表皮互换", "Swap skeleton and skin"],
+  ["随机一组", "Random pair"],
+  ["每张图版讲清一个画派：年代、主张、颜色和质感。看中哪个，点“用作骨架”或“用作表皮”，回到上面的工作台。", "Each plate covers one movement: era, idea, color and texture. Found one you like? Click “Use as skeleton” or “Use as skin” to send it to the mixer above."],
+  ["这些画派自带一套版面语法：网格怎么分，标题放哪，元素朝哪个方向倾斜。图鉴预览是它们的纯粹形态，骨架和表皮都用自己的。", "These movements bring their own page grammar: how the grid divides, where headings go, which way things lean. The previews show them in pure form, as both skeleton and skin."],
+  ["这些画派的力量在颜色、笔触和画面题材上，没有可以照搬的版面结构，所以要借别人的骨架。色块从左到右是面板色、主色、两个辅色和文字色。", "Their strength is color, brushwork and subject matter, with no layout to borrow, so they wear someone else's skeleton. The swatches, left to right: panel, main color, two accents and text."],
+  ["从流派到网页", "From movement to web page"],
+  ["不只认识画派，也看它们怎样变成布局、配色和可执行的提示词。主视觉是 AI 生成的风格示意，不是历史作品的复制。", "How each movement turns into layout, color and a prompt you can run. Hero images are AI-generated style sketches, not copies of historical works."],
+  ["安装：把整套规则装进 Agent", "Install: put the whole rule set in your agent"],
+  ["提供 Pi、Claude Code 和 Codex 版本，共用标准 SKILL.md、24 个流派的数据与混合规则。装好后可以在 Agent 里直接生成 DESIGN.md、代码和生图提示词；技能本身不需要额外 API key。", "Versions for Pi, Claude Code and Codex share one standard SKILL.md, the data for all 24 movements and the mixing rules. Once installed, your agent writes DESIGN.md, code and image prompts directly, in the language you ask in. The skill needs no API key."],
+  ["<h3>一行安装</h3>", "<h3>One-line install</h3>"],
+  ["已装 Node 的话，在终端运行下面这行。skills 命令行会找到本机的 Claude Code、Codex 等 Agent，按提示选择装到哪里。", "With Node installed, run this in a terminal. The skills CLI finds Claude Code, Codex and other agents on your machine and asks where to install."],
+  ["<span>终端</span>", "<span>Terminal</span>"],
+  ['没有 Node：<a class="btn btn-sm" href="/skill/downloads/style-mix.zip" download="style-mix.zip">下载技能包 .zip</a>，解压后把 <code>style-mix</code> 文件夹放进 Agent 的 skills 目录。', 'No Node? <a class="btn btn-sm" href="/skill/downloads/style-mix.zip" download="style-mix.zip">Download the skill .zip</a>, unzip it and put the <code>style-mix</code> folder in your agent\'s skills directory.'],
+  ["装好以后这样说", "Then ask for things like"],
+  ["用包豪斯 × 野兽派给我的咖啡店做一个落地页", "Make a landing page for my café as Bauhaus × Fauvism"],
+  ["敦煌壁画风格，生图提示词：一只猫蹲在屋顶上", "Dunhuang Murals style, image prompt: a cat sitting on a rooftop"],
+  ["至上主义 × 青绿山水，只要 DESIGN.md", "Suprematism × Blue-Green Landscape, just the DESIGN.md"],
+  ["风格派的骨架，配点彩派的颜色，改一下现在这个设置页", "Restyle this settings page with a De Stijl skeleton and Pointillist colors"],
+  ["高级：按 Agent 下载、终端脚本、单独文件", "Advanced: per-agent downloads, shell script, single files"],
+  ["三个下载包内容相同，安装目录和调用方式不同；只需安装你使用的版本。下方命令适用于 macOS / Linux，遇到已有技能目录会停止，不覆盖你的修改。", "The packages have the same contents and differ only in install folder and how you call the skill; install the one you use. The command below is for macOS / Linux and stops if the skill folder already exists, so it never overwrites your changes."],
+  ['aria-label="安装位置"', 'aria-label="Install location"'],
+  ["下载当前版本 .zip", "Download this version .zip"],
+  ["单独下载：", "Single files:"],
+  ['<span><b>tasteux</b> 出品 · 流派混合 <em lang="en">Style Mix</em></span>', "<span>Style Mix by <b>tasteux</b></span>"],
+  ["数据：skill/schools.json", "Data: skill/schools.json"],
+  ['<a href="about/">关于</a>', `<a href="${EN_PATHS.about}">About</a>`],
+  ['<a href="privacy/">隐私政策</a>', `<a href="${EN_PATHS.privacy}">Privacy</a>`],
+];
+
 // 示例书店页（#pv-tpl）的英文文案，用在英文流派页的网页预览里。
 export const SAMPLE_EN = [
   ["新书", "New"], ["活动", "Events"], ["会员", "Members"],
@@ -137,7 +207,7 @@ export function enGuideBody(byId) {
   return `<article lang="en">
     <header class="article-head"><p class="article-kicker">Guide · web design and AI prompts</p><h1>How to turn an art movement into a web design and AI prompts</h1><p class="article-lede">Pick a skeleton for the layout, then a skin for the color. Check in the comparison preview that each does its own job, then hand the rules to your coding or image tool.</p><a class="btn" href="/#mix=bauhaus+fauvism" hreflang="zh-CN">Start with Bauhaus × Fauvism</a></header>
     <div class="article-body">
-      <section><h2>What the tool does</h2><p>Style Mix turns the traits of art movements into web design rules. The mixer runs entirely in your browser and calls no model; you paste the results into Claude Code, Cursor, v0 or an image generator.</p><p>The skeleton owns layout, type, corners, borders, shadows and motion. The skin owns the palette, texture, motifs and the medium of the illustrations. Each dimension belongs to one side only; the two styles are never averaged.</p><p>The mixer's interface, and the coding prompt and DESIGN.md it exports, are in Chinese for now; the image prompt is in English. If you work in English, <a href="${EN_PATHS.home}#install">install the skill</a> and your agent will write the same rules in English.</p></section>
+      <section><h2>What the tool does</h2><p>Style Mix turns the traits of art movements into web design rules. The mixer runs entirely in your browser and calls no model; you paste the results into Claude Code, Cursor, v0 or an image generator.</p><p>The skeleton owns layout, type, corners, borders, shadows and motion. The skin owns the palette, texture, motifs and the medium of the illustrations. Each dimension belongs to one side only; the two styles are never averaged.</p><p>The <a href="${EN_PATHS.home}">mixer</a> works in English: its interface, the coding prompt, the image prompt and the DESIGN.md it exports. If you'd rather stay in your editor, <a href="${EN_PATHS.home}#install">install the skill</a> and your agent writes the same rules.</p></section>
       <section><h2>1. Pick a skeleton: how content is arranged</h2><p>In the <a href="/#workbench" hreflang="zh-CN">mixer</a>, compare the black-and-white wireframes: grid, diagonal, axis or modules. Ignore color for now. Is your page a short brand story, an event landing page, or something that needs clear grouping?</p><p>${school("bauhaus")} organises content in modules, ${school("memphis")} is offset and playful, ${school("art-deco")} works with a central axis and layers. A skeleton here describes web design rules, not a whole chapter of art history.</p></section>
       <section><h2>2. Pick a skin: color and imagery</h2><p>Choose color, brushwork and subject from the image cards. ${school("fauvism")} lets color carry emotion, ${school("ukiyo-e")} brings woodblock printing, ${school("dunhuang", "Dunhuang murals")} bring mineral pigment and weathered walls.</p><p>Ukiyo-e and Fauvism are skin only in this tool: they have no web layout of their own. To use one alone, borrow the Minimalism skeleton; “Ukiyo-e × Fauvism” is not two interchangeable skeletons. Dunhuang works both ways: as a skeleton it is a stack of full-width bands, as a skin it only gives color and texture.</p></section>
       <section><h2>3. Open the comparison and check which layer changed</h2><p>Change one side at a time, then open the comparison. Swapping the skeleton should change layout and type; swapping the skin should change palette and hero image while the skeleton's layout rules stay.</p><p>The skeleton limits some color and texture: only its first accentSlots accent colors are used, and texture strength is the smaller of the skin's level and the skeleton's textureCap. A strong skin can come out softer.</p></section>
@@ -171,7 +241,7 @@ export function enPrivacyBody() {
       <section><h2>The mixer uploads nothing</h2><p>Picking a skeleton and a skin, and generating prompts and DESIGN.md, all happen in your browser. Nothing calls a model or goes to our server. A shared mix is written after the <code>#</code> in the URL, and that part is never sent with the request.</p><p>The site itself sets no cookies, uses no localStorage and has no visitor analytics. When you press copy, the browser only writes text to your clipboard.</p></section>
       <section><h2>Hosting: Cloudflare</h2><p>The site is hosted on Cloudflare. As with any website, each request shows Cloudflare your IP address, browser identifier and the URL, so it can deliver and cache pages and block attacks. See the <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy policy</a>.</p></section>
       <section><h2>Fonts: Google Fonts</h2><p>Fonts for the pages and previews load from Google Fonts. Your browser requests the files from Google's servers directly, so Google sees your IP address. See the <a href="https://policies.google.com/privacy">Google privacy policy</a>.</p></section>
-      <section id="ads"><h2>Ads: Google AdSense</h2><p>The site shows Google AdSense ads to cover its costs; the tool and the skill are free. Ads appear only in fixed places (the middle of the catalogue on the Chinese homepage and above the footer), each labelled “Advertisement”; the first screen and the mixer carry no ads. Every page loads Google's ad script (<code>adsbygoogle.js</code>). Google and its partners may use cookies and similar technology to show ads based on your visits to this and other sites, and to count impressions and clicks. Google processes this data; we can't see your individual records.</p><p>You can turn off personalised ads in <a href="https://adssettings.google.com/">Google Ad Settings</a>, or opt out of third-party vendors' personalised-ad cookies at <a href="https://www.aboutads.info/choices/">aboutads.info</a>. How Google uses data from partner sites is explained on <a href="https://policies.google.com/technologies/partner-sites">this page</a>.</p><p>Visitors from the European Economic Area, the UK and Switzerland first see a Google-certified consent message and choose whether to allow personalised ads; without consent only non-personalised or limited ads are shown. To change your mind later: once the consent message has loaded, a “Change ad consent” button appears below; you can also clear tasteux.com's cookies in your browser and you'll be asked again on your next visit.</p><p><button class="btn" type="button" id="ad-consent" hidden>Change ad consent</button></p><script>(function () { var b = document.getElementById("ad-consent"); window.googlefc = window.googlefc || {}; window.googlefc.callbackQueue = window.googlefc.callbackQueue || []; window.googlefc.callbackQueue.push({ CONSENT_API_READY: function () { b.hidden = false; b.onclick = function () { window.googlefc.showRevocationMessage(); }; } }); })();</script></section>
+      <section id="ads"><h2>Ads: Google AdSense</h2><p>The site shows Google AdSense ads to cover its costs; the tool and the skill are free. Ads appear only in fixed places (the middle of the catalogue on the homepage and above the footer), each labelled “Advertisement”; the first screen and the mixer carry no ads. Every page loads Google's ad script (<code>adsbygoogle.js</code>). Google and its partners may use cookies and similar technology to show ads based on your visits to this and other sites, and to count impressions and clicks. Google processes this data; we can't see your individual records.</p><p>You can turn off personalised ads in <a href="https://adssettings.google.com/">Google Ad Settings</a>, or opt out of third-party vendors' personalised-ad cookies at <a href="https://www.aboutads.info/choices/">aboutads.info</a>. How Google uses data from partner sites is explained on <a href="https://policies.google.com/technologies/partner-sites">this page</a>.</p><p>Visitors from the European Economic Area, the UK and Switzerland first see a Google-certified consent message and choose whether to allow personalised ads; without consent only non-personalised or limited ads are shown. To change your mind later: once the consent message has loaded, a “Change ad consent” button appears below; you can also clear tasteux.com's cookies in your browser and you'll be asked again on your next visit.</p><p><button class="btn" type="button" id="ad-consent" hidden>Change ad consent</button></p><script>(function () { var b = document.getElementById("ad-consent"); window.googlefc = window.googlefc || {}; window.googlefc.callbackQueue = window.googlefc.callbackQueue || []; window.googlefc.callbackQueue.push({ CONSENT_API_READY: function () { b.hidden = false; b.onclick = function () { window.googlefc.showRevocationMessage(); }; } }); })();</script></section>
       <section><h2>Installing the skill</h2><p>With <code>npx skills add</code>, files download from GitHub; with curl or the ZIP, they download from this site and leave only the Cloudflare request records described above. Once installed, the skill runs on your own computer and never sends us your project or conversations.</p></section>
       <section><h2>Images</h2><p>The originals on the homepage and in the catalogue are public-domain works stored on this site, not loaded from museum websites. Collection links in captions only open when you click them.</p></section>
       <section id="contact"><h2>Contact</h2><p>For questions about this policy or your data, please open a <a href="${ISSUES}">GitHub issue</a>. The site is maintained by <a href="${EN_PATHS.about}">tokensflow</a>. We don't take contact by email.</p></section>

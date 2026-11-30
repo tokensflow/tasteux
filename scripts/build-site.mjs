@@ -3,7 +3,7 @@ import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { FEATURED_IDS, esc, plateMarkup, structurePickerMarkup, surfacePickerMarkup, groupPickerMarkup } from "../site/catalog.mjs";
-import { schoolNotes, guideBody, privacyBody, enHomeBody, aboutBody, ISSUES, REPO } from "./editorial.mjs";
+import { schoolNotes, guideBody, privacyBody, aboutBody, ISSUES, REPO } from "./editorial.mjs";
 import { imageMarkup } from "../site/images.mjs";
 import { buildAssets, versionPage } from "./assets.mjs";
 import { heroMarkup } from "../site/hero.mjs";
@@ -11,7 +11,8 @@ import { paletteVars } from "../site/palette.mjs";
 import { fontsHref } from "../site/fonts.mjs";
 import { skillVersionsMarkup } from "../site/install.mjs";
 import { buildSkillPackages } from "./skill-packages.mjs";
-import { EN_PATHS, SAMPLE_EN, GRID_EN, enSchoolNotes, enGuideBody, enAboutBody, enPrivacyBody } from "./editorial-en.mjs";
+import { EN_PATHS, SAMPLE_EN, GRID_EN, HOME_EN, enSchoolNotes, enGuideBody, enAboutBody, enPrivacyBody } from "./editorial-en.mjs";
+import { localize } from "../skill/scripts/style.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const ORIGIN = "https://tasteux.com";
@@ -89,7 +90,7 @@ function page(template, metadata, name, content) {
 <body>
   <div class="pv doc-tex" data-texture="paper" aria-hidden="true"><div class="pv-tex"></div></div>
   <a class="skip" href="#article">${en ? "Skip to content" : "跳到正文"}</a>
-  <header class="bar"><a class="brand" href="/"><b>tasteux</b><em lang="en">Style Mix</em></a><nav aria-label="${en ? "Pages" : "页面"}">${en ? `<a href="${EN_PATHS.guide}">Guide</a><a href="${EN}#install">Install</a><a href="${metadata.alt?.zh ?? HOME}" hreflang="zh-CN" lang="zh-CN">中文</a>` : `<a href="/#workbench">混合</a><a href="/#plates">图鉴</a><a href="/#install">安装</a><a href="${metadata.alt?.en ?? EN}" hreflang="en" lang="en">EN</a>`}</nav></header>
+  <header class="bar"><a class="brand" href="/"><b>tasteux</b><em lang="en">Style Mix</em></a><nav aria-label="${en ? "Pages" : "页面"}">${en ? `<a href="${EN}#workbench">Mix</a><a href="${EN}#plates">Catalogue</a><a href="${EN}#install">Install</a><a href="${metadata.alt?.zh ?? HOME}" hreflang="zh-CN" lang="zh-CN">中文</a>` : `<a href="/#workbench">混合</a><a href="/#plates">图鉴</a><a href="/#install">安装</a><a href="${metadata.alt?.en ?? EN}" hreflang="en" lang="en">EN</a>`}</nav></header>
   <main class="article-page" id="article">
     ${en ? (metadata.url === EN ? "" : `<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="${EN}">tasteux Style Mix</a><span aria-hidden="true"> / </span><span aria-current="page">${esc(name)}</span></nav>`) : `<nav class="breadcrumbs" aria-label="面包屑"><a href="/">tasteux Style Mix</a><span aria-hidden="true"> / </span><span aria-current="page">${esc(name)}</span></nav>`}
     ${content}
@@ -162,19 +163,19 @@ function enSchoolPage(template, s, byId, imageBase) {
   const structure = isStructure(s);
   const S = structure ? s : byId.minimalism;
   const url = EN_PATHS.school(s.id);
-  const mixUrl = `${HOME}#mix=${S.id}+${s.id}`;
+  const mixUrl = `${EN}#mix=${S.id}+${s.id}`;
   const title = `${s.en} web design: color, ${structure ? "layout" : "texture"} and AI prompts | tasteux Style Mix`;
   const description = `How to use ${s.en} in web design: ${structure ? "layout and type" : "color and texture"} rules, where it fits, pairs worth trying, and a prompt to start from.`;
   const colors = Object.entries(s.palette).map(([key, color]) => `<li><span class="palette-swatch" style="background:${esc(color)}" aria-hidden="true"></span><code>--${esc(key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`))}</code><code>${esc(color)}</code></li>`).join("");
   const prompt = `Design a responsive web page for ${note.subject}.\nSkeleton: ${S.en}, ${GRID_EN[S.id]}.\nHeadings in ${S.structure.type.display.family}, body in ${S.structure.type.body.family}.\nSkin: ${s.en}. ${note.color}\nTexture on the background only, strength at most ${Math.min(s.texture.level, S.structure.textureCap)}; use ${S.structure.accentSlots} accent color${S.structure.accentSlots > 1 ? "s" : ""}.\nDon't change the skeleton's layout, never put texture behind body text, keep keyboard focus visible and text contrast sufficient.`;
-  const recommendations = note.mixes.map(({ s: sid, f: fid, why }) => `<li><a href="/#mix=${sid}+${fid}" hreflang="zh-CN">${esc(byId[sid].en)} × ${esc(byId[fid].en)}</a><p>${esc(why)}</p></li>`).join("");
+  const recommendations = note.mixes.map(({ s: sid, f: fid, why }) => `<li><a href="${EN}#mix=${sid}+${fid}">${esc(byId[sid].en)} × ${esc(byId[fid].en)}</a><p>${esc(why)}</p></li>`).join("");
   const related = note.related.map((id) => `<a href="${EN_PATHS.school(id)}">${esc(byId[id].en)} in web design</a>`).join("");
   const layout = structure
     ? `<p>${esc(note.layout)}</p><dl class="article-facts"><dt>Grid</dt><dd>${esc(GRID_EN[s.id])}</dd><dt>Headings</dt><dd>${esc(s.structure.type.display.family)} · ${s.structure.type.display.weight}</dd><dt>Body</dt><dd>${esc(s.structure.type.body.family)}</dd><dt>Accent colors</dt><dd>${s.structure.accentSlots}</dd><dt>Texture cap</dt><dd>${s.structure.textureCap}</dd><dt>Motion</dt><dd>${esc(s.structure.motion.easing)} · ${esc(s.structure.motion.duration)}</dd></dl>`
     : `<p>In these rules ${esc(s.en)} is a skin only: it supplies palette, texture, motifs and the illustration medium, and decides neither layout nor type. Used alone, it borrows the Minimalism skeleton; in the mixer you can pick another.</p><p>Default skeleton: ${esc(GRID_EN.minimalism)}. Headings ${esc(S.structure.type.display.family)}, body ${esc(S.structure.type.body.family)}. This is the project's web design translation, not an art-historical classification.</p>`;
   const content = `<article lang="en">
-    <header class="article-head"><p class="article-kicker">${esc(s.en)} · ${esc(note.era)}</p><h1>${esc(s.en)} as a web style</h1><p class="article-lede">${esc(note.lede)}</p><a class="btn" href="${mixUrl}" hreflang="zh-CN">Try ${esc(s.en)} in the mixer</a></header>
-    <figure class="school-pv">${previewMarkup(template, S, s, imageBase, true)}<figcaption>Web preview: ${esc(S.en)} skeleton × ${esc(s.en)} skin, on the same sample bookshop page the mixer uses. ${structure ? `Layout, type and color all come from ${esc(s.en)}.` : `${esc(s.en)} only brings color, texture and the illustration; the layout comes from ${esc(S.en)}.`}<a href="${mixUrl}" hreflang="zh-CN">Swap the ${structure ? "skin" : "skeleton"} in the mixer</a></figcaption></figure>
+    <header class="article-head"><p class="article-kicker">${esc(s.en)} · ${esc(note.era)}</p><h1>${esc(s.en)} as a web style</h1><p class="article-lede">${esc(note.lede)}</p><a class="btn" href="${mixUrl}">Try ${esc(s.en)} in the mixer</a></header>
+    <figure class="school-pv">${previewMarkup(template, S, s, imageBase, true)}<figcaption>Web preview: ${esc(S.en)} skeleton × ${esc(s.en)} skin, on the same sample bookshop page the mixer uses. ${structure ? `Layout, type and color all come from ${esc(s.en)}.` : `${esc(s.en)} only brings color, texture and the illustration; the layout comes from ${esc(S.en)}.`}<a href="${mixUrl}">Swap the ${structure ? "skin" : "skeleton"} in the mixer</a></figcaption></figure>
     <figure class="article-visual">${imageMarkup(s.id, { imageBase, alt: `AI-generated illustration in the ${s.en} style`, sizes: "(max-width: 640px) calc(100vw - 40px), 900px" })}<figcaption>An AI-generated style sketch, not a copy of a historical work. The hero shows ${esc(s.en)}'s color, texture and motifs; the page layout comes from the skeleton.</figcaption></figure>
     <div class="article-body">
       <section><h2>Meet ${esc(s.en)}</h2><p>${esc(note.intro)}</p></section>
@@ -182,7 +183,7 @@ function enSchoolPage(template, s, byId, imageBase) {
       <section><h2>${structure ? "Layout and type on the web" : "How skin and skeleton divide the work"}</h2>${layout}</section>
       <section><h2>${esc(s.en)} color and texture</h2><p>${esc(note.color)}</p><ul class="palette-list">${colors}</ul><p>Texture: ${esc(note.texture)}. The movement's own strength is ${s.texture.level}; in a mix it takes the smaller of that and the skeleton's textureCap. Texture sits on the background only and never covers text.</p><p>The palette passes the project's contrast checks; on a real page, still check each foreground against its actual background.</p></section>
       <section><h2>Hero images and medium</h2><p>Motifs: ${esc(s.motifsEn.join(", "))}.</p><p>Use the medium description below as part of an image prompt, then add a concrete subject. The full prompt with composition and negatives is on the image tab in the mixer.</p><pre>${esc(s.medium)}</pre><p>Texture goes on the page ground; the hero gets its own box and is never a backdrop for body text. Motifs that clash with the skeleton stay in the illustration.</p></section>
-      <section><h2>A prompt to start from</h2><p>A scenario example. For the full CSS variables, layout rules and don'ts, install the skill or copy the coding prompt from the <a href="${mixUrl}" hreflang="zh-CN">mixer</a> (in Chinese).</p><pre>${esc(prompt)}</pre></section>
+      <section><h2>A prompt to start from</h2><p>A scenario example. For the full CSS variables, layout rules and don'ts, install the skill or copy the coding prompt from the <a href="${mixUrl}">mixer</a>.</p><pre>${esc(prompt)}</pre></section>
       <section><h2>Pairs worth trying</h2><ul class="mix-recommendations">${recommendations}</ul></section>
       <section><h2>Next</h2><p><a href="${EN_PATHS.guide}">Guide: hand a style to Claude Code, Cursor or v0</a>, or <a href="${EN}#install">install the Agent Skill</a>.</p><div class="related-links">${related}</div><p class="article-provenance">Parameters come from the project's <a href="/skill/schools.json">movement library</a>; pairings are design suggestions, and the <a href="/skill/references/mixing.md">mixing rules</a> decide how a mix works.</p></section>
     </div>
@@ -260,12 +261,42 @@ export async function buildSite(output) {
   ] }, "隐私政策", privacyBody());
   await fs.mkdir(path.join(output, "privacy"), { recursive: true });
   await publish(path.join(output, "privacy/index.html"), privacy);
-  const enDescription = "Style Mix mixes two art movements into one web design system: one sets layout, type and motion, the other color, texture and motifs. Exports DESIGN.md, coding and image prompts. Agent skill for Claude Code and Codex.";
-  const enHome = page(template, { title: "Style Mix by tasteux: mix two art movements into a web design system", description: enDescription, url: EN, en: true, alt: { zh: HOME, en: EN }, image: "ukiyo-e", imageAlt: "AI-generated illustration in the Ukiyo-e style", graph: [
-    { "@type": "WebPage", name: "Style Mix", description: enDescription, inLanguage: "en", url: ORIGIN + EN },
-    { "@type": "SoftwareApplication", name: "Style Mix", publisher: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + HOME }, applicationCategory: "DesignApplication", operatingSystem: "macOS, Linux, Windows", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, url: ORIGIN + EN },
+  // 英文首页：同一个首页模板，换英文文案，工作台跑英文界面（app.js 按 <html lang> 选语言）。
+  const enSchools = data.schools.map((x) => localize(x, "en"));
+  const enGroups = { ...data.groups, ...data.i18n?.en?.groups };
+  const enDescription = "Mix two art movements into one web design system: one sets layout, type and motion, the other color, texture and motifs. Live preview; exports DESIGN.md, coding and image prompts. Also an agent skill for Claude Code and Codex.";
+  let enHome = replaceOnce(template, /<title>[\s\S]*?<\/script>/, seo({ title: "Web design style & AI prompt generator | tasteux Style Mix", description: enDescription, url: EN, en: true, alt: { zh: HOME, en: EN }, image: "ukiyo-e", imageAlt: "AI-generated illustration in the Ukiyo-e style", graph: [
+    { "@type": "WebPage", "@id": `${ORIGIN}${EN}#page`, url: ORIGIN + EN, name: "Style Mix", description: enDescription, inLanguage: "en", mainEntity: { "@id": `${ORIGIN}${EN}#app` } },
+    { "@type": "WebApplication", "@id": `${ORIGIN}${EN}#app`, name: "Style Mix", url: ORIGIN + EN, publisher: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + HOME }, applicationCategory: "DesignApplication", operatingSystem: "Web", inLanguage: "en", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } },
     { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Style Mix", item: ORIGIN + EN }] },
-  ] }, "Style Mix", enHomeBody(data));
+  ] }));
+  enHome = replaceOnce(enHome, /<html lang="zh-CN"/, '<html lang="en"');
+  for (const [zh, en] of [...HOME_EN, ...SAMPLE_EN.map(([a, b]) => [`>${a}<`, `>${b}<`])]) {
+    if (!enHome.includes(zh)) throw new Error(`首页模板里找不到要翻译的文字：${zh}`);
+    enHome = enHome.split(zh).join(en);
+  }
+  enHome = replaceOnce(enHome, /<!-- ad:plates -->/, adSlotMarkup(ADSENSE_CLIENT, AD_SLOTS.plates, true));
+  enHome = replaceOnce(enHome, /<div class="skill-versions" id="skill-versions"><\/div>/, `<div class="skill-versions" id="skill-versions">${skillVersionsMarkup("en")}</div>`);
+  enHome = replaceOnce(enHome, /<div id="hero-carousel"><\/div>/, `<div id="hero-carousel">${heroMarkup(enSchools, assets.imageBase, "en")}</div>`);
+  enHome = replaceOnce(enHome, /<div class="skels" id="pick-structure"><\/div>/, `<div class="skels" id="pick-structure">${structurePickerMarkup(enSchools)}</div>`);
+  enHome = replaceOnce(enHome, /<div class="skins" id="pick-surface"><\/div>/, `<div class="skins" id="pick-surface">${surfacePickerMarkup(enSchools, enGroups, assets.imageBase)}</div>`);
+  enHome = replaceOnce(enHome, /<div class="skin-groups" id="skin-groups" role="group" aria-label="Jump to a group"><\/div>/, `<div class="skin-groups" id="skin-groups" role="group" aria-label="Jump to a group">${groupPickerMarkup(enSchools, enGroups)}</div>`);
+  for (const role of ["structure", "surface"]) {
+    const cards = enSchools.flatMap((x, i) => isStructure(x) === (role === "structure") ? [plateMarkup(x, i, assets.imageBase, "en")] : []).join("\n");
+    enHome = replaceOnce(enHome, new RegExp(`<div class="plates plates-${role}" id="plates-${role}"></div>`), `<div class="plates plates-${role}" id="plates-${role}">${cards}</div>`);
+  }
+  const nSkel = data.schools.filter(isStructure).length;
+  enHome = replaceOnce(enHome, /<p class="bench-summary">[^<]*<\/p>/, `<p class="bench-summary">Web design style &amp; AI prompt generator · ${data.schools.length} art movements</p>`);
+  enHome = replaceOnce(enHome, /<h2 id="plates-title">[^<]*<\/h2>/, `<h2 id="plates-title">Catalogue: ${data.schools.length} movements</h2>`);
+  enHome = replaceOnce(enHome, /<h3 id="structure-title">[^<]*<\/h3>/, `<h3 id="structure-title">${nSkel} that can be the skeleton</h3>`);
+  enHome = replaceOnce(enHome, /<h3 id="surface-title">[^<]*<\/h3>/, `<h3 id="surface-title">${data.schools.length - nSkel} that work as skin only</h3>`);
+  enHome = replaceOnce(enHome, /<span id="colophon-count"><\/span>/, `<span id="colophon-count">${data.schools.length} movements · every palette passes WCAG AA contrast</span>`);
+  const enReading = `<a class="reading-item" href="${EN_PATHS.guide}"><h3>Guide: from an art movement to AI prompts</h3><p>Pick a skeleton, add a skin, check the preview, then hand the design rules to your coding tool.</p></a>` + FEATURED_IDS.map((id) => `<a class="reading-item" href="${EN_PATHS.school(id)}"><h3>${esc(byId[id].en)} web design</h3><p>${esc(enSchoolNotes[id].lede)}</p></a>`).join("");
+  enHome = replaceOnce(enHome, /<div class="reading-list" id="reading-list"><\/div>/, `<div class="reading-list" id="reading-list">${enReading}</div>`);
+  // 模板里的相对路径按 / 写的，放到 /en/ 下要改成绝对路径（../skill/ 从 /en/ 解析也是 /skill/，不用改）。
+  enHome = enHome.replace(/(src|srcset)="art\//g, '$1="/art/').replace(/, art\//g, ", /art/");
+  const leftover = enHome.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<(a|span)[^>]*lang="zh(-CN)?"[^>]*>[^<]*<\/\1>/g, "").match(/[\u4e00-\u9fff][^<"]*/g);
+  if (leftover) throw new Error(`英文首页还有中文：${leftover.slice(0, 5).join(" | ")}`);
   await fs.mkdir(path.join(output, "en"), { recursive: true });
   await publish(path.join(output, "en/index.html"), enHome);
   const aboutDescription = "流派混合（Style Mix）是 tasteux 出品的工具，由 tokensflow 制作，源码公开在 GitHub。本页说明规则和原作从哪里来、是否收费，以及怎样通过 GitHub Issues 联系我们。";

@@ -4,7 +4,8 @@ import { createFontLoader, fontsHref } from "./fonts.mjs";
 import { heroMarkup, enhanceHero } from "./hero.mjs";
 import { contrast, paletteVars } from "./palette.mjs";
 import { createStyle } from "./style.mjs";
-import { INSTALL_TARGETS as TARGETS, installCommand, targetButtonsMarkup, skillVersionsMarkup } from "./install.mjs";
+import { UI, clause as clauseIn, joinList } from "./i18n.mjs";
+import { INSTALL_TARGETS as TARGETS, installCommand, targetButtonsMarkup, skillVersionsMarkup, localTarget } from "./install.mjs";
 
 const DATA_URL = "../skill/schools.json";
 const DEFAULT_MIX = ["constructivism", "ukiyo-e"];
@@ -18,6 +19,9 @@ const behavior = reduceMotion ? "auto" : "smooth";
 
 // 页面语言：/en/ 的 <html lang="en"> 让工作台界面和导出都用英文
 const LANG = document.documentElement.lang === "en" ? "en" : "zh";
+const L = UI[LANG];
+// 原图兜底路径相对页面：英文首页在 /en/ 下，要回到站点根的 img/
+const IMG_ROOT = LANG === "en" ? "../img/" : "img/";
 let style = null;
 let schools = [];
 let structures = [];
@@ -31,7 +35,9 @@ let compareOn = false;
 const state = { s: DEFAULT_MIX[0], f: DEFAULT_MIX[1], target: TARGETS[0].id };
 
 // ---------- 混合规则（与 skill/references/mixing.md 一致） ----------
-const clause = (text) => text.split(/[，。；：]/)[0];
+const clause = (text) => clauseIn(text, LANG);
+// 英文界面里流派名本身就是英文，不再在旁边重复一遍
+const enName = (text) => (LANG === "en" ? "" : ` <span class="en" lang="en">${esc(text)}</span>`);
 
 
 const isStructure = (s) => s.roles.includes("structure");
@@ -77,7 +83,7 @@ function makePv() {
   const pv = $("pv-tpl").content.firstElementChild.cloneNode(true);
   const img = pv.querySelector(".pv-img img");
   img.addEventListener("error", () => {
-    if (!fallbackImage(img)) pv.dataset.img = "none";
+    if (!fallbackImage(img, `${IMG_ROOT}${img.dataset.school}.jpg`)) pv.dataset.img = "none";
   });
   return pv;
 }
@@ -126,8 +132,6 @@ function thumb(S, F) {
 
 
 // ---------- 图鉴 ----------
-const ZH_DIGITS = "零一二三四五六七八九";
-const zhNum = (n) => (n < 10 ? ZH_DIGITS[n] : n < 20 ? `十${n % 10 ? ZH_DIGITS[n % 10] : ""}` : `${ZH_DIGITS[Math.floor(n / 10)]}十${n % 10 ? ZH_DIGITS[n % 10] : ""}`);
 
 function renderPlates() {
   const sBox = $("plates-structure");
@@ -145,7 +149,7 @@ function renderPlates() {
     let el = $(`plate-${s.id}`);
     if (!el) {
       const box = isStructure(s) ? sBox : fBox;
-      box.insertAdjacentHTML("beforeend", plateMarkup(s, i));
+      box.insertAdjacentHTML("beforeend", plateMarkup(s, i, undefined, LANG));
       el = $(`plate-${s.id}`);
     }
     if (isStructure(s)) {
@@ -160,15 +164,15 @@ function renderPlates() {
       const mark = () => (study.dataset.img = img.naturalWidth ? "ok" : "none");
       img.addEventListener("load", mark);
       img.addEventListener("error", () => {
-        if (!fallbackImage(img, `img/${s.id}.jpg`)) mark();
+        if (!fallbackImage(img, `${IMG_ROOT}${s.id}.jpg`)) mark();
       });
       if (img.complete) mark();
     }
   });
   const nS = structures.length;
-  $("plates-title").textContent = `图鉴：${schools.length} 个画派`;
-  $("structure-title").textContent = `能当骨架的${zhNum(nS)}个`;
-  $("surface-title").textContent = `只做表皮的${zhNum(schools.length - nS)}个`;
+  $("plates-title").textContent = L.platesTitle(schools.length);
+  $("structure-title").textContent = L.structureTitle(nS);
+  $("surface-title").textContent = L.surfaceTitle(schools.length - nS);
 }
 
 // ---------- 工作台：选骨架、选表皮 ----------
@@ -180,13 +184,13 @@ function renderPickers() {
     b.addEventListener("pointerenter", () => loadFonts(s));
     b.addEventListener("focus", () => loadFonts(s));
   }
-  $("structure-count").textContent = `${structures.length} 副`;
-  $("surface-count").textContent = `${schools.length} 种`;
+  $("structure-count").textContent = L.structureCount(structures.length);
+  $("surface-count").textContent = L.surfaceCount(schools.length);
 
   if (!$("skin-groups").children.length) $("skin-groups").innerHTML = groupPickerMarkup(schools, groups);
   if (!$("pick-surface").children.length) $("pick-surface").innerHTML = surfacePickerMarkup(schools, groups);
   $("pick-surface").querySelectorAll(".skin img").forEach((img) => img.addEventListener("error", () => {
-    if (!fallbackImage(img, `img/${img.closest(".skin").dataset.id}.jpg`)) img.closest(".skin").dataset.img = "none";
+    if (!fallbackImage(img, `${IMG_ROOT}${img.closest(".skin").dataset.id}.jpg`)) img.closest(".skin").dataset.img = "none";
   }));
   $("pick-surface").addEventListener("scroll", markGroup, { passive: true });
 
@@ -229,15 +233,15 @@ function reveal1(strip, el, how) {
 }
 
 function renderTargets() {
-  $("targets").innerHTML = targetButtonsMarkup(state.target);
-  const t = TARGETS.find((x) => x.id === state.target);
+  $("targets").innerHTML = targetButtonsMarkup(state.target, LANG);
+  const t = localTarget(TARGETS.find((x) => x.id === state.target), LANG);
   $("target-path").textContent = t.dir;
-  $("install-out").textContent = installCommand(t, location.href);
+  $("install-out").textContent = installCommand(t, location.href, LANG);
   $("skill-invocation").textContent = t.invocation;
   $("skill-activation").textContent = t.activation;
   $("selected-skill-download").href = t.archive;
   $("selected-skill-download").download = t.archive.split("/").pop();
-  if (!$("skill-versions").children.length) $("skill-versions").innerHTML = skillVersionsMarkup();
+  if (!$("skill-versions").children.length) $("skill-versions").innerHTML = skillVersionsMarkup(LANG);
 }
 
 function renderLabel(m) {
@@ -247,18 +251,18 @@ function renderLabel(m) {
   const button = contrast(p.onAccent, p.accent);
   const ok = body >= 4.5 && button >= 4.5;
   const t = S.structure.type;
-  const texture = m.kind === "none" ? "无，纯平面" : `${F.texture.desc} · ${m.level.toFixed(2)}${m.capped ? `（${S.name}上限 ${S.structure.textureCap}）` : ""}`;
+  const texture = m.kind === "none" ? L.flat : `${F.texture.desc} · ${m.level.toFixed(2)}${m.capped ? L.capNote(S.name, S.structure.textureCap) : ""}`;
   const open = $("label").querySelector("details")?.open ?? false;
   $("label").innerHTML = `<details${open ? " open" : ""}>
     <summary>
-      <h4>${m.pure ? esc(S.name) : `${esc(S.name)} × ${esc(F.name)}`} <span class="en" lang="en">${m.pure ? esc(S.en) : `${esc(S.en)} × ${esc(F.en)}`}</span></h4>
-      <span class="more">组合详情</span>
+      <h4>${m.pure ? esc(S.name) : `${esc(S.name)} × ${esc(F.name)}`}${enName(m.pure ? S.en : `${S.en} × ${F.en}`)}</h4>
+      <span class="more">${L.details}</span>
     </summary>
     <div class="label-body">
     <dl>
-      <dt>字体</dt><dd>${esc(t.display.family)} / ${esc(t.body.family)}</dd>
-      <dt>质感</dt><dd>${esc(texture)}</dd>
-      <dt>对比度</dt><dd class="${ok ? "" : "warn"}">正文 ${body.toFixed(1)}:1 · 按钮 ${button.toFixed(1)}:1 · ${ok ? "符合 AA" : "低于 AA"}</dd>
+      <dt>${L.fonts}</dt><dd>${esc(t.display.family)} / ${esc(t.body.family)}</dd>
+      <dt>${L.texture}</dt><dd>${esc(texture)}</dd>
+      <dt>${L.contrastLabel}</dt><dd class="${ok ? "" : "warn"}">${L.contrastLine(body.toFixed(1), button.toFixed(1), ok)}</dd>
     </dl>
     </div>
   </details>`;
@@ -266,17 +270,17 @@ function renderLabel(m) {
 
 // ---------- 两栏展签 ----------
 function textureDuty({ S, F, kind, capped }) {
-  if (kind !== "none") return [`质感：${F.texture.desc}`, capped ? `（被${S.name}调淡）` : ""];
-  return [F.texture.kind !== "none" ? `质感：被${S.name}压平，纯平面` : "质感：纯平面"];
+  if (kind !== "none") return [L.texDuty(F.texture.desc), capped ? L.texSoftened(S.name) : ""];
+  return [F.texture.kind !== "none" ? L.texFlattened(S.name) : L.texNone];
 }
 
 function colorDuty({ S, F, pure, accents }) {
-  if (pure || accents.length >= 3) return [`配色：${clause(F.colorUsage)}`];
-  const used = accents.length === 1 ? "只用一个主色" : "只用主色和一个辅色";
-  return [`配色：${F.name}的调色板，${used}`, `（${S.name}的规矩）`];
+  if (pure || accents.length >= 3) return [L.colorDuty(clause(F.colorUsage))];
+  const used = accents.length === 1 ? L.onlyMain : L.mainAndOne;
+  return [L.paletteOf(F.name, used), L.rulesOf(S.name)];
 }
 
-const visualDuty = (F) => [`主视觉：${F.motifs.slice(0, 2).join("、")}`];
+const visualDuty = (F) => [L.visualDuty(joinList(F.motifs.slice(0, 2), LANG))];
 
 function duoCol(s, role, title, items) {
   const item = ([text, note]) => `<li>${esc(text)}${note ? `<span class="duo-cap">${esc(note)}</span>` : ""}</li>`;
@@ -284,7 +288,7 @@ function duoCol(s, role, title, items) {
     <p class="duo-meta">${role ? `<b>${role}</b> · ` : ""}${esc(s.era)}</p>
     <h4>${title}</h4>
     <p class="duo-intro">${esc(s.intro)}</p>
-    <div class="duo-does"><span>这次负责</span><ul>${items.map(item).join("")}</ul></div>
+    <div class="duo-does"><span>${L.duties}</span><ul>${items.map(item).join("")}</ul></div>
   </div>`;
 }
 
@@ -297,69 +301,69 @@ function duties(m) {
       {
         s: S,
         role: "",
-        items: [[`排版和字体：${clause(st.grid)}，标题用 ${st.type.display.family}`], [`配色和质感：${clause(F.colorUsage)}；${tex[0].replace(/^质感：/, "")}`], visualDuty(F)],
+        items: [...L.pureDuty(clause(st.grid), st.type.display.family, clause(F.colorUsage), tex[0].replace(L.texPrefix, "")).map((x) => [x]), visualDuty(F)],
       },
     ];
   return [
-    { s: S, role: "骨架", items: [[`排版：${clause(st.grid)}`], [`标题字体：${st.type.display.family}`]] },
-    { s: F, role: "表皮", items: [colorDuty(m), tex, visualDuty(F)] },
+    { s: S, role: L.skeleton, items: [[L.layoutDuty(clause(st.grid))], [L.fontDuty(st.type.display.family)]] },
+    { s: F, role: L.skin, items: [colorDuty(m), tex, visualDuty(F)] },
   ];
 }
 
 function renderDuo(m) {
-  const named = (s) => `${esc(s.name)} <span class="en" lang="en">${esc(s.en)}</span>`;
-  const heading = m.pure ? "认识这个流派" : "认识这两个流派";
+  const named = (s) => `${esc(s.name)}${enName(s.en)}`;
+  const heading = m.pure ? L.meetOne : L.meetTwo;
   $("duo-title").textContent = heading;
   document.querySelector(".to-duo").textContent = `${heading} ↓`;
   $("duo-cols").classList.toggle("is-pure", m.pure);
   $("duo-cols").innerHTML = duties(m)
-    .map(({ s, role, items }) => duoCol(s, role, m.pure ? `${named(s)} 原样<span class="duo-sub"> · 骨架和表皮都是它</span>` : named(s), items))
+    .map(({ s, role, items }) => duoCol(s, role, m.pure ? L.pureTitle(named(s)) : named(s), items))
     .join("");
   $("duo").hidden = false;
 }
 
 // ---------- 这次变了什么 ----------
 const nameOf = (id) => byId[id].name;
-const combo = ({ s, f }) => (s === f ? `${nameOf(s)}原样` : `${nameOf(s)} × ${nameOf(f)}`);
+const combo = ({ s, f }) => (s === f ? L.pureName(nameOf(s)) : `${nameOf(s)} × ${nameOf(f)}`);
 
 const fontsOf = (s) => `${s.structure.type.display.family}/${s.structure.type.body.family}`;
 
 function textureDelta(a, b) {
   if (a.kind === b.kind && a.level === b.level) return null;
-  if (b.kind === "none") return a.kind === "none" ? null : `质感被${nameOf(b.S.id)}的上限压平了`;
-  if (a.kind === "none") return `质感出现了（${b.F.texture.desc}）`;
-  if (a.kind === b.kind) return `质感强度从 ${a.level.toFixed(2)} 变成 ${b.level.toFixed(2)}`;
-  return "质感换了";
+  if (b.kind === "none") return a.kind === "none" ? null : L.texFlatBy(nameOf(b.S.id));
+  if (a.kind === "none") return L.texAppears(b.F.texture.desc);
+  if (a.kind === b.kind) return L.texLevel(a.level.toFixed(2), b.level.toFixed(2));
+  return L.texChanged;
 }
 
 function noteText() {
-  if (!last) return `${fromLink ? "链接里的组合" : "默认组合"}：${combo(state)}。先换一副骨架试试，看排版怎么变。`;
+  if (!last) return L.intro(fromLink, combo(state));
   const { from, to, kind } = last;
   const a = mix(byId[from.s], byId[from.f]);
   const b = mix(byId[to.s], byId[to.f]);
   const tex = textureDelta(a, b);
   if (from.s !== to.s && from.f === to.f) {
-    const changed = ["排版", ...(fontsOf(a.S) !== fontsOf(b.S) ? ["字体"] : [])].join("和");
+    const changed = [L.layout, ...(fontsOf(a.S) !== fontsOf(b.S) ? [L.type] : [])].join(L.and);
     const na = a.accents.length;
     const nb = b.accents.length;
-    const palette = na === nb ? "配色没变" : `调色板还是${nameOf(to.f)}的，但强调色从 ${na} 个变成 ${nb} 个`;
-    const kept = tex ? `${palette}，${tex}` : na === nb ? "配色和质感没变" : `${palette}，质感没变`;
-    return `换了骨架（${nameOf(from.s)} → ${nameOf(to.s)}）：${changed}变了，动效规则写进了提示词；${kept}。`;
+    const palette = na === nb ? L.paletteSame : L.paletteAccents(nameOf(to.f), na, nb);
+    const kept = tex ? `${palette}${L.comma}${tex}` : na === nb ? L.colorTexSame : L.texSame(palette);
+    return L.skelChanged(nameOf(from.s), nameOf(to.s), changed, kept);
   }
   if (from.f !== to.f && from.s === to.s) {
-    const changed = ["配色", "主视觉", ...(tex ? ["质感"] : [])].join("、");
-    return `换了表皮（${nameOf(from.f)} → ${nameOf(to.f)}）：${changed}变了；排版和字体没变${tex ? "" : "，质感也没变"}。`;
+    const changed = L.skinParts(tex);
+    return L.skinChanged(nameOf(from.f), nameOf(to.f), changed, tex);
   }
-  const how = kind === "swap" ? "骨架和表皮互换了" : kind === "shuffle" ? "随机换了一组" : "骨架和表皮都换了";
-  return `${how}（${combo(from)} → ${combo(to)}）：两层都变了，排版、字体、配色和主视觉都不一样了。`;
+  const how = kind === "swap" ? L.swapped : kind === "shuffle" ? L.shuffled : L.bothChanged;
+  return L.bothNote(how, combo(from), combo(to));
 }
 
 function layerCap(label, { s, f }, other) {
   const part = (role, id, otherId) => {
     const changed = id !== otherId;
-    return `${role} <b class="${changed ? "chg" : ""}">${esc(nameOf(id))}</b>${changed ? "" : "（没变）"}`;
+    return `${role} <b class="${changed ? "chg" : ""}">${esc(nameOf(id))}</b>${changed ? "" : L.unchanged}`;
   };
-  return `<span class="cap-k">${label}</span>${part("骨架", s, other.s)} · ${part("表皮", f, other.f)}`;
+  return `<span class="cap-k">${label}</span>${part(L.skeleton, s, other.s)} · ${part(L.skin, f, other.f)}`;
 }
 
 function renderCompare() {
@@ -368,12 +372,12 @@ function renderCompare() {
   $("prev-fig").hidden = !on;
   $("now-cap").hidden = !on;
   $("compare-toggle").setAttribute("aria-pressed", String(Boolean(on)));
-  $("compare-toggle").textContent = on ? "关闭对比" : "对比本次改动";
+  $("compare-toggle").textContent = on ? L.closeCompare : L.openCompare;
   if (!on) return;
   if (!prevPv) prevPv = scaled($("stage-prev"), byId[last.from.s], byId[last.from.f]);
   else paint(prevPv, byId[last.from.s], byId[last.from.f]);
-  $("prev-cap").innerHTML = layerCap("上一次", last.from, last.to);
-  $("now-cap").innerHTML = layerCap("现在", last.to, last.from);
+  $("prev-cap").innerHTML = layerCap(L.before, last.from, last.to);
+  $("now-cap").innerHTML = layerCap(L.now, last.to, last.from);
 }
 
 function apply() {
@@ -381,7 +385,7 @@ function apply() {
   const F = byId[state.f];
   loadFonts(S);
   const m = paint(stagePv, S, F);
-  stagePv.setAttribute("aria-label", `示例书店首页：${m.pure ? S.name : `${S.name}骨架，${F.name}表皮`}`);
+  stagePv.setAttribute("aria-label", L.stageLabel(m, S.name, F.name));
   renderLabel(m);
   renderDuo(m);
   $("code-title").textContent = m.pure ? S.name : `${S.name} × ${F.name}`;
@@ -400,7 +404,7 @@ function apply() {
 
   const canSwap = isStructure(F) && !m.pure;
   $("swap").disabled = !canSwap;
-  $("swap-hint").textContent = m.pure ? `骨架和表皮相同：这是${S.name}的纯粹形态。` : isStructure(F) ? "" : `${F.name}只做表皮，没有自己的版面结构，所以不能互换。`;
+  $("swap-hint").textContent = m.pure ? L.pureHint(S.name) : isStructure(F) ? "" : L.skinOnlyHint(F.name);
 
   // 只在访客换过组合、或本来就带着 #mix= 打开时写网址；直接打开首页时网址保持干净。
   if (last || location.hash.startsWith("#mix=")) history.replaceState(null, "", `#mix=${S.id}+${F.id}`);
@@ -458,7 +462,7 @@ async function copy(button) {
     area.remove();
   }
   button.dataset.label ??= button.textContent;
-  button.textContent = ok ? "已复制" : "复制失败，请手动选择";
+  button.textContent = ok ? L.copied : L.copyFailed;
   clearTimeout(button._timer);
   button._timer = setTimeout(() => (button.textContent = button.dataset.label), 1600);
 }
@@ -518,7 +522,7 @@ function dataUri(blob) {
 async function sampleHtml(m) {
   const { S, F } = m;
   const sheet = [...document.styleSheets].find((x) => x.href?.endsWith("preview.css"));
-  if (!sheet) throw new Error("没有读到 preview.css");
+  if (!sheet) throw new Error(L.noPreviewCss);
   const pv = $("pv-tpl").content.firstElementChild.cloneNode(true);
   paint(pv, S, F);
   pv.removeAttribute("aria-hidden");
@@ -536,10 +540,10 @@ async function sampleHtml(m) {
   pv.querySelectorAll(".pv-links > span").forEach((el) => swap(el, "a", { href: "#" }));
   const img = pv.querySelector(".pv-img img");
   img.removeAttribute("loading");
-  img.alt = `${F.name}风格的主视觉`;
+  img.alt = L.heroAlt(F.name);
   pv.querySelector(".pv-img").removeAttribute("aria-hidden");
   const res = await fetch(imageUrls(F.id).original).catch(() => null);
-  if (!res?.ok) throw new Error(`主视觉图片 img/${F.id}.jpg 没有下载下来`);
+  if (!res?.ok) throw new Error(L.heroMissing(F.id));
   img.parentElement.querySelector("source")?.remove();
   img.removeAttribute("srcset");
   img.removeAttribute("sizes");
@@ -556,10 +560,10 @@ async function sampleHtml(m) {
     ".pv, .pv > .pv-page { min-height: 100vh; }",
     ".pv-page { max-width: 1440px; margin-inline: auto; }",
   ];
-  const name = m.pure ? `${S.name} 原样` : `${S.name} × ${F.name}`;
+  const name = m.pure ? (LANG === "en" ? L.pureName(S.name) : `${S.name} 原样`) : `${S.name} × ${F.name}`;
   return `<!doctype html>
-<!-- 流派混合 Style Mix 导出：骨架 ${S.name}，表皮 ${F.name}。https://tasteux.com/#mix=${S.id}+${F.id} -->
-<html lang="zh-CN">
+<!-- ${L.exportComment(S.name, F.name, `https://tasteux.com/${LANG === "en" ? "en/" : ""}#mix=${S.id}+${F.id}`)} -->
+<html lang="${LANG === "en" ? "en" : "zh-CN"}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -595,10 +599,10 @@ async function exportFile(button, kind) {
   try {
     if (kind === "md") return download(`DESIGN-${state.s}-${state.f}.md`, designDoc(m), "text/markdown;charset=utf-8");
     button.setAttribute("aria-busy", "true");
-    button.textContent = "正在打包…";
+    button.textContent = L.packing;
     download(`paper-pages-${state.s}-${state.f}.html`, await sampleHtml(m), "text/html;charset=utf-8");
   } catch (err) {
-    $("export-msg").textContent = `没能生成文件：${err?.message || err}。请刷新页面再试。`;
+    $("export-msg").textContent = L.exportFailed(err?.message || err);
   } finally {
     button.removeAttribute("aria-busy");
     button.textContent = label;
@@ -675,12 +679,12 @@ async function main() {
     schools = data.schools.map((s) => style.localize(s, LANG));
     groups = LANG === "en" ? { ...data.groups, ...data.i18n?.en?.groups } : data.groups;
   } catch {
-    $("label").innerHTML = `<div><h4>暂时没有读到流派数据</h4><p class="thesis">请刷新重试，或先阅读下方图鉴和教程。本地预览请先运行 node scripts/build-site.mjs，再运行 python3 scripts/preview.py；直接双击 HTML 不能读取流派数据。</p></div>`;
+    $("label").innerHTML = L.noData;
     return;
   }
   structures = schools.filter(isStructure);
   byId = Object.fromEntries(schools.map((s) => [s.id, s]));
-  $("colophon-count").textContent = `${schools.length} 个画派 · 调色板均通过 WCAG AA 对比度校验`;
+  $("colophon-count").textContent = L.colophonCount(schools.length);
   const initial = readHash();
   if (initial) {
     fromLink = initial.s !== state.s || initial.f !== state.f;
@@ -693,7 +697,7 @@ async function main() {
   bind();
   apply();
   const hero = $("showcase");
-  if (!hero.querySelector(".hero-slide")) $("hero-carousel").innerHTML = heroMarkup(schools);
+  if (!hero.querySelector(".hero-slide")) $("hero-carousel").innerHTML = heroMarkup(schools, undefined, LANG);
   hero.querySelectorAll(".hero-art img").forEach((img) => {
     const fallback = () => {
       if (!fallbackImage(img, imageUrls(img.closest(".hero-slide").dataset.f).original)) img.hidden = true;
@@ -702,6 +706,7 @@ async function main() {
     if (img.complete && img.currentSrc && !img.naturalWidth) fallback();
   });
   enhanceHero(hero, {
+    lang: LANG,
     onShow: (slide) => {
       slide.querySelectorAll("[data-src], [data-srcset]").forEach((el) => {
         for (const attr of ["srcset", "src"]) {

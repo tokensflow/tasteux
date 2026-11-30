@@ -8,7 +8,7 @@ import { IMAGE_WIDTHS } from "../site/images.mjs";
 
 const exec = promisify(execFile);
 const root = fileURLToPath(new URL("../", import.meta.url));
-const assetFiles = ["app.js", "catalog.mjs", "images.mjs", "fonts.mjs", "hero.mjs", "install.mjs", "palette.mjs", "style.mjs", "style.css", "preview.css", "favicon.svg"];
+const assetFiles = ["app.js", "catalog.mjs", "images.mjs", "fonts.mjs", "hero.mjs", "install.mjs", "palette.mjs", "i18n.mjs", "style.mjs", "style.css", "preview.css", "favicon.svg"];
 // 不在 site/ 里的资源：工作台直接用 skill 的混合规则实现，和 mix.mjs 同一份代码
 const ASSET_SOURCES = { "style.mjs": "skill/scripts/style.mjs" };
 const hash = (parts) => {
