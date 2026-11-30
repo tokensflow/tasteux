@@ -53,7 +53,7 @@ const uniq = (list) => [...new Set(list)];
 const clauseZh = (text) => text.split(/[，。；：]/)[0];
 const clauseEn = (text) => text.split(/[;:]|\.\s|\.$/)[0].trim();
 // 英文句中接一段数据里大写开头的短语时改成小写；专有名词开头的不动
-const lc = (s) => (/^(Prussian|Ben-Day|CC0|[A-Z]{2})/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
+const lc = (s) => (/^(Prussian|Ben-Day|Thousand-Buddha|CC0|[A-Z]{2})/.test(s) ? s : s.charAt(0).toLowerCase() + s.slice(1));
 const norm = (s) => s.toLowerCase().replace(/[\s_\-·]/g, "");
 
 export function createStyle(data) {
@@ -61,7 +61,7 @@ export function createStyle(data) {
   const raw = (name, lang) => {
     const hit = data.schools.find((s) => [s.id, s.name, s.en, ...s.aliases].some((a) => norm(a) === norm(name)));
     if (hit) return hit;
-    if (lang === "en") throw new Error(`No such school: ${name}. Available schools: ${data.schools.map((s) => `${s.en} (${s.id})`).join(", ")}`);
+    if (lang === "en") throw new Error(`Unknown movement: ${name}. Available movements: ${data.schools.map((s) => `${s.en} (${s.id})`).join(", ")}`);
     throw new Error(`没有这个流派：${name}。现有流派：${data.schools.map((s) => `${s.name}（${s.id}）`).join("、")}`);
   };
   const MINIMALISM = data.schools.find((s) => s.id === "minimalism");
@@ -81,10 +81,10 @@ export function createStyle(data) {
     else {
       [S, F] = [minimal, a];
       motifsFrom = [b];
-      notes.push(en ? `${a.name} and ${b.name} can only act as surface, so Minimalism takes the structure; ${b.name} only contributes motifs.` : `${a.name}和${b.name}都只能当表皮，结构改用极简主义；${b.name}只贡献母题。`);
+      notes.push(en ? `${a.name} and ${b.name} are surface-only movements, so Minimalism provides the structure; ${b.name} contributes motifs only.` : `${a.name}和${b.name}都只能当表皮，结构改用极简主义；${b.name}只贡献母题。`);
     }
-    if (picked.length === 1 && !isStructure(a)) notes.push(en ? `${a.name} can only act as surface, so Minimalism takes the structure.` : `${a.name}只能当表皮，结构用极简主义。`);
-    if (rest.length) notes.push(en ? `At most two schools mix at once; ${rest[0].name} only contributes motifs.` : `一次最多混合两个流派，${rest[0].name}只贡献母题。`);
+    if (picked.length === 1 && !isStructure(a)) notes.push(en ? `${a.name} is a surface-only movement, so Minimalism provides the structure.` : `${a.name}只能当表皮，结构用极简主义。`);
+    if (rest.length) notes.push(en ? `Only two movements can be mixed at once; ${rest[0].name} contributes motifs only.` : `一次最多混合两个流派，${rest[0].name}只贡献母题。`);
     return { S, F, extraMotifs: motifsFrom.flatMap((x) => x.motifs), extraMotifsEn: motifsFrom.flatMap((x) => x.motifsEn), notes, lang };
   }
 
@@ -114,7 +114,7 @@ export function createStyle(data) {
       dont: uniq([...st.dont, ...F.dont]),
       negative: uniq([...st.negative, ...F.negative]).filter((n) => !conflicts(n, imagery)),
       thesis: en
-        ? (S.id === F.id ? `${S.name} in its pure form: ${lc(S.essence)}` : `${S.name} builds the frame: ${lc(clauseEn(st.grid))}. ${F.name} brings the colour: ${lc(clauseEn(F.colorUsage))}.`)
+        ? (S.id === F.id ? `${S.name} in its pure form: ${lc(S.essence)}` : `${S.name} sets the structure: ${lc(clauseEn(st.grid))}. ${F.name} brings the color: ${lc(clauseEn(F.colorUsage))}.`)
         : (S.id === F.id ? `${S.name}的纯粹形态：${S.essence}` : `${S.name}搭骨架：${clauseZh(st.grid)}；${F.name}上颜色：${clauseZh(F.colorUsage)}。`),
     };
   }
@@ -123,14 +123,14 @@ export function createStyle(data) {
   const mix = (S, F, lang = "zh") => resolve([S.id ?? S, F.id ?? F], lang);
 
   // ---------- 每个强调色上能放什么（数据里没有校验 accent2 / accent3） ----------
-  const LARGE = { zh: "24px 以上或 18.7px 以上粗体的大字", en: "large text (24px and up, or 18.7px bold and up)" };
+  const LARGE = { zh: "24px 以上或 18.7px 以上粗体的大字", en: "large text (24px+, or 18.7px+ bold)" };
   function onAccent(p, k, en) {
     const [name, c] = [["--ink", contrast(p.ink, p[k])], ["--on-accent", contrast(p.onAccent, p[k])]].sort((x, y) => y[1] - x[1])[0];
     const r = c.toFixed(2);
     if (en) {
       if (c >= 4.5) return `Text on --${k} uses ${name} (${r}:1)`;
-      if (c >= 3) return `Only ${LARGE.en} or icons on --${k}, in ${name} (${r}:1); no body or small text on --${k}`;
-      return `--${k} is for colour blocks and illustration only, never text (${r}:1 at best)`;
+      if (c >= 3) return `Use --${k} only behind ${LARGE.en} or icons in ${name} (${r}:1); never place body or small text on --${k}`;
+      return `Reserve --${k} for color blocks and illustrations only—never text (${r}:1 max)`;
     }
     if (c >= 4.5) return `--${k} 上的文字用 ${name}（${r}:1）`;
     if (c >= 3) return `--${k} 上只放 ${LARGE.zh}或图标，用 ${name}（${r}:1）；正文和小字不放在 --${k} 上`;
@@ -140,9 +140,9 @@ export function createStyle(data) {
     const c = contrast(p[k], p.bg);
     const r = c.toFixed(2);
     if (en) {
-      if (c >= 4.5) return `--${k} works directly as a text colour on --bg (${r}:1)`;
-      if (c >= 3) return `On --bg, --${k} is only for ${LARGE.en}, icons and borders (${r}:1)`;
-      return `--${k} is never a text colour on --bg (${r}:1); mark links and emphasis with --ink plus an underline or a heavier weight`;
+      if (c >= 4.5) return `--${k} passes as body text on --bg (${r}:1)`;
+      if (c >= 3) return `On --bg, restrict --${k} to ${LARGE.en}, icons, and borders (${r}:1)`;
+      return `Never use --${k} for text on --bg (${r}:1); style links and emphasis with --ink plus an underline or heavier weight`;
     }
     if (c >= 4.5) return `--${k} 可以直接做 --bg 上的文字色（${r}:1）`;
     if (c >= 3) return `--${k} 在 --bg 上只做 ${LARGE.zh}、图标和边框（${r}:1）`;
@@ -152,7 +152,7 @@ export function createStyle(data) {
   function inverse(p, en) {
     const muted = contrast(p.muted, p.ink);
     const ink = contrast(p.bg, p.ink).toFixed(2);
-    if (en) return `- Inverse blocks (dark full-width bands such as a gallery or the footer): --ink as the ground, --bg as the text (${ink}:1); ${muted >= 4.5 ? `--muted works for secondary text (${muted.toFixed(2)}:1)` : `secondary text also uses --bg, not --muted (only ${muted.toFixed(2)}:1)`}; buttons stay --accent with --on-accent. Don't invent dark colours outside the palette.`;
+    if (en) return `- Inverse sections (dark full-width bands such as galleries or footers): use --ink as the background and --bg for text (${ink}:1); ${muted >= 4.5 ? `--muted passes for secondary text (${muted.toFixed(2)}:1)` : `use --bg for secondary text too (--muted falls short at ${muted.toFixed(2)}:1)`}; keep buttons --accent with --on-accent. Never invent dark colors outside the palette.`;
     return `- 反相区块（深色通栏，比如展厅、页脚）：--ink 做底，--bg 做字（${ink}:1），${muted >= 4.5 ? `--muted 可做次要文字（${muted.toFixed(2)}:1）` : `次要文字也用 --bg，不用 --muted（只有 ${muted.toFixed(2)}:1）`}，按钮仍是 --accent 配 --on-accent；不要另造调色板以外的深色。`;
   }
   function a11y(m, lang = m.lang ?? "zh") {
@@ -161,14 +161,14 @@ export function createStyle(data) {
     const end = en ? "." : "。";
     return [
       en
-        ? `- Body text against its background ≥ 4.5:1 (--ink / --bg ${contrast(p.ink, p.bg).toFixed(2)}:1, --muted / --bg ${contrast(p.muted, p.bg).toFixed(2)}:1).`
+        ? `- Body text contrast ≥ 4.5:1 (--ink on --bg ${contrast(p.ink, p.bg).toFixed(2)}:1, --muted on --bg ${contrast(p.muted, p.bg).toFixed(2)}:1).`
         : `- 正文与背景对比度 ≥ 4.5:1（--ink / --bg ${contrast(p.ink, p.bg).toFixed(2)}:1，--muted / --bg ${contrast(p.muted, p.bg).toFixed(2)}:1）。`,
       en ? `- Text on --accent uses --on-accent (${contrast(p.onAccent, p.accent).toFixed(2)}:1).` : `- --accent 上的文字用 --on-accent（${contrast(p.onAccent, p.accent).toFixed(2)}:1）。`,
       ...m.accents.slice(1).map((k) => `- ${onAccent(p, k, en)}${end}`),
       ...m.accents.map((k) => `- ${accentAsText(p, k, en)}${end}`),
       inverse(p, en),
       en
-        ? "- 2px focus ring, in whichever of --ink and --accent reaches ≥ 3:1 against its background. Keep it even when the structure school forbids outlines."
+        ? "- 2px focus ring in whichever of --ink or --accent reaches ≥ 3:1 against its background—required even when the structure forbids outlines."
         : "- 焦点环 2px，颜色在 --ink 和 --accent 里选与所在背景对比度 ≥ 3:1 的那个。即使主流派禁止描边，焦点环也必须保留。",
     ];
   }
@@ -184,9 +184,9 @@ export function createStyle(data) {
       subject: "{主题：按场景写一个具体画面}",
     },
     en: {
-      roleWords: "Colour words in the rules name roles only: black lines = --line, black text = --ink, white cells = --bg, colour cells = the accent colours.",
-      target: "- Tap targets: interactive elements on phones ≥ 32×32px (buttons, nav, tabs, image source links and carousel dots all count); links inside a sentence of body text are exempt.",
-      fontLoad: "One font-display for the whole site (swap recommended) and each family requested once: load the same Google Fonts link in the <head> of every page and preconnect to fonts.gstatic.com; never request a family again from a section or a lazy-loaded module",
+      roleWords: "Color names in these layout rules denote semantic roles only: \"black\" lines = --line, \"black\" text = --ink, \"white\" cells = --bg, and \"color\" cells = the accent tokens.",
+      target: "- Tap targets: interactive controls on mobile ≥ 32×32px (buttons, nav links, tabs, artwork source links, and carousel dots); inline links within body paragraphs are exempt.",
+      fontLoad: "Use a single font-display strategy site-wide (swap recommended) and request each font family only once: load the same Google Fonts stylesheet in the <head> of every page with a preconnect to fonts.gstatic.com, and never re-request a family inside a section or lazy-loaded module",
       subject: "{subject: one concrete scene for this use}",
     },
   };
@@ -198,7 +198,7 @@ export function createStyle(data) {
   const fontStack = (family, zh, en) => `"${family}", ${en ? zh.split(",").pop().trim() : zh}`;
   const accentRule = (m, en) => {
     const n = m.accents.length;
-    if (en) return n < 3 && !m.pure ? `Use only ${n} accent colour${n > 1 ? "s" : ""} (a ${m.S.name} rule). If the usage above mentions more colours, this line wins.` : `Use only ${n} accent colour${n > 1 ? "s" : ""}.`;
+    if (en) return n < 3 && !m.pure ? `Limit the palette to ${n} accent color${n > 1 ? "s" : ""} (per ${m.S.name}). If the color notes above mention additional accents, this limit takes precedence.` : `Limit the palette to ${n} accent color${n > 1 ? "s" : ""}.`;
     return n < 3 && !m.pure ? `只使用 ${n} 个强调色（${m.S.name}的规矩）。上面的用法如果提到更多颜色，以这一条为准。` : `只使用 ${n} 个强调色。`;
   };
   function rootVars(m) {
@@ -207,10 +207,10 @@ export function createStyle(data) {
     return [":root {", ...vars.map(([k, v]) => `  ${k}: ${v};`), "}"];
   }
   const motifRule = (m, en) => en
-    ? `Motifs belong in the hero visual and illustrations first. ${m.pure ? "They" : "Where they don't clash with the structure rules, they"} can also become single graphic shapes in the interface, but never a repeating background pattern. Where they clash, keep them to illustrations only (mixing.md §4).`
+    ? `Use motifs primarily in hero visuals and illustrations. ${m.pure ? "They" : "Where they don't conflict with the structure rules, they"} may also appear as isolated graphic accents in the UI, but never as repeating background patterns. If a motif clashes with the structure, confine it to illustrations (mixing.md §4).`
     : `母题首先用在主视觉和插图里。${m.pure ? "" : "和骨架规则不冲突时，"}也可以做成界面上的单个图形，但不要铺成重复的底纹。有冲突时按 mixing.md 第 4 条只放进插图。`;
   const motion = (st, en) => en
-    ? `${st.motion.desc}, ${st.motion.duration} ${st.motion.easing}. Give feedback on press too. State changes triggered by keyboard shortcuts get no transition; respect prefers-reduced-motion.`
+    ? `${st.motion.desc} (${st.motion.duration} ${st.motion.easing}). Provide tactile feedback on press. Skip transitions for keyboard-shortcut state changes, and respect prefers-reduced-motion.`
     : `${st.motion.desc}，${st.motion.duration} ${st.motion.easing}。按下时也要有反馈。用键盘快捷键触发的状态切换不加过渡，遵守 prefers-reduced-motion。`;
   const texture = (m, en) => en
     ? (m.kind === "none" ? "None, completely flat" : `${m.F.texture.desc}, strength ${m.level}${m.capped ? ` (${m.F.name}'s ${m.F.texture.level}, capped at ${m.S.structure.textureCap} by ${m.S.name})` : ""}`)
@@ -222,10 +222,10 @@ export function createStyle(data) {
     if (!works.length) return [];
     if (en) return [
       "## Originals",
-      `Use public-domain originals of ${m.F.name} for the hero visual first; fall back to the image prompt below only when none fits. Rules:`,
-      "- Put each one in `<figure data-original>` with `<picture>` or `<img>`; the `<figcaption>` names the artist, title, date, collection and license, and links to the source page.",
-      "- Don't crop off inscriptions or seals, and add no filters, blend modes, transparency, texture or text on top. Scaling the whole work is fine, and a handscroll may show one section, but say in the caption that it is a detail.",
-      "- Download the files into the project; don't hotlink museum images.",
+      `Prefer public-domain ${m.F.name} originals for the hero visual; fall back to the image prompt below only when none fits the subject. Rules:`,
+      "- Wrap each artwork in `<figure data-original>` with `<picture>` or `<img>`; include artist, title, date, collection, license, and a source link in `<figcaption>`.",
+      "- Never crop out inscriptions or seals, and never apply filters, blend modes, opacity, texture, or overlaid text. Scaling the full work is fine; a handscroll may show a single section if noted as a detail in the caption.",
+      "- Download files into the project rather than hotlinking museum servers.",
       "",
       ...works.map((w) => `- *${w.en ?? w.title}*, ${w.artist}, ${w.year}. ${w.source}, ${w.license}. Source: ${w.page}`),
       "",
@@ -245,9 +245,9 @@ export function createStyle(data) {
   // 页面类型：展示页用骨架的全部规则；阅读页保留色彩、字体、边框、按钮、导航和页脚，去掉骨架的招牌动作
   function pageTypes(st, en) {
     if (en) return [
-      "- Showcase pages (home, landing pages, work or school showcases): use every layout rule above.",
-      `- Reading pages (docs, guides, about, privacy, terms, articles): colour, type, corners, borders and buttons exactly as on showcase pages; ${lc(st.reading)}. One column of 60–75 characters per line (35–45 for Chinese), texture at half strength, and no hero art or ornament over the body text.`,
-      "- One nav and one footer site-wide: the same items, order and wording, translated only between language versions.",
+      "- Showcase pages (home, landing pages, portfolios, and movement showcases): apply every layout rule above.",
+      `- Reading pages (docs, guides, about, privacy, terms, and articles): keep the same color tokens, typography, corner radius, borders, and button styles as showcase pages; ${lc(st.reading)}. Use a single column of 60–75 characters per line (35–45 for Chinese), cut texture strength in half, and never layer hero art or ornament over body text.`,
+      "- Consistent chrome site-wide: keep the same navigation and footer items, order, and wording across every page (translated only between locales).",
     ];
     return [
       "- 展示页（首页、落地页、作品或流派展示页）：用上面全部布局规则。",
@@ -263,9 +263,9 @@ export function createStyle(data) {
     if (lang === "en") {
       const L = T.en;
       return [
-        m.pure ? `Build the page with this design system: ${S.name}.` : `Build the page with this design system: ${S.name} structure × ${F.name} colour and texture.`,
+        m.pure ? `Build the page with this design system: ${S.name}.` : `Build the page with this design system: ${S.name} structure × ${F.name} color and texture.`,
         m.thesis, "",
-        "[CSS variables]", ...rootVars(m), `Colour: ${F.colorUsage}`, accentRule(m, true), "",
+        "[CSS variables]", ...rootVars(m), `Color: ${F.colorUsage}`, accentRule(m, true), "",
         "[Type]",
         `Display: ${t.display.family} ${t.display.weight}${t.display.transform === "uppercase" ? ", all caps" : ""}, letter-spacing ${t.display.tracking}`,
         `Body: ${t.body.family} ${t.body.weight}`,
@@ -277,9 +277,9 @@ export function createStyle(data) {
         `[Texture] ${texture(m, true)}${m.kind === "none" ? "" : "; background only, never over text"}`,
         `[Motifs] ${m.motifs.join(", ")}. ${motifRule(m, true)}`,
         ...(F.frames?.length ? [`[UI frames] ${F.frames.join("; ")}`] : []),
-        ...(F.works?.length ? [`[Hero visual] Use public-domain originals of ${F.name} first (see "Originals" in DESIGN.md), credited with source and license; no filters, no texture, no cropping of inscriptions.`] : []),
+        ...(F.works?.length ? [`[Hero visual] Prefer public-domain ${F.name} originals first (see "Originals" in DESIGN.md), credited with source and license; no filters, texture, or cropped inscriptions.`] : []),
         `[Motion] ${motion(st, true)}`,
-        `[Don't] ${m.dont.join(", ")}. No gradient text, default glass cards or generic rounded, shadowed card grids.`,
+        `[Don't] ${m.dont.join(", ")}. Avoid gradient text, default glassmorphic cards, or generic rounded card grids with soft drop shadows.`,
         "[Accessibility]", ...a11y(m, "en"), L.target,
       ].join("\n");
     }
@@ -323,11 +323,11 @@ export function createStyle(data) {
     const { S, F } = m;
     const st = S.structure;
     if (en) {
-      const intro = (s, role, items) => [`**${s.name}**${role ? ` · ${role}` : ""} · ${s.era}`, "", s.intro, "", "Its job here:", ...items.map((x) => `- ${x}`), ""];
-      if (m.pure) return intro(S, "", [`Layout and type: ${lc(clauseEn(st.grid))}, headlines in ${st.type.display.family}`, `Colour and texture: ${lc(clauseEn(F.colorUsage))}`, `Hero visual: ${F.motifs.slice(0, 2).map(lc).join(", ")}`]);
+      const intro = (s, role, items) => [`**${s.name}**${role ? ` · ${role}` : ""} · ${s.era}`, "", s.intro, "", "Role in this mix:", ...items.map((x) => `- ${x}`), ""];
+      if (m.pure) return intro(S, "", [`Layout and type: ${lc(clauseEn(st.grid))}, headlines in ${st.type.display.family}`, `Color and texture: ${lc(clauseEn(F.colorUsage))}`, `Hero visual: ${F.motifs.slice(0, 2).map(lc).join(", ")}`]);
       return [
         ...intro(S, "structure", [`Layout: ${lc(clauseEn(st.grid))}`, `Display type: ${st.type.display.family}`]),
-        ...intro(F, "surface", [`Colour: ${lc(clauseEn(F.colorUsage))}`, `Texture: ${lc(texture(m, true))}`, `Hero visual: ${F.motifs.slice(0, 2).map(lc).join(", ")}`]),
+        ...intro(F, "surface", [`Color: ${lc(clauseEn(F.colorUsage))}`, `Texture: ${lc(texture(m, true))}`, `Hero visual: ${F.motifs.slice(0, 2).map(lc).join(", ")}`]),
       ];
     }
     const intro = (s, role, items) => [`**${s.name} ${s.en}**${role ? ` · ${role}` : ""} · ${s.era}`, "", s.intro, "", "这次负责：", ...items.map((x) => `- ${x}`), ""];
@@ -425,7 +425,7 @@ export function createStyle(data) {
       "## Thesis", m.thesis, "",
       "## Scope",
       "The whole page.",
-      "<!-- Multi-page sites: list every page template (home, article, list, privacy, each language version...), each with a sample URL, in or out of scope, and showcase or reading page (see \"Page types\"), e.g. \"- Privacy `/privacy/`: in scope, reading page\". Pages that share the home page's shell stylesheet are in scope by default; give a reason for any that aren't. On sites where the shell and the exhibits differ (pages showing work, screenshots or previews in other styles), say which part this spec governs and list the areas it doesn't on one line: Exclude from checks: `.gallery`, `#preview`. check.mjs reads that line. -->",
+      "<!-- Multi-page sites: list every page template (home, article, index, privacy, each locale, etc.) with a sample URL, whether it is in scope, and whether it is a showcase or reading page (see \"Page types\"), e.g., \"- Privacy `/privacy/`: in scope, reading page\". Pages sharing the home page's shell stylesheet are in scope by default; state a reason for any exclusion. On sites where the shell and exhibits differ (pages displaying work, screenshots, or previews in other styles), specify what this spec governs and list excluded areas on one line: Exclude from checks: `.gallery`, `#preview`. check.mjs reads that line. -->",
       "",
       "## Color", "```css", ...rootVars(m), "```", `Usage: ${F.colorUsage}`, accentRule(m, true), "",
       "## Typography",
@@ -438,13 +438,13 @@ export function createStyle(data) {
       `- Buttons: ${st.button}`, "",
       "## Page types", ...pageTypes(st, true), "",
       "## Texture", texture(m, true),
-      "Strength is how strongly the texture shows, from 0 to 1, judged by eye: 0.15 is barely visible, 0.3 noticeable, 0.5 obvious, 0.6 heavy. The texture layer sits on the page background under the body text; it never goes into cards, over text or over an original.",
+      "Texture strength runs from 0 to 1, judged visually: 0.15 is barely perceptible, 0.3 noticeable, 0.5 prominent, 0.6 heavy. Keep the texture layer on the page background behind body copy—never inside cards, over text, or over original artworks.",
       ...(m.kind === "none" ? [] : [`Implementation: copy references/textures.css from this skill, put \`<div class="texture" data-texture="${m.kind}" aria-hidden="true"></div>\` in the page, and set \`--tex-level: ${m.level};\` on :root.`]), "",
       "## Motifs", m.motifs.join(", "), motifRule(m, true), "",
-      ...(F.frames?.length ? ["UI frames (use them directly as the header bar, card borders or image frames; they stay out of the image prompt):", ...F.frames.map((x) => `- ${x}`), ""] : []),
+      ...(F.frames?.length ? ["UI frames (apply directly to header bars, card borders, or image frames; omit from image prompts):", ...F.frames.map((x) => `- ${x}`), ""] : []),
       ...originals(m, true),
       "## Motion", motion(st, true), "",
-      "## Don't", ...m.dont.map((d) => `- ${d}`), "- Gradient text, default glass cards, generic rounded, shadowed card grids", "",
+      "## Don't", ...m.dont.map((d) => `- ${d}`), "- Gradient text, default glassmorphic cards, or generic rounded card grids with soft drop shadows", "",
       "## Accessibility", ...a11y(m, "en"), L.target, "",
       "## Prompts", "", "### Code prompt", "```text", codePrompt(m, "en"), "```", "",
       "### Image prompt", "```text", imagePrompt(m, subject), "```", "",

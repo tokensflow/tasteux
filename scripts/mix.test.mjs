@@ -153,22 +153,22 @@ test("English DESIGN.md has the Chinese sections in the same order, without Chin
   assert.match(en, /^- Tap targets: [^\n]*≥ 32×32px/m);
   assert.match(en, /^\| Date \| This round \| Rules departed from \|$/m);
   // 数据里的英文真的进了输出：规则、按钮、原作的英文作者和收藏方
-  assert.match(en, /Run one diagonal band of colour across the page/);
+  assert.match(en, /Run a single diagonal band of color across the page/);
   assert.match(en, /- Buttons: Primary: a solid --accent block/);
   assert.match(en, /\*Under the Wave off Kanagawa\*, Katsushika Hokusai, 1830–33\. Art Institute of Chicago, CC0\./);
-  assert.match(style.codePrompt(style.resolve(["bauhaus", "baroque"], "en")), /^Build the page with this design system: Bauhaus structure × Baroque colour and texture\./);
+  assert.match(style.codePrompt(style.resolve(["bauhaus", "baroque"], "en")), /^Build the page with this design system: Bauhaus structure × Baroque color and texture\./);
 });
 
 test("English notes, accessibility grades and errors follow the Chinese logic", async () => {
   const m = style.resolve(["ukiyo-e", "ink"], "en");
   assert.equal(m.S.id, "minimalism");
-  assert.deepEqual(m.notes, ["Ukiyo-e and Chinese Ink Wash can only act as surface, so Minimalism takes the structure; Chinese Ink Wash only contributes motifs."]);
+  assert.deepEqual(m.notes, ["Ukiyo-e and Chinese Ink Wash are surface-only movements, so Minimalism provides the structure; Chinese Ink Wash contributes motifs only."]);
   const a = style.a11y(style.resolve(["bauhaus", "baroque"], "en"));
-  assert.match(a.find((x) => x.startsWith("- --accent2 ")), /colour blocks and illustration only, never text/);
+  assert.match(a.find((x) => x.startsWith("- --accent2 ") || x.startsWith("- Reserve --accent2 ")), /color blocks and illustrations only—never text/);
   const j = await json("bauhaus", "fauvism", "--lang", "en");
   assert.equal(j.lang, "en");
-  assert.ok(j.dont.includes("Grey tones") && !j.dont.some((d) => han.test(d)));
-  await assert.rejects(run("cyberpunk", "--lang", "en"), (error) => error.code === 1 && /Available schools: .*Bauhaus \(bauhaus\)/.test(error.stderr));
+  assert.ok(j.dont.includes("Gray tones") && !j.dont.some((d) => han.test(d)));
+  await assert.rejects(run("cyberpunk", "--lang", "en"), (error) => error.code === 1 && /Available movements: .*Bauhaus \(bauhaus\)/.test(error.stderr));
 });
 
 test("style.mjs is a pure module the site can import, and pick falls back to Chinese", async () => {

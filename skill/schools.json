@@ -171,13 +171,13 @@
       "i18n": {
         "en": {
           "era": "1907–1920s · France",
-          "essence": "Objects broken into facets seen from several angles, then reassembled on a single plane; a restrained palette of ochre, grey and olive.",
-          "intro": "Cubism emerged in Paris around 1907, led by Picasso and Braque. It gave up the single viewpoint, splitting objects into facets shown from several sides at once and fitting them back onto one flat plane.",
-          "colorUsage": "Ochre, grey and olive as overlapping facets, saturation kept low; dark brown for the CTA.",
+          "essence": "Objects fractured into multi-angle facets and reassembled on a flat plane, held to a restrained palette of ochre, gray, and olive.",
+          "intro": "Cubism emerged in Paris around 1907, led by Pablo Picasso and Georges Braque. Abandoning single-point perspective, it fractured subjects into facets seen from multiple angles at once and reassembled them on a single flat plane.",
+          "colorUsage": "Ochre, gray, and olive form overlapping facets at low saturation; dark umber anchors the CTA.",
           "motifs": [
             "Faceted guitar and bottle",
-            "Scraps of newspaper collage",
-            "Outlines from several viewpoints",
+            "Newspaper collage scraps",
+            "Multi-viewpoint contours",
             "Construction lines"
           ],
           "dont": [
@@ -186,29 +186,29 @@
           ],
           "frames": [],
           "texture": {
-            "desc": "Fine grain of oil on canvas"
+            "desc": "Fine weave of oil on canvas"
           },
           "structure": {
-            "grid": "Faceted grid: sections cut into irregular quadrilaterals that overlap one another",
+            "grid": "Faceted grid: sections cut into overlapping irregular quadrilaterals",
             "rules": [
-              "Cut sections into irregular quadrilaterals with clip-path; neighbouring sections overlap at one corner",
-              "Set the headline twice: once straight, once offset as an after-image",
-              "Run thin straight construction lines across several sections, like sketch guides",
-              "Where facets overlap, make them translucent so they mix into a third colour"
+              "Clip sections into irregular quadrilaterals with clip-path so neighboring blocks overlap at one corner",
+              "Double-set the headline: once upright, once offset as a faint echo",
+              "Draw thin, straight construction lines across multiple sections like layout guides",
+              "Keep overlapping facets translucent so they blend into a third color"
             ],
             "radius": "0",
             "border": "1px straight rules",
             "shadow": "None",
             "density": "Full",
-            "button": "Primary: a solid --accent block with one corner clipped off by clip-path, no border, no shadow; on hover a translucent --accent2 facet slips out from behind it. Secondary: a 1px --ink straight-line frame",
-            "reading": "No faceted sections and no after-image on the headline; keep only a single 1px construction line through the page header",
+            "button": "Primary: a solid --accent block with one corner clipped via clip-path, no border, no shadow; on hover, a translucent --accent2 facet slides out behind it. Secondary: a 1px --ink straight-line frame",
+            "reading": "Drop faceted sections and headline echoes; keep only a single 1px construction line running through the page header",
             "dont": [
               "Single-point perspective",
               "Rounded corners",
               "Uniform card grids"
             ],
             "motion": {
-              "desc": "Shift: sections slide slightly and settle back together, as if the viewpoint just changed"
+              "desc": "Facet shift: sections slide slightly and lock back into place, as if the viewpoint just shifted"
             }
           },
           "works": [
@@ -373,17 +373,17 @@
       "i18n": {
         "en": {
           "era": "1909–1930s · Italy",
-          "essence": "A hymn to speed and machines: repeated traces of motion, radiating lines of force, oblique display type lunging forward.",
-          "intro": "Futurism was born with Marinetti's manifesto in Le Figaro in 1909 and was active mainly in Italy. It worshipped speed, machines and the city, painting motion itself through repeated outlines and lines of force.",
-          "colorUsage": "Orange leads in the direction of travel and carries the CTA; steel blue draws the lines of force; electric yellow only where things move fastest.",
+          "essence": "A hymn to speed and machinery: repeated motion trails, radiating lines of force, and italicized display type lunging forward.",
+          "intro": "Futurism launched with Filippo Tommaso Marinetti's 1909 manifesto in Le Figaro and centered in Italy. Glorifying speed, machines, and the modern city, its painters captured motion itself through repeated contours and radiating lines of force.",
+          "colorUsage": "Orange drives the direction of travel and carries the CTA; steel blue draws the lines of force; electric yellow marks only peak motion.",
           "motifs": [
-            "Repeated outlines, like a multiple exposure",
+            "Repeated motion contours, like a multiple exposure",
             "Radiating lines of force",
             "Speeding cars and trains",
             "Propellers"
           ],
           "dont": [
-            "Soft, muted colour",
+            "Soft, muted colors",
             "Pastoral subjects"
           ],
           "frames": [],
@@ -391,26 +391,26 @@
             "desc": "Dense diagonal speed lines"
           },
           "structure": {
-            "grid": "Momentum grid: every section lines up along the same diagonal vector",
+            "grid": "Momentum grid: every section aligns along a single diagonal vector",
             "rules": [
-              "Give the headline 2–3 trailing after-images, each fainter than the last, to trace its motion",
-              "Cut sections into parallelograms, all leaning up to the right",
-              "Shoot a few lines of force from one point across the whole page",
-              "Step type sizes from large to small to build depth"
+              "Trail the headline with 2–3 progressively fainter afterimages to trace its motion",
+              "Cut sections into parallelograms slanting upward to the right",
+              "Radiate lines of force from a single origin point across the page",
+              "Step type sizes sharply from large to small to build velocity and depth"
             ],
             "radius": "0",
             "border": "None",
-            "shadow": "Repeated after-images in the direction of motion",
+            "shadow": "Repeated afterimages along the motion vector",
             "density": "Compact",
-            "button": "Primary: a solid --accent parallelogram (skewX(-12deg) on the box, text skewed back upright), no border; on hover it drags two fading after-images to the right. Secondary: the same shape in solid --ink",
-            "reading": "No after-images on headlines and no parallelogram sections; keep a single line of force in the page header",
+            "button": "Primary: a solid --accent parallelogram (skewX(-12deg) on the container, text counter-skewed upright), no border; on hover, two fading afterimages trail to the right. Secondary: the same silhouette in solid --ink",
+            "reading": "Drop headline afterimages and parallelogram sections; keep a single line of force in the page header",
             "dont": [
               "Static symmetry",
-              "Square, orthogonal grids",
+              "Rigid orthogonal grids",
               "Rounded corners"
             ],
             "motion": {
-              "desc": "Dash: slide in fast along the diagonal and leave a trail"
+              "desc": "Dash: enter fast along the diagonal, leaving a motion trail"
             }
           },
           "works": [
@@ -580,13 +580,13 @@
       "i18n": {
         "en": {
           "era": "1915–1920s · Russia",
-          "essence": "Pure geometric forms floating in a warm white void, scattered along one main diagonal, big blocks against thin bars, no horizon.",
-          "intro": "Kazimir Malevich launched Suprematism in 1915; its icon is the Black Square. It discarded everything figurative, leaving only pure geometric forms floating in white space, in pursuit of the supremacy of pure feeling.",
-          "colorUsage": "The white ground is infinite space; black and red form the floating main shapes; blue appears only as thin bars.",
+          "essence": "Pure geometric planes suspended in a warm-white void, aligned along one main diagonal—bold blocks against slender bars, with no horizon.",
+          "intro": "Kazimir Malevich founded Suprematism in 1915, anchored by his iconic Black Square. Discarding all figurative reference, it suspended pure geometric forms in white space in pursuit of the supremacy of pure artistic feeling.",
+          "colorUsage": "The warm-white ground reads as infinite space; black and red carry the primary floating planes; blue appears only in slender bars.",
           "motifs": [
             "Black square",
             "Tilted red rectangle",
-            "Crossing thin bars",
+            "Intersecting thin bars",
             "White void"
           ],
           "dont": [
@@ -595,29 +595,29 @@
           ],
           "frames": [],
           "texture": {
-            "desc": "Fine grain of white canvas"
+            "desc": "Fine grain of primed white canvas"
           },
           "structure": {
-            "grid": "No grid: content blocks float on a warm white ground, most of them along one steep main diagonal (about 20–35° from vertical)",
+            "grid": "Gridless composition: content blocks float on a warm-white ground, mostly aligned along one steep diagonal (about 20–35° from vertical)",
             "rules": [
-              "A wide warm-white field is the space itself; no columns",
-              "Tilt most colour planes along one shared diagonal (about 20–35° from vertical), let a few cross it at right angles, and allow squares to sit upright; don't give every block its own angle",
-              "One large black square or red rectangle anchors the composition, surrounded by many thin bars; keep mid-sized blocks rare",
-              "Text tilts with the plane it sits on"
+              "Treat the expansive warm-white field as space itself—no columns",
+              "Align most color planes to one shared diagonal (about 20–35° from vertical), let a few cross at right angles, and allow squares to sit upright; never assign a different angle to every block",
+              "Anchor the composition with one large black square or red rectangle surrounded by slender bars; keep mid-sized blocks rare",
+              "Tilt text with the plane it occupies"
             ],
             "radius": "0",
             "border": "None",
             "shadow": "None",
             "density": "Sparse",
-            "button": "Primary: a solid --ink or --accent rectangle, no border, no shadow, only one per screen; it may tilt with its plane along the main diagonal. Secondary: a text link under a thin bar of colour",
-            "reading": "Body text runs level, never tilted, and no plane overlaps it; keep one small square and a bar or two in a corner of the page header",
+            "button": "Primary: a solid --ink or --accent rectangle with no border and no shadow, at most one per viewport; it may tilt with its plane along the main diagonal. Secondary: a text link underscored by a thin colored bar",
+            "reading": "Keep body text strictly horizontal with no overlapping planes; retain only a small square and one or two bars in a corner of the page header",
             "dont": [
               "Orthogonal grids",
               "Shadows",
-              "Centred symmetry"
+              "Centered symmetry"
             ],
             "motion": {
-              "desc": "Float: slow drift and small rotations, as if weightless"
+              "desc": "Float: slow drift and subtle rotation, as if weightless"
             }
           },
           "works": [
@@ -790,9 +790,9 @@
       "i18n": {
         "en": {
           "era": "1915–1930s · Russia",
-          "essence": "Diagonals, momentum and manifesto-sized type: the layout treated as a machine at work.",
-          "intro": "Constructivism rose in Russia in the 1910s, led by Tatlin, Rodchenko and El Lissitzky. It held that art should serve society, and its posters and books are full of diagonals, photomontage and heavy type.",
-          "colorUsage": "Red and black dominate; red carries the diagonal band and the CTA, kraft-paper tan the secondary panels.",
+          "essence": "Diagonals, forward thrust, and manifesto-scale typography: layout engineered like a working machine.",
+          "intro": "Constructivism emerged in Russia in the 1910s, led by Vladimir Tatlin, Alexander Rodchenko, and El Lissitzky. Insisting that art serve social purpose, its posters and books rely on forceful diagonals, photomontage, and heavy typography.",
+          "colorUsage": "Red and black dominate: red drives the diagonal band and CTA, while kraft tan holds secondary panels.",
           "motifs": [
             "Diagonal band",
             "Arrows and heavy rules",
@@ -800,33 +800,33 @@
             "Concentric circles"
           ],
           "dont": [
-            "Soft, muted colour"
+            "Soft, muted colors"
           ],
           "frames": [],
           "texture": {
             "desc": "Coarse halftone, like printed photomontage"
           },
           "structure": {
-            "grid": "Diagonal grid tilted -8° to -15°, the main axis driving from lower left to upper right",
+            "grid": "Diagonal grid tilted -8° to -15°, driving from lower left to upper right",
             "rules": [
-              "Set the headline in condensed capitals, tilted along the diagonal",
-              "Run one diagonal band of colour across the page",
-              "Use arrows and heavy rules to push the eye toward the CTA",
-              "Crop images into montage blocks"
+              "Set the headline in condensed all-caps, tilted along the diagonal",
+              "Run a single diagonal band of color across the page",
+              "Use arrows and heavy rules to direct the eye toward the CTA",
+              "Crop imagery into sharp photomontage blocks"
             ],
             "radius": "0",
             "border": "Heavy black rules, 3–6px",
             "shadow": "None",
             "density": "Compact",
-            "button": "Primary: a solid --accent block with condensed capitals in --on-accent, joined on the right by a solid --ink arrow block (a pseudo-element, not box-shadow); no border, no double frame, no bevel. Secondary: a 3px solid --ink frame with --ink text",
-            "reading": "No diagonal band, and headlines sit level; keep the condensed capitals and the heavy black dividing rules",
+            "button": "Primary: a solid --accent block with condensed all-caps in --on-accent, joined on the right by a solid --ink arrow block (built with a pseudo-element, never box-shadow); no border, double frame, or bevel. Secondary: a 3px solid --ink frame with --ink text",
+            "reading": "Omit the diagonal band and keep headlines horizontal; retain condensed all-caps display type and heavy black dividing rules",
             "dont": [
-              "Centred symmetry",
+              "Centered symmetry",
               "Rounded corners",
-              "Small body text as the hero"
+              "Undersized body text as the focal point"
             ],
             "motion": {
-              "desc": "Slide in fast along the diagonal and stop dead"
+              "desc": "Slide in sharply along the diagonal and stop dead"
             }
           },
           "works": [
@@ -992,12 +992,12 @@
       "i18n": {
         "en": {
           "era": "1916–1924 · Switzerland / Germany",
-          "essence": "Anti-art: newspaper collage, ransom-note type, rubber stamps everywhere, absurd on purpose.",
-          "intro": "Dada was born in 1916 at the Cabaret Voltaire in Zurich, a revolt against the war and against reason itself. Through collage, readymades and absurd performances it asked what art is, and its typography is deliberately chaotic.",
-          "colorUsage": "Old newsprint ground with mostly black type; red only for stamps and the CTA, yellow for tape and labels.",
+          "essence": "Anti-art provocation: newspaper collage, ransom-note typography, rubber stamps, and calculated absurdity.",
+          "intro": "Dada began in 1916 at Zurich's Cabaret Voltaire in revolt against World War I and bourgeois reason. Through collage, readymades, and absurdist performance, it questioned what art could be—and made typography deliberately chaotic.",
+          "colorUsage": "Aged newsprint ground with black ink; red reserved for stamps and the CTA; yellow for tape and labels.",
           "motifs": [
             "Newspaper clippings",
-            "Ransom-note letters",
+            "Ransom-note lettering",
             "Rubber stamps",
             "Machine gears"
           ],
@@ -1007,29 +1007,29 @@
           ],
           "frames": [],
           "texture": {
-            "desc": "Halftone of old newspaper photos"
+            "desc": "Coarse halftone of vintage newsprint photos"
           },
           "structure": {
-            "grid": "No grid, only collage: clippings piled up at random, their directions and typefaces clashing",
+            "grid": "Anti-grid collage: overlapping clippings stacked at clashing angles and typefaces",
             "rules": [
               "Set each word of the headline in a different typeface or size, like a ransom note",
-              "Make sections look like cut-out scraps of paper, each slightly rotated, with a paper drop shadow",
-              "Stamp seals and numbers over the content at random",
-              "Allow one small block of text set vertically or upside down"
+              "Style sections as cut-paper scraps, each slightly rotated with a crisp paper drop shadow",
+              "Stamp seals and serial numbers irregularly over the layout",
+              "Allow one small text block set vertically or inverted"
             ],
             "radius": "0",
             "border": "1px black frame, or none",
-            "shadow": "2px 2px 0 paper shadow",
+            "shadow": "2px 2px 0 crisp paper shadow",
             "density": "Crowded",
-            "button": "A cut-out strip of paper: --surface or --accent ground, 1px --ink frame, 2px 2px 0 paper shadow, rotated ±2°; buttons on the same screen may each use a different typeface",
-            "reading": "No rotation or collage in the body; the paper shadow stays on buttons only. The headline may keep one mixed-typeface moment, and stamps go only in the header or footer",
+            "button": "A cut-paper strip: --surface or --accent fill, 1px --ink border, 2px 2px 0 paper shadow, rotated ±2°; buttons on the same screen may each use a different typeface",
+            "reading": "Remove rotation and collage overlap in the body, keeping the paper shadow on buttons only. The headline may keep one mixed-typeface accent, with stamps restricted to the header or footer",
             "dont": [
               "Tidy alignment",
-              "A single typeface",
+              "Single-typeface uniformity",
               "Symmetry"
             ],
             "motion": {
-              "desc": "Jolt: on hover the element jumps to a new angle, breaking the order"
+              "desc": "Jolt: on hover, the element snaps to a new angle, disrupting order"
             }
           },
           "works": [
@@ -1203,46 +1203,46 @@
       "i18n": {
         "en": {
           "era": "1917–1931 · Netherlands",
-          "essence": "Nothing but horizontals, verticals and the three primaries, balanced through asymmetric rectangles.",
-          "intro": "De Stijl was founded in the Netherlands in 1917 by Theo van Doesburg and Piet Mondrian, around the magazine of the same name. It reduced painting to horizontal and vertical lines and the primaries red, yellow and blue, in search of a universal, objective harmony.",
-          "colorUsage": "Most cells stay white or light grey; the primaries fill only about one cell in ten; black appears only in the heavy grid lines and the text.",
+          "essence": "Strict horizontals, verticals, and primary colors balanced in asymmetric rectangular divisions.",
+          "intro": "De Stijl was founded in the Netherlands in 1917 by Theo van Doesburg and Piet Mondrian around the journal of the same name. Reducing painting to horizontal and vertical lines plus red, yellow, and blue, it sought a universal, objective harmony.",
+          "colorUsage": "Most cells stay white or light gray; primary colors fill roughly 10% of the cells; black appears only in the heavy grid lines and type.",
           "motifs": [
             "Heavy black grid lines",
-            "Asymmetric primary-colour rectangles",
-            "Large white cells",
+            "Asymmetric primary-color rectangles",
+            "Expansive white cells",
             "Paired parallel black lines"
           ],
           "dont": [
             "Gradients",
-            "Secondary colours such as green, purple or orange",
+            "Secondary colors such as green, purple, or orange",
             "Texture"
           ],
           "frames": [],
           "texture": {
-            "desc": "Flat colour, no texture"
+            "desc": "Flat color, no texture"
           },
           "structure": {
-            "grid": "Asymmetric rectangular division, cells separated by heavy 6–10px black lines",
+            "grid": "Asymmetric rectangular grid divided by heavy 6–10px black lines",
             "rules": [
-              "Divide the whole page into rectangles of different sizes with heavy black lines",
-              "Horizontal and vertical only; no diagonals, no curves",
-              "Colour cells cover about a tenth of the page, never more than two tenths; the rest are white and light grey",
-              "Black lines needn't reach the edge: they can stop mid-cell, or run as a parallel pair",
-              "Put text in white cells and let cell size set the hierarchy"
+              "Divide the page into unequal rectangles using heavy black grid lines",
+              "Horizontals and verticals only—no diagonals, no curves",
+              "Colored cells cover roughly 10% of the page, never more than 20%; the rest remains white and light gray",
+              "Grid lines need not reach the edge: they may terminate mid-cell or run in parallel pairs",
+              "Place body text inside white cells and let cell proportions establish hierarchy"
             ],
             "radius": "0",
-            "border": "6–10px black lines; the gap between cells is the line",
+            "border": "6–10px black grid lines forming the cell gaps",
             "shadow": "None",
             "density": "Medium to open",
-            "button": "The button is a colour cell: a solid --accent rectangle whose surrounding black lines are the cell gaps, no rounding, no shadow. Secondary: --ink text in a white cell",
-            "reading": "Keep one set of black-line cells in the page header, set the body in a single large white cell, and leave only one or two small colour cells",
+            "button": "The button is a color cell: a solid --accent rectangle framed by the surrounding black grid gaps, with no rounding or shadow. Secondary: --ink text in a white cell",
+            "reading": "Keep one block of black-ruled cells in the page header, set body copy in a single large white cell, and limit colored accents to one or two small cells",
             "dont": [
               "Diagonals",
               "Curves and circles",
               "Shadows"
             ],
             "motion": {
-              "desc": "Cells open and lines grow, horizontally or vertically only; nothing rotates"
+              "desc": "Cells expand and grid lines extend strictly horizontally or vertically; nothing rotates"
             }
           },
           "works": [
@@ -1404,13 +1404,13 @@
       "i18n": {
         "en": {
           "era": "1919–1933 · Germany",
-          "essence": "Form follows function: elementary geometry, the three primaries and a grid, with type itself as the image.",
-          "intro": "Walter Gropius founded the Bauhaus in Weimar in 1919, a design school that joined art, craft and technology. It insisted that form serve function, building clear order out of type, blocks of colour and elementary geometric shapes.",
-          "colorUsage": "Each primary fills its own solid plane that carries content or a shape; black is only for heavy dividing bars and text, never for outlines.",
+          "essence": "Form follows function: elementary geometry, primary colors, and a modular grid with typography acting as image.",
+          "intro": "Walter Gropius founded the Bauhaus in Weimar in 1919 as a school uniting art, craft, and industry. Holding that form follows function, it built clear visual order out of typography, flat color blocks, and geometric primitives.",
+          "colorUsage": "Each primary fills a solid plane carrying content or a geometric shape; black is strictly for heavy dividing bars and text, never outlines.",
           "motifs": [
-            "Circle, square and triangle",
+            "Circle, square, and triangle",
             "Heavy black dividing bars",
-            "Headline turned 90°"
+            "Headline rotated 90°"
           ],
           "dont": [
             "Gradients",
@@ -1418,29 +1418,29 @@
           ],
           "frames": [],
           "texture": {
-            "desc": "Fine lithographic grain, barely noticeable"
+            "desc": "Fine lithographic grain, barely perceptible"
           },
           "structure": {
-            "grid": "12-column modular grid; every element sits on a column line",
+            "grid": "12-column modular grid; every element snaps to a column line",
             "rules": [
-              "Huge, flush-left headline; it may turn 90° and run up the side",
-              "Divide areas with the three elementary shapes: circle, square, triangle",
-              "Blocks of colour carry content directly; hierarchy never comes from shadows",
-              "Separate with heavy 4–8px black bars"
+              "Set an oversized flush-left headline; it may rotate 90° along the vertical edge",
+              "Partition zones with the three geometric primitives: circle, square, and triangle",
+              "Let solid color blocks carry content directly—never rely on shadows for hierarchy",
+              "Divide sections with heavy 4–8px black bars"
             ],
-            "radius": "0 (geometric circles are fine as graphics)",
-            "border": "No outlines; zone with blocks of colour and heavy black bars",
+            "radius": "0 (pure geometric circles permitted as graphic accents)",
+            "border": "No outlines; zone layouts with solid color blocks and heavy black bars",
             "shadow": "None",
             "density": "Medium",
-            "button": "Primary: a solid --accent rectangle, no border, no shadow; it may carry a solid circle or triangle as an icon. Secondary: --ink text underlined by a 4px heavy black bar",
-            "reading": "Headlines run horizontally, never turned on their side, and no circle-square-triangle zoning; keep the big flush-left headline and the 4–8px black dividing bars",
+            "button": "Primary: a solid --accent rectangle with no border and no shadow; may pair with a solid circle or triangle icon. Secondary: --ink text underlined by a heavy 4px black bar",
+            "reading": "Keep headlines horizontal (never rotated 90°) and omit circle-square-triangle zoning; retain oversized flush-left headlines and 4–8px black dividing bars",
             "dont": [
               "Soft shadows",
-              "Cards with large rounded corners",
-              "Centred, stacked layouts"
+              "Rounded cards",
+              "Centered, stacked layouts"
             ],
             "motion": {
-              "desc": "Mechanical and direct: shapes slide or turn 90°, with no bounce"
+              "desc": "Mechanical and direct: elements slide or snap 90° with zero bounce"
             }
           },
           "works": [
@@ -1599,45 +1599,45 @@
       "i18n": {
         "en": {
           "era": "1920s–1930s · France / USA",
-          "essence": "Machine-age luxury: central symmetry, stepped tiers, sunbursts and fine gold lines.",
-          "intro": "Art Deco takes its name from the 1925 Paris exhibition of decorative arts and flourished between the wars. It married machine-age streamlining with classical symmetry, and lives on in skyscrapers, posters and ocean liners.",
-          "colorUsage": "Light type on a dark ground; gold only for fine lines, frames and the CTA, with small touches of emerald.",
+          "essence": "Machine-age luxury: strict central symmetry, stepped ziggurat tiers, sunbursts, and hairline gold rules.",
+          "intro": "Art Deco takes its name from the 1925 Paris Exposition of Decorative Arts and flourished between the wars. Blending machine-age streamlining with classical symmetry, it defined skyscrapers, posters, and ocean liners.",
+          "colorUsage": "Light type on a dark ground; gold reserved for hairlines, frames, and the CTA, punctuated by touches of emerald.",
           "motifs": [
             "Fan-shaped sunbursts",
             "Stepped ziggurat silhouettes",
             "Chevrons",
-            "Double-line frames"
+            "Double-rule frames"
           ],
           "dont": [
             "Hand-drawn brushwork",
-            "Candy colours"
+            "Candy colors"
           ],
           "frames": [
-            "A fine line around the image, with a centred two-line caption below: a capitalised title over a small subtitle (as in Barbier's fashion plates)"
+            "A hairline border around the image with a centered two-line caption below: an all-caps title over a smaller subtitle (as in Barbier's fashion plates)"
           ],
           "texture": {
-            "desc": "Fine vertical lines, like brushed metal"
+            "desc": "Fine vertical lines like brushed metal"
           },
           "structure": {
-            "grid": "Strict central symmetry: content centred, both sides mirrored",
+            "grid": "Strict central symmetry: content centered with left and right mirrored",
             "rules": [
-              "Centre every section and wrap it in a double-line frame",
-              "Build the title area as stepped, stacked tiers",
-              "Separate with sunburst or fan patterns",
-              "Set headlines in capitals with wide letter-spacing"
+              "Center every section inside a double-rule frame",
+              "Build the title block as stepped, stacked tiers",
+              "Divide sections with sunburst or fan motifs",
+              "Set headlines in all-caps with wide tracking"
             ],
-            "radius": "0 (fans and arches are fine as graphics)",
-            "border": "1px gold line, often doubled",
+            "radius": "0 (fans and arches permitted as graphic accents)",
+            "border": "1px gold hairlines, often doubled",
             "shadow": "None",
             "density": "Medium",
-            "button": "Primary: a solid --ink ground with widely spaced --accent capitals, ringed by a fine 1px --accent line; double lines are for section frames only, so a button gets one fine line at most",
-            "reading": "Keep the centred layout and the double-framed title; drop the sunbursts, fan patterns and stepped tiers",
+            "button": "Primary: a solid --ink fill with widely tracked --accent all-caps, bordered by a single 1px --accent hairline; reserve double rules for section frames, never buttons",
+            "reading": "Keep the centered axis and double-framed title; omit sunbursts, fan dividers, and stepped tiers",
             "dont": [
               "Asymmetric, scattered layouts",
               "Large rounded corners"
             ],
             "motion": {
-              "desc": "Slow and stately: fade in while gold lines draw themselves segment by segment"
+              "desc": "Slow and stately: elements fade in as gold rules draw themselves segment by segment"
             }
           },
           "works": [
@@ -1769,44 +1769,44 @@
       "works": [],
       "i18n": {
         "en": {
-          "era": "1960s– · USA",
-          "essence": "As little as possible: wide empty space, one fine line, one focal point, and proportion doing all the talking.",
-          "intro": "Minimalism took shape in New York in the 1960s, with Donald Judd and Dan Flavin among its leading figures. Stripping out expression and ornament, it used industrial materials, repeated units and exact edges so the work speaks directly to the real space around it.",
-          "colorUsage": "Close to monochrome; rust red appears in one place only, as a dot or a single line.",
+          "era": "1960s–present · USA",
+          "essence": "Radical restraint: expansive negative space, one hairline rule, a single focal point, and proportion carrying the entire page.",
+          "intro": "Minimalism took shape in 1960s New York, led by figures such as Donald Judd and Dan Flavin. Stripping away personal expression and ornament, it relied on industrial materials, serial units, and crisp edges so the work spoke directly to the surrounding space.",
+          "colorUsage": "Nearly monochrome; rust red appears in one spot only—a single dot or hairline.",
           "motifs": [
-            "A single fine line",
-            "One square field of colour",
-            "Repeated, evenly spaced units"
+            "A single hairline",
+            "One square color field",
+            "Evenly spaced serial units"
           ],
           "dont": [
-            "More than one accent colour",
+            "More than one accent color",
             "Texture"
           ],
           "frames": [],
           "texture": {
-            "desc": "Matte, perfectly flat"
+            "desc": "Matte, completely flat"
           },
           "structure": {
-            "grid": "Single column, flush left, body text no wider than 60 characters",
+            "grid": "Single column, flush left, body text capped at 60 characters per line",
             "rules": [
-              "Empty space takes up more than 60% of the screen",
-              "Divide with 1px hairlines only",
-              "One focal point per screen",
-              "No more than three type sizes"
+              "Leave at least 60% of the viewport as open negative space",
+              "Separate content with 1px hairlines only",
+              "Allow one focal point per screen",
+              "Limit the type scale to three sizes"
             ],
             "radius": "0",
             "border": "1px hairline",
             "shadow": "None",
             "density": "Sparse",
-            "button": "Primary: a solid --accent rectangle, only one per screen. Secondary: plain text with a 1px underline. No borders, no shadows",
-            "reading": "Already quiet, just like the showcase pages; keep the same empty space",
+            "button": "Primary: a solid --accent rectangle, at most one per viewport. Secondary: plain text with a 1px underline. No borders or shadows",
+            "reading": "Already quiet by default, identical to showcase pages; maintain the same generous negative space",
             "dont": [
               "Ornament",
-              "Piles of icons",
+              "Clusters of icons",
               "Shadows"
             ],
             "motion": {
-              "desc": "Almost still: opacity transitions only"
+              "desc": "Nearly still: subtle opacity fades only"
             }
           },
           "works": []
@@ -1928,42 +1928,42 @@
       "i18n": {
         "en": {
           "era": "1981–1987 · Italy",
-          "essence": "Clashing colours and things knocked out of line on purpose: squiggles, shattered geometry, heavy black outlines and hard shadows.",
-          "intro": "Memphis was the design group Ettore Sottsass gathered in Milan at the end of 1980; it first showed in 1981 and took its name from a Bob Dylan song. Rejecting modernist good taste, it made furniture and patterns out of clashing colours, squiggles and cheap laminates.",
-          "colorUsage": "Pink, cyan and yellow clash freely; neighbouring blocks needn't agree, and every block gets a black outline.",
+          "essence": "Clashing colors and intentional misalignment: squiggles, confetti geometry, heavy black outlines, and hard drop shadows.",
+          "intro": "Memphis was the design collective Ettore Sottsass convened in Milan in late 1980, debuting in 1981 and named after a Bob Dylan song. Defying modernist good taste, it built furniture and patterns from clashing colors, squiggles, and plastic laminates.",
+          "colorUsage": "Pink, cyan, and yellow clash freely; neighboring blocks need not harmonize, and every color block gets a heavy black outline.",
           "motifs": [
             "Squiggles",
-            "Shattered triangles",
+            "Confetti triangles",
             "Terrazzo",
             "Zigzags"
           ],
           "dont": [
-            "Muted colour"
+            "Muted colors"
           ],
           "frames": [],
           "texture": {
-            "desc": "Sparse large dots and confetti patterns"
+            "desc": "Sparse oversized dots and confetti patterns"
           },
           "structure": {
-            "grid": "Loose collage: elements deliberately out of line, tilted 2–6°",
+            "grid": "Loose collage: elements deliberately offset and tilted 2–6°",
             "rules": [
-              "Give cards a 3px black outline and a 6px hard shadow with no blur",
-              "Rotate cards slightly, neighbours leaning opposite ways",
-              "Scatter squiggles, dots and triangle shards across the background",
-              "Mix square corners with fully rounded ones"
+              "Give cards a 3px black outline and a 6px hard shadow with zero blur",
+              "Tilt cards slightly, with neighboring blocks leaning in opposite directions",
+              "Scatter squiggles, dots, and triangle shards across the background",
+              "Mix sharp 0px corners with full 999px pills"
             ],
-            "radius": "A mix of 0 and 999px",
+            "radius": "Mix of 0 and 999px",
             "border": "3px black outline",
-            "shadow": "6px 6px 0 hard shadow, no blur",
+            "shadow": "6px 6px 0 hard shadow, zero blur",
             "density": "Full",
-            "button": "Primary: --accent ground, 3px --ink outline and a 6px 6px 0 hard shadow with no blur, square or fully rounded; on press the shadow shrinks to 2px, as if pushed in",
-            "reading": "No rotated cards and no scattered shards; keep the 3px outline and the hard shadow, with squiggles only in the page header",
+            "button": "Primary: --accent fill, 3px --ink outline, and a 6px 6px 0 hard shadow with zero blur, sharp-cornered or full-pill; on press, the shadow collapses to 2px as if depressed",
+            "reading": "Keep cards level and drop scattered shards; retain the 3px outline and hard shadow, restricting squiggles to the page header",
             "dont": [
               "Strict alignment",
               "Soft blurred shadows"
             ],
             "motion": {
-              "desc": "Bouncy and playful: spring easing, a tilt on press"
+              "desc": "Bouncy and playful: spring easing with a slight tilt on press"
             }
           },
           "works": []
@@ -2127,49 +2127,49 @@
       "i18n": {
         "en": {
           "era": "4th–14th century · Gansu, China",
-          "essence": "Earth red, azurite, malachite and ochre on a mottled, faded wall; the ribbons of flying apsaras and the lotus of a caisson ceiling.",
-          "intro": "The murals of the Mogao Caves at Dunhuang were painted from the 4th to the 14th century. Mineral pigments laid on clay walls have shifted colour and weathered over a thousand years, leaving mottled apsaras, caisson ceilings and scenes from the life of the Buddha.",
-          "colorUsage": "An ochre wall as the ground, earth red as the main colour and the CTA, azurite and malachite in pairs on patterns and secondary panels; every colour carries a little fading.",
+          "essence": "Earth red, azurite, malachite, and ochre on weathered plaster, framed by flying apsara ribbons and lotus caisson ceilings.",
+          "intro": "The murals of the Mogao Caves at Dunhuang were painted between the 4th and 14th centuries. Over a millennium, mineral pigments on clay plaster have oxidized and weathered, leaving mottled flying apsaras, lotus caisson ceilings, and Buddhist narrative scenes.",
+          "colorUsage": "An ochre plaster ground, earth red for the primary plane and CTA, and paired azurite and malachite on patterns and secondary panels—every hue slightly faded by age.",
           "motifs": [
-            "Ribbons of flying apsaras",
+            "Flying apsara ribbons",
             "Lotus caisson ceiling",
             "Flame-pattern halo",
-            "Rows of a thousand Buddhas"
+            "Thousand-Buddha rows"
           ],
           "dont": [
-            "Fluorescent colours",
+            "Fluorescent colors",
             "Pure white grounds",
-            "Clean, flawless surfaces"
+            "Sterile, unblemished surfaces"
           ],
           "frames": [
-            "A round halo framing the central subject",
-            "A narrow decorative band along the bottom of small repeated figures or geometric pattern"
+            "A circular halo framing the central subject",
+            "A narrow bottom frieze of small repeated figures or geometric motifs"
           ],
           "texture": {
-            "desc": "Mottled patches and grit of a mural wall"
+            "desc": "Weathered plaster patches and mineral grit"
           },
           "structure": {
-            "grid": "Horizontal registers: the page is a stack of full-width bands, with content running side by side inside each band",
+            "grid": "Horizontal registers: full-width stacked bands with items repeating side by side within each band",
             "rules": [
-              "Build the page from a few full-width bands, separated by a thin coloured line or a narrow ornamental strip",
-              "Inside each band, repeat items of the same kind side by side at equal spacing, like a row of bodhisattvas",
-              "One central subject per screen, framed by a round halo, with secondary content mirrored left and right",
-              "Along the bottom of the page, a narrow strip of small icons or figures, like a procession of donors",
-              "Read narrative content band by band, left to right, each band continuing the story"
+              "Organize the page into full-width horizontal registers divided by a thin colored rule or narrow ornamental strip",
+              "Inside each register, repeat parallel items at equal intervals, like a row of seated bodhisattvas",
+              "Anchor one central subject per screen inside a circular halo, with secondary content mirrored left and right",
+              "Run a narrow frieze of small icons or figures along the bottom edge, echoing a donor procession",
+              "Pace narrative content register by register, left to right, so each band advances the sequence"
             ],
-            "radius": "0 (round halos are fine as graphics)",
-            "border": "1–2px earth-red or azurite lines between bands",
+            "radius": "0 (circular halos permitted as graphic frames)",
+            "border": "1–2px earth-red or azurite rules between registers",
             "shadow": "None",
             "density": "Full",
-            "button": "Primary: a solid --accent bar with a 1px line above and below, like the dividers between mural registers; no shadow, no rounding. Secondary: --ink text in a 1px hairline frame",
-            "reading": "Keep the band sections and thin coloured lines; drop the round halo and the bottom ornamental strip, and set the body inside one full-width band",
+            "button": "Primary: a solid --accent bar bordered by 1px rules above and below, echoing mural register dividers; no shadow or corner radius. Secondary: --ink text in a 1px hairline frame",
+            "reading": "Keep horizontal register bands and thin colored dividers; omit the circular halo and bottom frieze, setting body copy inside one full-width register",
             "dont": [
               "Diagonal composition",
-              "Random, scattered placement",
-              "Cards with large rounded corners"
+              "Scattered, irregular placement",
+              "Rounded cards"
             ],
             "motion": {
-              "desc": "Pan: content unrolls left to right along its band, like revealing a stretch of mural"
+              "desc": "Horizontal pan: content unfolds left to right along its register, like unrolling a mural"
             }
           },
           "works": [
@@ -2300,26 +2300,26 @@
       "i18n": {
         "en": {
           "era": "Sui–Tang to Song dynasties · China",
-          "essence": "Azurite and malachite glazed layer on layer over fine outlines of rock and mountain: an ideal landscape on silk.",
-          "intro": "Blue-green landscape painting is built on azurite blue and malachite green. It matured in the Sui and Tang dynasties and peaked with Wang Ximeng's A Thousand Li of Rivers and Mountains in the Northern Song. Painters first outlined rocks and peaks, then glazed them with mineral pigments layer by layer to paint an idealised land.",
-          "colorUsage": "Azurite as the main colour and the CTA, malachite on large panels, ochre touched in at the foot of the hills, fine lines in pale gold.",
+          "essence": "Mineral azurite and malachite layered over fine ink outlines of peaks and crags: an idealized landscape on silk.",
+          "intro": "Blue-green landscape painting (qinglü shanshui) centers on mineral azurite blue and malachite green. Maturing in the Sui and Tang dynasties, it peaked in the Northern Song with Wang Ximeng's A Thousand Li of Rivers and Mountains, building opaque layers of mineral pigment over fine contour lines to render an idealized terrain.",
+          "colorUsage": "Azurite as the primary color and CTA, malachite across major panels, touches of ochre along foothills, and pale gold for hairline rules.",
           "motifs": [
             "Layered peaks",
-            "Fine outlines",
-            "Blue-green glazes",
-            "Pavilions and long scrolls"
+            "Fine ink contours",
+            "Mineral blue-green washes",
+            "Pavilions along a handscroll"
           ],
           "dont": [
-            "The grey tones of ink painting",
-            "Fluorescent colours",
+            "Monochrome gray ink tones",
+            "Fluorescent colors",
             "Western linear perspective"
           ],
           "frames": [
-            "Handscroll: an extra-wide band with plain silk-coloured mounting at both ends",
-            "A fine pale-gold line around the painting"
+            "Handscroll format: an extra-wide horizontal band bordered at both ends by plain silk-toned mounting",
+            "A pale-gold hairline framing the artwork"
           ],
           "texture": {
-            "desc": "Warp and weft of painted silk"
+            "desc": "Fine warp and weft of painted silk"
           },
           "works": [
             {
@@ -2451,27 +2451,27 @@
       ],
       "i18n": {
         "en": {
-          "era": "Tang and Song dynasties to today · China",
-          "essence": "Ink in five tones: wide empty space, pale washes, dry-brush strokes, and a single red seal to finish.",
-          "intro": "Ink painting arose in the Tang dynasty and matured in the Song, built on the idea that ink holds five tones. Thick and thin, wet and dry ink carry distance and spirit; the paintings leave great areas of paper blank and often carry inscriptions and red seals.",
-          "colorUsage": "Tones of ink, dark to pale, carry the hierarchy; vermilion only as a seal-sized CTA or mark; azurite very sparingly.",
+          "era": "Tang–Song dynasties to present · China",
+          "essence": "Ink in five tones: expansive blank paper, pale ink washes, dry-brush texture, and a single vermilion seal.",
+          "intro": "Chinese ink-wash painting arose in the Tang dynasty and matured in the Song, guided by the principle that ink holds five tones. Varying density and moisture convey atmosphere and depth, leaving generous expanses of blank paper punctuated by inscriptions and red seals.",
+          "colorUsage": "Gradations of ink from deep sumi to pale gray carry the hierarchy; vermilion appears only as a seal-sized CTA or accent; azurite is used sparingly.",
           "motifs": [
-            "Distant mountains",
-            "Empty space",
+            "Misty distant mountains",
+            "Generous blank space",
             "Vermilion seal",
-            "Vertical inscription"
+            "Vertical calligraphy inscription"
           ],
           "dont": [
-            "Saturated colour",
+            "Saturated colors",
             "Hard drop shadows",
-            "Edge-to-edge fill"
+            "Edge-to-edge fills"
           ],
           "frames": [
-            "Hanging-scroll mounting: a wide margin around the image, with dark brocade bands above and below",
-            "Handscroll: an extra-wide horizontal strip, content unrolling continuously sideways"
+            "Hanging-scroll mounting: wide margins around the artwork, flanked by dark brocade bands above and below",
+            "Handscroll format: an extra-wide horizontal strip that unrolls continuously sideways"
           ],
           "texture": {
-            "desc": "Pale ink washes on xuan paper, with soft edges"
+            "desc": "Soft-edged pale ink washes on xuan paper"
           },
           "works": [
             {
@@ -2600,27 +2600,27 @@
       ],
       "i18n": {
         "en": {
-          "era": "Five Dynasties to Song · China",
-          "essence": "Fine, even outlines, colour built up layer by layer, flowers and birds in exact detail, with wide areas of bare silk.",
-          "intro": "Gongbi bird-and-flower painting peaked in the Five Dynasties and the Song, with Huang Quan and Emperor Huizong among its masters. Even, fine lines outline each form, then colour is washed in layer after layer until every petal and feather can be told apart.",
-          "colorUsage": "Wide areas of bare silk; rouge red as the main colour and the CTA; indigo and gamboge only in small details.",
+          "era": "Five Dynasties to Song dynasty · China",
+          "essence": "Meticulous, even outlines, layered pigment washes, and botanical and avian detail floating on bare silk.",
+          "intro": "Gongbi bird-and-flower painting peaked during the Five Dynasties and Song dynasty, championed by masters like Huang Quan and Emperor Huizong. Artists drew fine, even outlines before building up translucent color washes layer by layer, rendering every petal and feather in crisp detail.",
+          "colorUsage": "Generous expanses of bare silk; rouge red for the primary accent and CTA; indigo and gamboge reserved for delicate highlights.",
           "motifs": [
-            "Cut flowering branches",
+            "Single flowering branch",
             "Fine, even outlines",
-            "Feather detail",
+            "Detailed bird plumage",
             "Inscription and seal"
           ],
           "dont": [
-            "Broad brushwork",
-            "Large areas of solid colour",
+            "Broad expressive brushwork",
+            "Large solid color blocks",
             "Hard shadows"
           ],
           "frames": [
-            "Round fan: a circular frame holding a single main image",
-            "Album leaf: a square painting with a wide margin of bare silk"
+            "Round silk fan: a circular frame holding a single focal illustration",
+            "Album leaf: a square composition surrounded by wide margins of bare silk"
           ],
           "texture": {
-            "desc": "Warp and weft of painted silk"
+            "desc": "Fine warp and weft of painted silk"
           },
           "works": [
             {
@@ -2751,27 +2751,27 @@
       "i18n": {
         "en": {
           "era": "17th–19th century · Edo Japan",
-          "essence": "Colour woodblock: flat areas of colour, fine black outlines, Prussian blue and vermilion, skies and seas shaded in a single colour.",
-          "intro": "Ukiyo-e are the genre pictures of Edo-period Japan, best known as woodblock prints of city life, kabuki and landscapes. Hokusai's Great Wave off Kanagawa printed its towering wave in Prussian blue, and the prints went on to influence the European Impressionists.",
-          "colorUsage": "Prussian blue for the main planes and the CTA, vermilion only in small seal-like patches, ochre for secondary panels.",
+          "essence": "Color woodblock printing: flat color planes, crisp black keylines, Prussian blue and vermilion, and single-hue bokashi shading in sky and sea.",
+          "intro": "Ukiyo-e—literally 'pictures of the floating world'—flourished in Edo-period Japan as woodblock prints of city life, kabuki theater, and landscapes. In Under the Wave off Kanagawa, Hokusai printed his towering wave in Prussian blue, and Japanese prints went on to profoundly influence European Impressionism.",
+          "colorUsage": "Prussian blue anchors primary planes and the CTA; vermilion appears only in small seal-like accents; ochre warms secondary panels.",
           "motifs": [
             "Great wave",
-            "Bands of mist-shaped cloud",
+            "Banded mist clouds",
             "Pine branches",
             "Title cartouche"
           ],
           "dont": [
-            "Realistic light and shade",
-            "Neon colours",
+            "Photorealistic light and shadow",
+            "Neon colors",
             "3D effects",
-            "Large gradients (only single-colour shading in sky or sea)"
+            "Broad multi-color gradients (single-hue shading in sky or sea only)"
           ],
           "frames": [
-            "A band of Prussian blue fading downward along the top (the sky at the top of a Hiroshige print), usable as the header bar",
-            "A tall, narrow colour cartouche on one corner of an image, holding only a short title"
+            "A top band of Prussian blue fading downward (echoing the bokashi sky of a Hiroshige print), suited for a header bar",
+            "A tall, narrow colored cartouche in one corner of an image, holding only a short title"
           ],
           "texture": {
-            "desc": "Washi fibres with the pressed feel of a woodblock"
+            "desc": "Washi paper fibers with the pressed grain of a woodblock"
           },
           "works": [
             {
@@ -2896,23 +2896,23 @@
       "i18n": {
         "en": {
           "era": "17th century · Europe",
-          "essence": "Chiaroscuro: one strong beam of light picking out the subject from a dark ground; deep red, gold and warm skin.",
-          "intro": "The Baroque rose in 17th-century Rome in pursuit of movement and drama. Caravaggio and Rembrandt pushed chiaroscuro to the limit: a single beam of light finds a figure in the dark, and everything else sinks into shadow.",
-          "colorUsage": "A near-black warm brown ground with light text; deep red for the CTA, gold for fine lines and touches in headlines.",
+          "essence": "High-contrast chiaroscuro: a single beam of light carving the subject out of deep shadow, lit in crimson, gold, and warm flesh tones.",
+          "intro": "Baroque art emerged in 17th-century Rome, prized for theatrical movement and emotional intensity. Caravaggio and Rembrandt pushed chiaroscuro to its limit—a single shaft of light picks a figure out of darkness while everything else recedes into shadow.",
+          "colorUsage": "A near-black warm umber ground with light type; deep crimson for the CTA; gold reserved for hairlines and display accents.",
           "motifs": [
-            "A single raking light",
-            "Deep red drapery",
+            "Single raking beam of light",
+            "Crimson drapery",
             "Gilded carving",
             "Dramatic gestures"
           ],
           "dont": [
-            "Flat lighting",
+            "Flat, even lighting",
             "Light backgrounds",
-            "Flat vector art"
+            "Flat vector graphics"
           ],
           "frames": [],
           "texture": {
-            "desc": "One raking beam of light, the surroundings pressed into dark"
+            "desc": "Single raking beam of light with edges pressed into shadow"
           },
           "works": [
             {
@@ -3039,26 +3039,26 @@
       "i18n": {
         "en": {
           "era": "18th century · France",
-          "essence": "Light and sweet: powder blue, pink, ivory and gold, shell curves and garlands, an afternoon at court.",
-          "intro": "Rococo was the fashion of the 18th-century French court, with Watteau and Fragonard among its painters. Lighter and sweeter than the Baroque, it used pastels, shell-shaped curves and garlands to picture the leisure of the aristocracy.",
-          "colorUsage": "Ivory pink as the ground, powder blue for panels, deep rose for the CTA, gold only for fine scrollwork lines.",
+          "essence": "Airy and ornate: powder blue, blush pink, ivory, and gold—rocaille shell curves and garlands from an afternoon at court.",
+          "intro": "Rococo defined 18th-century French court style, led by painters such as Antoine Watteau and Jean-Honoré Fragonard. Lighter and more playful than the Baroque, it paired soft pastels, shell-like rocaille curves, and floral garlands to depict aristocratic leisure.",
+          "colorUsage": "Blush ivory as the ground, powder blue for panels, deep rose for the CTA, and gold reserved for delicate scrollwork rules.",
           "motifs": [
-            "Shell-shaped curves",
+            "Rocaille shell curves",
             "Garlands and ribbons",
-            "A swing in the garden",
-            "Gold scrollwork"
+            "Garden swing",
+            "Gilded scrollwork"
           ],
           "dont": [
             "Heavy black lines",
             "Cold geometry",
-            "Saturated primaries"
+            "Saturated primary colors"
           ],
           "frames": [
-            "An oval picture (as in Boucher's pastorals)",
-            "A frame of fine gold scrollwork"
+            "An oval portrait medallion (echoing Boucher's pastorals)",
+            "A delicate frame of gilded scrollwork"
           ],
           "texture": {
-            "desc": "Soft paper grain"
+            "desc": "Soft cotton paper grain"
           },
           "works": [
             {
@@ -3185,23 +3185,23 @@
       "i18n": {
         "en": {
           "era": "1860s–1890s · France",
-          "essence": "Painting light rather than things: broken brushwork, complementary colours side by side, coloured shadows, almost no black.",
-          "intro": "The Impressionists first exhibited together in Paris in 1874, and took their name from Monet's Impression, Sunrise. Painting outdoors, they caught a moment of light with broken strokes and bright complementary colours; even the shadows are coloured.",
-          "colorUsage": "Deep violet-blue instead of black for text, cobalt as the main colour, green and peach as broken dabs in the background.",
+          "essence": "Painting light itself: broken brushwork, side-by-side complementaries, colored shadows, and virtually no black.",
+          "intro": "The Impressionists first exhibited together in Paris in 1874, taking their name from Claude Monet's Impression, Sunrise. Painting outdoors (en plein air), they captured fleeting light with broken strokes and bright complementaries—even their shadows are tinted with color.",
+          "colorUsage": "Deep violet-blue replaces black for text; cobalt serves as the primary accent; sage green and peach float as broken dabs across the background.",
           "motifs": [
-            "Reflections on water",
+            "Light reflections on water",
             "Broken brushstrokes",
-            "Outdoor sunlight",
+            "Dappled outdoor sunlight",
             "Water lilies"
           ],
           "dont": [
             "Pure black",
             "Hard outlines",
-            "Large flat areas of colour"
+            "Large flat color fills"
           ],
           "frames": [],
           "texture": {
-            "desc": "Broken dabs of colour, like light on water"
+            "desc": "Broken dabs of color, like light across water"
           },
           "works": [
             {
@@ -3330,25 +3330,25 @@
       "i18n": {
         "en": {
           "era": "1886–1900s · France",
-          "essence": "Small dots of pure colour placed side by side for the eye to mix at a distance; bright, calm and orderly.",
-          "intro": "Georges Seurat developed Pointillism in the 1880s; its landmark is A Sunday on La Grande Jatte. Drawing on colour science, it sets small dots of pure colour next to each other on the canvas and lets them blend in the viewer's eye.",
-          "colorUsage": "A light ground scattered with dots in three colours; ultramarine for the CTA and emphasised text; no large blocks of colour.",
+          "essence": "Tiny dots of pure color placed side by side to blend optically at a distance—luminous, calm, and methodical.",
+          "intro": "Georges Seurat pioneered Pointillism in the 1880s, culminating in A Sunday on La Grande Jatte. Grounded in optical color theory, it places small dots of pure pigment side by side on the canvas so the viewer's eye mixes them from afar.",
+          "colorUsage": "A sunlit ground stippled with three dot hues; ultramarine carries the CTA and emphasized text; no broad solid blocks of color.",
           "motifs": [
-            "Dots of pure colour side by side",
+            "Juxtaposed dots of pure color",
             "Riverbanks and parasols",
-            "An afternoon in the park",
-            "Figures like silhouettes"
+            "Sunny park afternoon",
+            "Silhouetted figures"
           ],
           "dont": [
-            "Large flat blocks of colour",
+            "Large flat color blocks",
             "Heavy black outlines",
-            "Muddy mixed colour"
+            "Muddy blended colors"
           ],
           "frames": [
-            "A dark border painted in dots around the picture (the border Seurat added to La Grande Jatte)"
+            "A dark painted dot border framing the composition (echoing the border Seurat added to La Grande Jatte)"
           ],
           "texture": {
-            "desc": "Dense dots of pure colour"
+            "desc": "Dense stipple of pure color dots"
           },
           "works": [
             {
@@ -3468,27 +3468,27 @@
       "i18n": {
         "en": {
           "era": "1890–1910 · Europe",
-          "essence": "Organic whiplash curves: flowers, tendrils and halo frames in soft gold and sage green.",
-          "intro": "Art Nouveau swept Europe between 1890 and 1910; Mucha's posters and the Paris Métro entrances are its emblems. It drew whiplash curves out of plant forms and carried art into architecture, furniture and everyday objects.",
-          "colorUsage": "Olive-black for text, sage green as the main colour, dark gold for fine lines and ornamental frames, a little rose as an accent.",
+          "essence": "Organic whiplash curves: botanical vines and halo frames rendered in muted gold and sage green.",
+          "intro": "Art Nouveau swept Europe from 1890 to 1910, epitomized by Alphonse Mucha's posters and the Paris Métro entrances. Drawing flowing whiplash curves from botanical forms, it unified fine art with architecture, furniture, and everyday objects.",
+          "colorUsage": "Deep olive-black for text, sage green as the primary accent, antique gold for hairlines and ornamental frames, and a touch of dusty rose.",
           "motifs": [
             "Whiplash curves",
-            "Flowers and tendrils",
-            "Halo frames",
+            "Botanical vines and blooms",
+            "Decorative halo frames",
             "Peacock feathers"
           ],
           "dont": [
-            "Hard right-angle cuts",
-            "Neon colours",
+            "Harsh right-angle cuts",
+            "Neon colors",
             "Cold geometry"
           ],
           "frames": [
-            "A round halo behind the figure's head",
-            "A tall panel with a semicircular arch at the top (Mucha's Seasons)",
-            "A border of plant ornament all around"
+            "A circular halo behind the figure's head",
+            "A tall panel crowned by a semicircular arch (echoing Mucha's The Seasons)",
+            "A continuous botanical border framing all four edges"
           ],
           "texture": {
-            "desc": "Warm paper grain of a lithographic poster"
+            "desc": "Warm paper grain of a Belle Époque lithograph"
           },
           "works": [
             {
@@ -3609,23 +3609,23 @@
       "i18n": {
         "en": {
           "era": "1905–1910 · France",
-          "essence": "Colour needn't look real: vermilion against emerald, cobalt against orange, broad flat strokes, feeling over likeness.",
-          "intro": "The Fauves appeared at the 1905 Salon d'Automne in Paris, and a critic dubbed them wild beasts for their colour. With Matisse and Derain in the lead, colour stopped imitating reality and expressed emotion directly.",
-          "colorUsage": "Complementaries collide head-on: a vermilion CTA on an emerald panel; deep purple instead of black for text; cobalt for outlines.",
+          "essence": "Unbound color: vermilion against emerald, cobalt against orange, broad flat strokes—emotion over likeness.",
+          "intro": "The Fauves debuted at the 1905 Salon d'Automne in Paris, where a critic dubbed them 'wild beasts' for their untamed color. Led by Henri Matisse and André Derain, they freed color from imitating nature to express feeling directly.",
+          "colorUsage": "Complementaries collide head-on: a vermilion CTA on an emerald panel, deep violet replacing black for text, and cobalt for bold outlines.",
           "motifs": [
-            "Non-naturalistic colour (green faces, red trees)",
-            "Heavy outlines",
-            "Broad flat areas",
-            "Complementary colours side by side"
+            "Non-naturalistic color (green faces, red trees)",
+            "Heavy contour lines",
+            "Broad flat color patches",
+            "Clashing complementaries"
           ],
           "dont": [
-            "Naturalistic local colour",
-            "Grey tones",
-            "Delicate light and shade"
+            "Naturalistic local color",
+            "Gray tones",
+            "Delicate light and shadow"
           ],
           "frames": [],
           "texture": {
-            "desc": "Patches of rough brushwork, colours colliding"
+            "desc": "Coarse brushwork patches with colliding colors"
           },
           "works": [
             {
@@ -3751,14 +3751,14 @@
       "i18n": {
         "en": {
           "era": "1905–1920s · Germany",
-          "essence": "Anxiety voiced through distorted forms and harsh colour; rough, woodcut-like gouges, a city tilting over.",
-          "intro": "Expressionism emerged in Germany around 1905, with Die Brücke and Der Blaue Reiter as its key groups. It distorted forms, amplified jarring colour and used rough, woodcut-like lines to voice anxiety and inner experience.",
-          "colorUsage": "A sickly yellow-green for the ground and panels, blood red for the CTA, purple to darken the corners; the colours are never reconciled.",
+          "essence": "Raw anxiety expressed through distorted forms, acid color, jagged woodcut gouges, and tilting urban streets.",
+          "intro": "Expressionism emerged in Germany around 1905, driven by groups such as Die Brücke and Der Blaue Reiter. Distorting forms, amplifying jarring hues, and carving raw woodcut-like lines, it gave visual voice to inner tension and modern alienation.",
+          "colorUsage": "A sickly acid yellow-green for the ground and panels, blood red for the CTA, and bruised violet darkening the corners—hues left deliberately discordant.",
           "motifs": [
             "Warped streets and buildings",
-            "Woodcut gouges",
-            "Sharp shadows",
-            "Faces like a scream"
+            "Woodcut gouge marks",
+            "Jagged shadows",
+            "Anguished faces"
           ],
           "dont": [
             "Soft harmony",
@@ -3767,7 +3767,7 @@
           ],
           "frames": [],
           "texture": {
-            "desc": "Rough diagonal strokes, like woodcut gouges"
+            "desc": "Rough diagonal strokes like woodcut gouges"
           },
           "works": [
             {
@@ -3862,12 +3862,12 @@
       "i18n": {
         "en": {
           "era": "1924–1940s · France",
-          "essence": "Dream logic: precisely rendered objects in impossible scenes, long shadows, empty horizons and a graded sky.",
-          "intro": "Surrealism was born with André Breton's manifesto of 1924, shaped by Freud's theory of dreams. Dalí and Magritte placed precisely rendered objects in impossible scenes to show the logic of the unconscious.",
-          "colorUsage": "Sand as the ground, sky blue for panels, deep blue for the CTA; amber only on lit surfaces.",
+          "essence": "Dream logic: hyper-precise objects placed in impossible spaces, elongated shadows, empty horizons, and a twilight gradient sky.",
+          "intro": "Surrealism launched with André Breton's 1924 manifesto, shaped by Freudian dream theory. Painters like Salvador Dalí and René Magritte placed hyper-realistically rendered objects in impossible scenes to reveal the logic of the unconscious.",
+          "colorUsage": "Desert sand as the ground, twilight sky blue for panels, deep ultramarine for the CTA, and amber reserved for sunlit planes.",
           "motifs": [
-            "An empty horizon",
-            "Long cast shadows",
+            "Empty horizon",
+            "Elongated cast shadows",
             "Floating objects",
             "Melting clocks"
           ],
@@ -3878,7 +3878,7 @@
           ],
           "frames": [],
           "texture": {
-            "desc": "Sky colour fading from top to bottom"
+            "desc": "Vertical sky gradient fading from top to bottom"
           },
           "works": []
         }
@@ -3953,23 +3953,23 @@
       "i18n": {
         "en": {
           "era": "1950s–1960s · UK / USA",
-          "essence": "Comics and advertising carried into the gallery: Ben-Day dots, heavy black outlines, flat primaries and repetition.",
-          "intro": "Pop Art began in Britain in the 1950s and peaked in the United States in the 1960s, with Warhol and Lichtenstein as its stars. It brought advertising, comics and everyday goods into the gallery, imitating mass production with screen printing and Ben-Day dots.",
-          "colorUsage": "Flat red, yellow and blue; yellow may fill large grounds; every block gets a heavy black outline.",
+          "essence": "Comics and mass advertising elevated to gallery art: Ben-Day dots, heavy black keylines, flat primaries, and serial repetition.",
+          "intro": "Pop Art began in Britain in the 1950s and peaked in the United States in the 1960s, led by Andy Warhol and Roy Lichtenstein. Bringing comics, packaging, and mass advertising into the gallery, it mimicked commercial print with screenprinting and Ben-Day halftone dots.",
+          "colorUsage": "Flat red, yellow, and cyan-blue; yellow may fill broad grounds; every color block carries a heavy black outline.",
           "motifs": [
             "Ben-Day dots",
-            "Speech balloons",
+            "Speech bubbles",
             "Comic panels",
-            "Repetition"
+            "Serial repetition"
           ],
           "dont": [
-            "Muted colour",
-            "Fine lines",
+            "Muted colors",
+            "Delicate hairlines",
             "Soft gradients"
           ],
           "frames": [],
           "texture": {
-            "desc": "Ben-Day dots, each dot clearly visible"
+            "desc": "Ben-Day halftone dots, each dot crisp and visible"
           },
           "works": []
         }
@@ -3984,30 +3984,30 @@
   "i18n": {
     "en": {
       "roles": {
-        "structure": "Structure school: sets layout, type, corners, borders, shadows and motion",
-        "surface": "Surface school: sets colour, texture, motifs and the image medium"
+        "structure": "Structure movement: sets layout, type, corners, borders, shadows, and motion",
+        "surface": "Surface movement: sets color, texture, motifs, and the illustration medium"
       },
       "groups": {
         "east": "East Asian",
-        "classic": "Western classical",
-        "modern": "Twentieth century"
+        "classic": "Western Classical",
+        "modern": "20th Century"
       },
       "textureKinds": {
         "none": "No texture, completely flat",
-        "grain": "Fine noise grain, like a lithograph",
+        "grain": "Fine lithographic noise grain",
         "paper": "Fibrous paper grain on a warm ground",
-        "halftone": "Halftone print, a grid of round dots",
+        "halftone": "Halftone dot screen",
         "lines": "Fine parallel lines, like brushed metal or engraved hatching",
-        "dots": "A sparse pattern of large dots",
-        "wash": "Ink wash, soft-edged pools of pale ink",
-        "dapple": "Broken dabs of colour, accents layered into flecks of light",
-        "stipple": "Dense dots of pure colour, mixed by the eye",
-        "vignette": "A single raking light, the edges pressed into dark",
-        "sky": "Sky colour fading from top to bottom",
+        "dots": "Sparse pattern of oversized dots",
+        "wash": "Soft-edged pools of diluted ink wash",
+        "dapple": "Broken dabs of color layered into flecks of light",
+        "stipple": "Dense dots of pure color mixed optically by the eye",
+        "vignette": "Single raking beam of light with edges pressed into shadow",
+        "sky": "Vertical sky gradient fading from top to bottom",
         "speed": "Dense diagonal speed lines",
-        "silk": "Warp and weft of painted silk",
-        "gouge": "Rough diagonal strokes, like woodcut gouges",
-        "fresco": "Mottled patches and grit of a mural wall"
+        "silk": "Fine warp and weft of painted silk",
+        "gouge": "Rough diagonal strokes like woodcut gouges",
+        "fresco": "Weathered plaster patches and mineral grit"
       }
     }
   }

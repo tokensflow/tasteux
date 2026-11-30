@@ -1,5 +1,5 @@
 // 英文版内容页（/en/…）的正文。每页对应一个中文页，事实以 skill/schools.json 为准；
-// 工作台界面和它导出的代码提示词、DESIGN.md 目前只有中文，英文页都如实说明。
+// 工作台界面与导出的代码提示词、DESIGN.md 均提供英文版。
 import { esc } from "../site/catalog.mjs";
 import { ISSUES, REPO, PRIVACY_UPDATED, ABOUT_UPDATED } from "./editorial.mjs";
 
@@ -13,66 +13,66 @@ export const EN_PATHS = {
 
 // 首页模板（site/index.html）的英文文案：[中文原文, 英文]，构建英文首页时逐段替换。
 export const HOME_EN = [
-  ["跳到混合工作台", "Skip to the mixer"],
+  ["跳到混合工作台", "Skip to mixer"],
   ['<nav aria-label="页面">', '<nav aria-label="Pages">'],
   ['<a href="#workbench">混合</a>', '<a href="#workbench">Mix</a>'],
-  ['<a href="#plates">图鉴</a>', '<a href="#plates">Catalogue</a>'],
+  ['<a href="#plates">图鉴</a>', '<a href="#plates">Catalog</a>'],
   ['<a href="#install">安装</a>', '<a href="#install">Install</a>'],
   ['<a href="en/" hreflang="en" lang="en">EN</a>', '<a href="/" hreflang="zh-CN" lang="zh-CN">中文</a>'],
   ["<p>网页设计风格与 AI 提示词生成器</p>", "<p>Web design style &amp; AI prompt generator</p>"],
   ["<span>把两个艺术流派，</span><span>混成一套网页风格。</span>", "<span>Two art movements,</span><span>one web design system.</span>"],
-  ["一个流派当骨架，管排版、字体和动效；另一个当表皮，管配色、质感和母题。规则写死，不取平均，同一组合每次结果一样。", "One movement is the skeleton: layout, type and motion. The other is the skin: color, texture and motifs. Fixed rules, no averaging, so the same pair gives the same result every time."],
-  ["葛饰北斋《神奈川冲浪里》：普鲁士蓝的巨浪卷向三艘小船，远处是富士山", "Katsushika Hokusai, Under the Wave off Kanagawa: a Prussian-blue wave curls over three boats, Mount Fuji in the distance"],
+  ["一个流派当骨架，管排版、字体和动效；另一个当表皮，管配色、质感和母题。规则写死，不取平均，同一组合每次结果一样。", "One movement sets the structure—layout, type, and motion. The other sets the surface—color, texture, and motifs. Fixed rules, no averaging: the same pairing produces the same system every time."],
+  ["葛饰北斋《神奈川冲浪里》：普鲁士蓝的巨浪卷向三艘小船，远处是富士山", "Katsushika Hokusai, Under the Wave off Kanagawa: a towering Prussian-blue wave curls over three boats, with Mount Fuji in the distance"],
   ['葛饰北斋《神奈川冲浪里》，约 1830–33 年，木版画。<a href="https://www.artic.edu/artworks/24645">芝加哥艺术博物馆藏</a>，CC0。', 'Katsushika Hokusai, <cite>Under the Wave off Kanagawa</cite>, c. 1830–33, woodblock print. <a href="https://www.artic.edu/artworks/24645">Art Institute of Chicago</a>, CC0.'],
   ["去混合你的风格", "Mix your own style"],
-  ["先选骨架定排版，再选表皮定颜色", "Pick a skeleton for the layout, then a skin for the color"],
-  ["<b>骨架</b>决定排版、字体和动效；<b>表皮</b>决定配色、质感和画面。", "The <b>skeleton</b> sets layout, type and motion; the <b>skin</b> sets color, texture and imagery."],
-  ['实时预览，导出代码提示词、生图提示词、DESIGN.md 和示例 HTML。<a href="guides/art-movement-web-design/">第一次使用？看教程 →</a>', `Live preview; exports a coding prompt, an image prompt, DESIGN.md and a sample HTML page. <a href="${EN_PATHS.guide}">First time? Read the guide →</a>`],
-  ["工作台需要 JavaScript；下方图鉴、流派用法和使用教程无需 JavaScript 也能阅读。", "The mixer needs JavaScript; the catalogue, movement pages and guide below work without it."],
-  ["<h2>预览 <span>一家独立书店的首页</span></h2>", "<h2>Preview <span>an independent bookshop's homepage</span></h2>"],
-  [">对比本次改动<", ">Compare with last change<"],
+  ["先选骨架定排版，再选表皮定颜色", "Pick a structure for layout, then a surface for color"],
+  ["<b>骨架</b>决定排版、字体和动效；<b>表皮</b>决定配色、质感和画面。", "<b>Structure</b> governs layout, type, and motion; <b>surface</b> governs color, texture, and imagery."],
+  ['实时预览，导出代码提示词、生图提示词、DESIGN.md 和示例 HTML。<a href="guides/art-movement-web-design/">第一次使用？看教程 →</a>', `Live preview with ready-to-use coding prompts, image prompts, DESIGN.md, and sample HTML. <a href="${EN_PATHS.guide}">New here? Read the guide →</a>`],
+  ["工作台需要 JavaScript；下方图鉴、流派用法和使用教程无需 JavaScript 也能阅读。", "The mixer requires JavaScript; the catalog, movement guides, and walkthrough below work without it."],
+  ["<h2>预览 <span>一家独立书店的首页</span></h2>", "<h2>Preview <span>an independent bookstore homepage</span></h2>"],
+  [">对比本次改动<", ">Compare changes<"],
   ["这次变了什么", "What changed"],
   ["认识这两个流派 ↓", "Meet the two movements ↓"],
   [">认识这两个流派<", ">Meet the two movements<"],
-  ["</span>选骨架</h3>", "</span>Pick a skeleton</h3>"],
+  ["</span>选骨架</h3>", "</span>Pick a structure</h3>"],
   ["定排版、字体、动效", "layout, type, motion"],
-  ["</span>选表皮</h3>", "</span>Pick a skin</h3>"],
+  ["</span>选表皮</h3>", "</span>Pick a surface</h3>"],
   ["定配色、质感、画面", "color, texture, imagery"],
   ['aria-label="跳到分组"', 'aria-label="Jump to a group"'],
-  ["</span>复制提示词，下载文件</h3>", "</span>Copy the prompt, download files</h3>"],
+  ["</span>复制提示词，下载文件</h3>", "</span>Copy prompts or download files</h3>"],
   ['aria-label="提示词用途"', 'aria-label="Prompt type"'],
   [">写代码用<", ">For code<"],
   [">生图用<", ">For images<"],
   [">复制<", ">Copy<"],
-  ["贴给 Claude、Cursor、v0", "Paste into Claude, Cursor or v0"],
-  ['贴给 Midjourney、GPT-Image、Stable Diffusion · <span lang="en">English</span>', "Paste into Midjourney, GPT-Image or Stable Diffusion"],
+  ["贴给 Claude、Cursor、v0", "Paste into Claude, Cursor, or v0"],
+  ['贴给 Midjourney、GPT-Image、Stable Diffusion · <span lang="en">English</span>', "Paste into Midjourney, GPT-Image, or Stable Diffusion"],
   ["<span>画面主题</span>", "<span>Subject</span>"],
   [">下载文件<", ">Downloads<"],
-  ["下载书店示例 .html", "Download the bookshop sample .html"],
+  ["下载书店示例 .html", "Download bookstore sample .html"],
   ["下载 DESIGN.md", "Download DESIGN.md"],
-  ["示例页是独立的 HTML 文件，主视觉已内嵌，可以直接打开或改。字体从 Google Fonts 联网加载，离线时会用系统字体。", "The sample is a single HTML file with the hero image embedded; open it or edit it as is. Fonts load from Google Fonts and fall back to system fonts offline."],
-  ["或者把整套规则装进 Agent →", "Or install the whole rule set in your agent →"],
-  ["骨架和表皮互换", "Swap skeleton and skin"],
+  ["示例页是独立的 HTML 文件，主视觉已内嵌，可以直接打开或改。字体从 Google Fonts 联网加载，离线时会用系统字体。", "A standalone HTML file with the hero image embedded—open or edit it right away. Fonts load from Google Fonts and fall back to system fonts offline."],
+  ["或者把整套规则装进 Agent →", "Or install the rule set as an agent skill →"],
+  ["骨架和表皮互换", "Swap structure &amp; surface"],
   ["随机一组", "Random pair"],
-  ["每张图版讲清一个画派：年代、主张、颜色和质感。看中哪个，点“用作骨架”或“用作表皮”，回到上面的工作台。", "Each plate covers one movement: era, idea, color and texture. Found one you like? Click “Use as skeleton” or “Use as skin” to send it to the mixer above."],
-  ["这些画派自带一套版面语法：网格怎么分，标题放哪，元素朝哪个方向倾斜。图鉴预览是它们的纯粹形态，骨架和表皮都用自己的。", "These movements bring their own page grammar: how the grid divides, where headings go, which way things lean. The previews show them in pure form, as both skeleton and skin."],
-  ["这些画派的力量在颜色、笔触和画面题材上，没有可以照搬的版面结构，所以要借别人的骨架。色块从左到右是面板色、主色、两个辅色和文字色。", "Their strength is color, brushwork and subject matter, with no layout to borrow, so they wear someone else's skeleton. The swatches, left to right: panel, main color, two accents and text."],
+  ["每张图版讲清一个画派：年代、主张、颜色和质感。看中哪个，点“用作骨架”或“用作表皮”，回到上面的工作台。", "Each plate breaks down one movement: era, ethos, palette, and texture. Spot one you like? Click “Use as structure” or “Use as surface” to load it into the mixer."],
+  ["这些画派自带一套版面语法：网格怎么分，标题放哪，元素朝哪个方向倾斜。图鉴预览是它们的纯粹形态，骨架和表皮都用自己的。", "These movements bring their own page grammar—grid logic, typographic hierarchy, and directional tension. Each preview shows the movement in pure form, serving as both structure and surface."],
+  ["这些画派的力量在颜色、笔触和画面题材上，没有可以照搬的版面结构，所以要借别人的骨架。色块从左到右是面板色、主色、两个辅色和文字色。", "Their power lies in color, brushwork, and imagery rather than page grids, so they pair with another movement's structure. Swatches, left to right: surface, primary, two accents, and ink."],
   ["从流派到网页", "From movement to web page"],
-  ["不只认识画派，也看它们怎样变成布局、配色和可执行的提示词。主视觉是 AI 生成的风格示意，不是历史作品的复制。", "How each movement turns into layout, color and a prompt you can run. Hero images are AI-generated style sketches, not copies of historical works."],
-  ["安装：把整套规则装进 Agent", "Install: put the whole rule set in your agent"],
-  ["提供 Pi、Claude Code 和 Codex 版本，共用标准 SKILL.md、24 个流派的数据与混合规则。装好后可以在 Agent 里直接生成 DESIGN.md、代码和生图提示词；技能本身不需要额外 API key。", "Versions for Pi, Claude Code and Codex share one standard SKILL.md, the data for all 24 movements and the mixing rules. Once installed, your agent writes DESIGN.md, code and image prompts directly, in the language you ask in. The skill needs no API key."],
+  ["不只认识画派，也看它们怎样变成布局、配色和可执行的提示词。主视觉是 AI 生成的风格示意，不是历史作品的复制。", "See how art movements translate into grids, palettes, and runnable prompts. Hero visuals are AI-generated style studies, not reproductions of historical works."],
+  ["安装：把整套规则装进 Agent", "Install: add the full rule set to your agent"],
+  ["提供 Pi、Claude Code 和 Codex 版本，共用标准 SKILL.md、24 个流派的数据与混合规则。装好后可以在 Agent 里直接生成 DESIGN.md、代码和生图提示词；技能本身不需要额外 API key。", "Packages for Pi, Claude Code, and Codex share one standard SKILL.md, data for all 24 movements, and the mixing rules. Once installed, your agent generates DESIGN.md, coding prompts, and image prompts directly—in whichever language you prompt in. No API key required."],
   ["<h3>一行安装</h3>", "<h3>One-line install</h3>"],
-  ["已装 Node 的话，在终端运行下面这行。skills 命令行会找到本机的 Claude Code、Codex 等 Agent，按提示选择装到哪里。", "With Node installed, run this in a terminal. The skills CLI finds Claude Code, Codex and other agents on your machine and asks where to install."],
+  ["已装 Node 的话，在终端运行下面这行。skills 命令行会找到本机的 Claude Code、Codex 等 Agent，按提示选择装到哪里。", "With Node installed, run this command in your terminal. The skills CLI detects Claude Code, Codex, and other local agents and lets you pick where to install."],
   ["<span>终端</span>", "<span>Terminal</span>"],
-  ['没有 Node：<a class="btn btn-sm" href="/skill/downloads/style-mix.zip" download="style-mix.zip">下载技能包 .zip</a>，解压后把 <code>style-mix</code> 文件夹放进 Agent 的 skills 目录。', 'No Node? <a class="btn btn-sm" href="/skill/downloads/style-mix.zip" download="style-mix.zip">Download the skill .zip</a>, unzip it and put the <code>style-mix</code> folder in your agent\'s skills directory.'],
-  ["装好以后这样说", "Then ask for things like"],
-  ["用包豪斯 × 野兽派给我的咖啡店做一个落地页", "Make a landing page for my café as Bauhaus × Fauvism"],
+  ['没有 Node：<a class="btn btn-sm" href="/skill/downloads/style-mix.zip" download="style-mix.zip">下载技能包 .zip</a>，解压后把 <code>style-mix</code> 文件夹放进 Agent 的 skills 目录。', 'No Node? <a class="btn btn-sm" href="/skill/downloads/style-mix.zip" download="style-mix.zip">Download style-mix.zip</a>, unzip it, and place the <code>style-mix</code> folder in your agent\'s skills directory.'],
+  ["装好以后这样说", "Try prompts like"],
+  ["用包豪斯 × 野兽派给我的咖啡店做一个落地页", "Build a landing page for my café in Bauhaus × Fauvism"],
   ["敦煌壁画风格，生图提示词：一只猫蹲在屋顶上", "Dunhuang Murals style, image prompt: a cat sitting on a rooftop"],
-  ["至上主义 × 青绿山水，只要 DESIGN.md", "Suprematism × Blue-Green Landscape, just the DESIGN.md"],
-  ["风格派的骨架，配点彩派的颜色，改一下现在这个设置页", "Restyle this settings page with a De Stijl skeleton and Pointillist colors"],
-  ["高级：按 Agent 下载、终端脚本、单独文件", "Advanced: per-agent downloads, shell script, single files"],
-  ["三个下载包内容相同，安装目录和调用方式不同；只需安装你使用的版本。下方命令适用于 macOS / Linux，遇到已有技能目录会停止，不覆盖你的修改。", "The packages have the same contents and differ only in install folder and how you call the skill; install the one you use. The command below is for macOS / Linux and stops if the skill folder already exists, so it never overwrites your changes."],
-  ['aria-label="安装位置"', 'aria-label="Install location"'],
+  ["至上主义 × 青绿山水，只要 DESIGN.md", "Suprematism × Blue-Green Landscape—just give me DESIGN.md"],
+  ["风格派的骨架，配点彩派的颜色，改一下现在这个设置页", "Restyle this settings page with a De Stijl structure and Pointillist palette"],
+  ["高级：按 Agent 下载、终端脚本、单独文件", "Advanced: per-agent downloads, shell script, and single files"],
+  ["三个下载包内容相同，安装目录和调用方式不同；只需安装你使用的版本。下方命令适用于 macOS / Linux，遇到已有技能目录会停止，不覆盖你的修改。", "All three archives contain the same files and differ only in install path and invocation syntax—grab the one for your agent. The shell script targets macOS and Linux and stops if the folder already exists, so it never overwrites local edits."],
+  ['aria-label="安装位置"', 'aria-label="Install target"'],
   ["下载当前版本 .zip", "Download this version .zip"],
   ["单独下载：", "Single files:"],
   ['<span><b>tasteux</b> 出品 · 流派混合 <em lang="en">Style Mix</em></span>', "<span>Style Mix by <b>tasteux</b></span>"],
@@ -84,116 +84,116 @@ export const HOME_EN = [
 // 示例书店页（#pv-tpl）的英文文案，用在英文流派页的网页预览里。
 export const SAMPLE_EN = [
   ["新书", "New"], ["活动", "Events"], ["会员", "Members"],
-  ["独立书店 · 2026 秋", "Independent bookshop · Autumn 2026"],
-  ["每周三晚上，我们关掉一半的灯，只留下书和读书的人。", "Every Wednesday night we switch off half the lights and leave the books to the readers."],
+  ["独立书店 · 2026 秋", "Independent bookstore · Autumn 2026"],
+  ["每周三晚上，我们关掉一半的灯，只留下书和读书的人。", "Every Wednesday night, we dim half the lights and leave the room to books and readers."],
   ["预约到店", "Book a visit"],
-  ["本周新书", "New this week"], ["从诗集到菜谱，店员每周亲手挑选。", "Poetry to cookbooks, picked by hand every week."],
-  ["周三", "Wed"], ["夜读会", "Night reading"], ["二十个座位，一本书，读到打烊。", "Twenty seats, one book, read until closing."],
-  ["¥99", "$15"], ["年度会员", "Membership"], ["全年九折，生日送一本店员推荐。", "10% off all year and a staff pick on your birthday."],
+  ["本周新书", "New this week"], ["从诗集到菜谱，店员每周亲手挑选。", "From poetry to cookbooks, handpicked by staff every week."],
+  ["周三", "Wed"], ["夜读会", "Night reading"], ["二十个座位，一本书，读到打烊。", "Twenty seats, one book, open until closing."],
+  ["¥99", "$15"], ["年度会员", "Membership"], ["全年九折，生日送一本店员推荐。", "10% off all year, plus a staff pick on your birthday."],
   ["上海 · 徐汇区 · 每天 10:00–22:00", "Shanghai · Xuhui · Open daily 10:00–22:00"],
 ];
 
 // 英文页用到的骨架网格，一句话。
 export const GRID_EN = {
-  bauhaus: "a 12-column modular grid; every element sits on a column line",
-  memphis: "a loose collage; elements deliberately offset and tilted 2–6°",
-  "art-deco": "strict central symmetry; content centred and mirrored left and right",
-  dunhuang: "horizontal registers; full-width bands, with content repeated side by side inside each band",
-  minimalism: "a single left-aligned column, body text no wider than 60 characters",
+  bauhaus: "a 12-column modular grid where every element snaps to a column line",
+  memphis: "a loose collage with elements deliberately offset and tilted 2–6°",
+  "art-deco": "strict central symmetry, with content centered and mirrored left and right",
+  dunhuang: "horizontal registers—full-width stacked bands with items repeating side by side inside each band",
+  minimalism: "a single flush-left column with body text capped at 60 characters per line",
 };
 
 export const enSchoolNotes = {
   bauhaus: {
     era: "1919–1933 · Germany",
-    lede: "Organise content with a modular grid, primitive shapes and a clear type hierarchy, then decide whether to keep the primaries.",
-    subject: "an independent bookshop",
-    intro: "Walter Gropius founded the Bauhaus in Weimar in 1919 as a school that joined art, craft and industry. It held that form follows function and built order out of type, flat color and the circle, square and triangle.",
-    uses: ["Landing pages for bookshops, cafés and cultural projects: put the introduction, events and booking into modules of different sizes.", "Portfolios and product pages: let headings, rules and images carry the hierarchy, without rounded cards."],
-    caution: "Use shapes to group content and mark navigation, and no more than that. Long reading still needs a comfortable measure. Swap the skin and the primaries go, but the grid and type scale stay.",
-    layout: "Huge left-aligned headings, sometimes turned 90° along the edge. Circles, squares and triangles divide the page. Color blocks carry content directly, so there are no shadows; 4–8px black bars separate sections. No corner radius and no outlines.",
-    color: "Each primary is a solid field that holds content or a shape. Black is only for thick dividers and text, never for outlines.",
-    texture: "fine lithographic grain, barely visible",
+    lede: "Organize pages with a modular grid, geometric primitives, and crisp typographic hierarchy—then decide whether to keep the primary colors.",
+    subject: "an independent bookstore",
+    intro: "Walter Gropius founded the Bauhaus in Weimar in 1919 as a school uniting art, craft, and industry. Holding that form follows function, it built clear visual order out of typography, flat color blocks, and geometric primitives.",
+    uses: ["Landing pages for bookstores, cafés, and cultural projects: place the intro, events, and booking actions inside modules of distinct proportions.", "Portfolios and product pages: let headings, heavy rules, and imagery carry the hierarchy without leaning on rounded cards."],
+    caution: "Use geometric shapes to group content and anchor navigation—nothing more. Long-form reading still needs a comfortable line length. Swap the surface and the primaries disappear, while the modular grid and type scale stay intact.",
+    layout: "Oversized flush-left headlines, occasionally rotated 90° along the vertical edge. Circles, squares, and triangles partition the page. Solid color blocks carry content directly with zero shadows; heavy 4–8px black bars separate sections. No corner radius and no outlines.",
+    color: "Each primary fills a solid plane carrying content or a geometric shape. Black is strictly for heavy dividing bars and text, never outlines.",
+    texture: "fine lithographic grain, barely perceptible",
     mixes: [
-      { s: "bauhaus", f: "fauvism", why: "Keep the modules and Jost headings, and let Fauvism's colors bring the mood. Texture stays under the Bauhaus cap, so brushwork never gets in the way of reading." },
-      { s: "bauhaus", f: "ukiyo-e", why: "Geometric modules carry a woodblock hero image and palette. Waves and pine branches stay in the illustration; they don't redraw buttons and cards." },
+      { s: "bauhaus", f: "fauvism", why: "Keep the modular grid and Jost display type while letting Fauvism's palette drive the mood. Bauhaus's texture cap dials back the brushwork so reading stays effortless." },
+      { s: "bauhaus", f: "ukiyo-e", why: "Geometric modules frame a woodblock hero and Edo palette. Waves and pine branches stay inside the illustration rather than reshaping buttons or cards." },
     ],
     related: ["fauvism", "ukiyo-e", "memphis"],
   },
   memphis: {
     era: "1981–1987 · Italy",
-    lede: "Clashing color, offset blocks and hard shadows for event pages, with body text still in a clear reading order.",
+    lede: "Clashing colors, tilted blocks, and hard drop shadows for lively event pages—while body copy stays clean and scannable.",
     subject: "a weekend craft market",
-    intro: "Memphis was the group Ettore Sottsass gathered in Milan at the end of 1980; its first show was in 1981 and its name came from a Bob Dylan song. It rejected modernist good taste with clashing colors, squiggles and cheap laminates.",
-    uses: ["Craft markets, gigs and limited drops: offset modules and big headings make a lively entrance.", "Short pages for young brands: keep the playful shapes to the hero and a few highlight blocks."],
-    caution: "Don't turn every piece of information into a shape fighting for attention. Dense tables, long explanations and serious decisions need scanning and reading first, so offset them less.",
-    layout: "Cards get a 3px black outline and a 6px hard shadow with no blur. Cards tilt slightly, neighbours in opposite directions. Squiggles, dots and triangle fragments scatter across the background; square corners and full pills mix.",
-    color: "Pink, cyan and yellow clash; blocks don't need to agree with each other. Every color block gets a black outline.",
-    texture: "sparse large dots and scattered pattern",
+    intro: "Memphis was the design collective Ettore Sottsass convened in Milan in late 1980, debuting in 1981 and named after a Bob Dylan song. Defying modernist good taste, it built furniture and patterns from clashing colors, squiggles, and plastic laminates.",
+    uses: ["Craft markets, live shows, and limited drops: offset modules and oversized headlines create immediate energy.", "Short landing pages for playful brands: focus the graphic shapes on the hero and a handful of callout blocks."],
+    caution: "Don't turn every piece of information into a shape competing for attention. Dense tables, long explanations, and high-stakes decisions prioritize scannability—dial back the tilt there.",
+    layout: "Cards wear a 3px black outline and a 6px hard shadow with zero blur. Neighboring cards tilt slightly in opposite directions. Squiggles, dots, and triangle shards scatter across the background; sharp 0px corners mix with full 999px pills.",
+    color: "Pink, cyan, and yellow clash freely; neighboring blocks need not harmonize, and every color block gets a heavy black outline.",
+    texture: "sparse oversized dots and confetti patterns",
     mixes: [
-      { s: "memphis", f: "fauvism", why: "Offset layout, hard shadows and Fauvist color push the festival mood. Body text stays on a calm ground; brushwork only appears in the background and illustrations." },
-      { s: "bauhaus", f: "memphis", why: "To keep Memphis color and motifs without a jumpy layout, use the Bauhaus skeleton: everything sits on the grid, and Memphis only supplies color and shapes." },
+      { s: "memphis", f: "fauvism", why: "Tilted blocks, hard shadows, and Fauvist hues amplify a festival mood. Body text rests on a steady ground while brushwork stays in the background and illustrations." },
+      { s: "bauhaus", f: "memphis", why: "Want Memphis color and motifs without a restless layout? Pair it with a Bauhaus structure: every block snaps to the grid while Memphis supplies color and graphic accents." },
     ],
     related: ["bauhaus", "fauvism", "art-deco"],
   },
   "art-deco": {
     era: "1920s–1930s · France / USA",
-    lede: "Central axes, stepped layers and fine rules for cover pages and section rhythm: theatres, exhibitions and brand stories.",
-    subject: "a small theatre production",
-    intro: "Art Deco takes its name from the 1925 Paris exhibition of decorative arts and flourished between the wars. It joined machine-age streamlining with classical symmetry, on skyscrapers, posters and ocean liners.",
-    uses: ["Theatre, exhibition and cultural event pages: title, date and call to action on one axis make a poster-like first screen.", "Boutique hotels and brand stories: fine rules, space and section rhythm instead of generic shadowed cards."],
-    caution: "Symmetry doesn't replace hierarchy. Keep decorative rules few and purposeful. Thin display faces can't carry small captions; set body text in the library's body face.",
-    layout: "Every section is centred inside a double-rule frame. The heading area steps up in layers; sunburst or fan patterns divide sections. Headings are all caps with wide tracking. 1px gold rules, no radius, no shadows.",
-    color: "Light text on a dark ground. Gold is only for fine rules, frames and the call to action; emerald is a small accent.",
-    texture: "fine vertical lines, like brushed metal",
+    lede: "Central symmetry, stepped tiers, and hairline rules for poster-like covers and editorial pacing—theaters, exhibitions, and brand stories.",
+    subject: "an intimate theater production",
+    intro: "Art Deco takes its name from the 1925 Paris Exposition of Decorative Arts and flourished between the wars. Blending machine-age streamlining with classical symmetry, it defined skyscrapers, posters, and ocean liners.",
+    uses: ["Theater, exhibition, and cultural event pages: aligning title, date, and CTA on one central axis creates a poster-like opening screen.", "Boutique hotels and brand narratives: hairline rules, breathing room, and disciplined pacing replace generic shadowed cards."],
+    caution: "Symmetry never replaces hierarchy. Use decorative rules sparingly and with purpose. High-contrast display faces break down at small caption sizes—set body copy in the system's body font.",
+    layout: "Every section centers inside a double-rule frame. Title blocks step upward in layered tiers; sunburst or fan motifs divide sections. Headlines sit in all-caps with wide tracking; 1px gold hairlines, zero corner radius, and zero shadows.",
+    color: "Light type on a dark ground. Gold is reserved for hairlines, frames, and the CTA; emerald appears only as a sparing accent.",
+    texture: "fine vertical lines like brushed metal",
     mixes: [
-      { s: "art-deco", f: "dunhuang", why: "The axis and layers keep Deco's order; mineral colors and mural texture come from Dunhuang. Motifs stay in the illustration, and the skeleton's cap thins the texture." },
-      { s: "art-deco", f: "fauvism", why: "Keep the symmetrical layout with a louder skin. A new palette is no reason to let elements drift off the axis." },
+      { s: "art-deco", f: "dunhuang", why: "The central axis and stepped tiers preserve Deco discipline while Dunhuang contributes mineral pigments and mural texture, thinned down by the structure's texture cap." },
+      { s: "art-deco", f: "fauvism", why: "Pair strict symmetry with a loud surface palette. Stronger colors shouldn't pull elements off the central axis." },
     ],
     related: ["dunhuang", "bauhaus", "fauvism"],
   },
   "ukiyo-e": {
     era: "17th–19th century · Edo Japan",
-    lede: "Woodblock color, outlines and landscape motifs for the hero image, with a clear skeleton chosen separately for the page.",
-    subject: "a travel bookshop",
-    intro: "Ukiyo-e are the genre pictures of Edo-period Japan, best known as woodblock prints of city life, kabuki and landscape. Hokusai's Under the Wave off Kanagawa printed its wave in Prussian blue and later influenced the French Impressionists.",
-    uses: ["Travel, bookshop and cultural pages: a landscape illustration sets the mood, with body text on clean color fields.", "Posters and event heroes: flat color, outlines and a limited palette, plus a specific composition."],
-    caution: "Ukiyo-e has no web grid of its own here. Don't press the whole page onto a wave picture, and don't turn every button into a pattern. When you need exact lettering, set the type after the image is generated.",
-    color: "Prussian blue for the main fields and the call to action, vermilion only as small seal-like marks, ochre for secondary panels.",
-    texture: "washi fibres with a woodblock pressing",
+    lede: "Woodblock palettes, fine keylines, and landscape motifs for the hero visual, paired with a dedicated layout structure.",
+    subject: "a travel bookstore",
+    intro: "Ukiyo-e—literally 'pictures of the floating world'—flourished in Edo-period Japan as woodblock prints of city life, kabuki theater, and landscapes. In Under the Wave off Kanagawa, Hokusai printed his towering wave in Prussian blue, and Japanese prints went on to profoundly influence European Impressionism.",
+    uses: ["Travel, bookstore, and cultural sites: a woodblock-inspired hero sets the atmosphere while body copy sits on clean color fields.", "Posters and event heroes: flat color planes, crisp keylines, and a tight palette anchored by a concrete composition."],
+    caution: "Ukiyo-e is surface-only here and supplies no web grid of its own. Never layer full-page copy over a wave illustration or turn every button into an ornament. When you need crisp typography, typeset it in HTML rather than baking text into generated art.",
+    color: "Prussian blue anchors primary planes and the CTA; vermilion appears only in small seal-like accents; ochre warms secondary panels.",
+    texture: "washi paper fibers with the pressed grain of a woodblock",
     mixes: [
-      { s: "minimalism", f: "ukiyo-e", why: "Minimalism's space and single focus hold one hero image. Fewer accents and lighter texture leave the complexity to the picture." },
-      { s: "bauhaus", f: "ukiyo-e", why: "A modular grid lays out events and books; the skin brings woodblock color and the hero. The image never changes the modules." },
+      { s: "minimalism", f: "ukiyo-e", why: "Minimalist whitespace and a single focal point give the woodblock hero room to breathe. Fewer accents and subtler texture let the illustration carry the visual richness." },
+      { s: "bauhaus", f: "ukiyo-e", why: "A modular grid organizes events and titles cleanly while Ukiyo-e brings the palette and hero visual—never letting the imagery disrupt the grid." },
     ],
     related: ["bauhaus", "dunhuang", "art-deco"],
   },
   dunhuang: {
     era: "4th–14th century · Gansu, China",
-    lede: "Mineral color, weathered walls and flowing ribbons for cultural pages, with the reading area kept clean.",
+    lede: "Mineral pigments, weathered plaster, and flowing ribbons for cultural features, while keeping reading zones clean and legible.",
     subject: "a cultural exhibition",
-    intro: "The murals of the Mogao Caves at Dunhuang were painted from the 4th to the 14th century. Mineral pigments on clay walls have shifted and flaked over a thousand years, leaving weathered apsaras, caisson ceilings and narrative scenes.",
-    uses: ["Exhibitions and feature pages: mineral colors and one mural-style hero set the theme while the information area stays steady.", "Cultural events and illustration: name a clear subject and keep ribbons and lotuses in the picture, not behind body text."],
-    caution: "AI images here are style sketches, not records of real murals or artefacts. The weathered texture must never cover text, and intricate motifs can't do the job of navigation, buttons or icons.",
-    layout: "The page is a stack of full-width registers divided by thin colored rules or a narrow ornamental band. Inside each band, similar items repeat side by side at equal spacing. One central subject per screen sits in a round halo; a narrow frieze of small figures runs along the bottom.",
-    color: "An ochre wall for the ground, earth red for the main color and the call to action, azurite and malachite in pairs on patterns and secondary panels. Every color is slightly faded.",
-    texture: "weathered mural plaster, patchy and grainy",
+    intro: "The murals of the Mogao Caves at Dunhuang were painted between the 4th and 14th centuries. Over a millennium, mineral pigments on clay plaster have oxidized and weathered, leaving mottled flying apsaras, lotus caisson ceilings, and Buddhist narrative scenes.",
+    uses: ["Exhibitions and editorial features: mineral hues and a single mural-inspired hero establish tone while information blocks remain steady.", "Cultural campaigns and illustration: anchor the prompt with a concrete subject and keep ribbons and lotuses in the artwork—never behind body text."],
+    caution: "AI visuals here are style studies, not historical documentation of real murals or artifacts. Never let plaster texture obscure text, and never ask intricate motifs to act as navigation, buttons, or UI icons.",
+    layout: "The page stacks full-width horizontal registers divided by thin colored rules or a narrow ornamental strip. Within each register, parallel items repeat side by side at equal spacing. One central subject per screen sits in a circular halo; a narrow frieze of small figures runs along the bottom.",
+    color: "An ochre plaster ground, earth red for the primary plane and CTA, and paired azurite and malachite on patterns and secondary panels—every hue slightly faded by age.",
+    texture: "weathered plaster patches and mineral grit",
     mixes: [
-      { s: "minimalism", f: "dunhuang", why: "When an exhibition has a lot to explain, a restrained structure lightens the load; Minimalism's cap thins the mural texture." },
-      { s: "art-deco", f: "dunhuang", why: "For a poster-like cover, centre the title and entry points on the axis, while color and illustration still come from Dunhuang." },
+      { s: "minimalism", f: "dunhuang", why: "When an exhibition carries heavy reading, a restrained Minimalist structure reduces visual load and caps the plaster texture." },
+      { s: "art-deco", f: "dunhuang", why: "For a poster-like opening screen, center the title and entry points on an Art Deco axis while keeping Dunhuang's mineral colors and imagery." },
     ],
     related: ["art-deco", "ukiyo-e", "bauhaus"],
   },
   fauvism: {
     era: "1905–1910 · France",
-    lede: "Strong color fields and brushwork carry the mood; a skeleton with rules handles the layout.",
-    subject: "a café",
-    intro: "Fauvism appeared at the 1905 Salon d'Automne in Paris, where a critic called its painters wild beasts for their color. Matisse and Derain led it: color stopped imitating nature and expressed feeling directly.",
-    uses: ["Cafés, art events and short brand pages: strong color marks entry points and groups, with no need for realistic photos.", "Expressive poster heroes: give a concrete subject and let color relationships matter more than realistic light."],
-    caution: "Fauvism only provides color, texture and illustration; the skeleton decides the layout. Put the strongest colors in accent positions, as many as the skeleton allows, and still check text contrast against its background.",
-    color: "Complementaries clash directly: a vermilion call to action on an emerald panel. Deep violet replaces black for text; cobalt draws outlines.",
-    texture: "coarse brushstroke patches, colors bumping into each other",
+    lede: "Unapologetic color fields and expressive brushwork set the mood, paired with a disciplined layout structure.",
+    subject: "a neighborhood café",
+    intro: "The Fauves debuted at the 1905 Salon d'Automne in Paris, where a critic dubbed them 'wild beasts' for their untamed color. Led by Henri Matisse and André Derain, they freed color from imitating nature to express feeling directly.",
+    uses: ["Cafés, arts events, and concise brand pages: bold color marks entry points and sections without relying on stock photography.", "Expressive poster heroes: define a concrete subject and let color tension outweigh realistic lighting."],
+    caution: "Fauvism is surface-only—it supplies color, texture, and illustration while your chosen structure governs the layout. Place the loudest hues in the accent slots the structure allows, and verify text contrast pair by pair.",
+    color: "Complementaries collide head-on: a vermilion CTA on an emerald panel, deep violet replacing black for text, and cobalt for bold outlines.",
+    texture: "coarse brushwork patches with colliding colors",
     mixes: [
-      { s: "bauhaus", f: "fauvism", why: "The first pair on the homepage carousel: the geometric grid brings order and Fauvism brings color and the hero. Change only the skin and watch layout and type stay put." },
-      { s: "minimalism", f: "fauvism", why: "One accent and lighter texture make a loud skin restrained. The palette itself doesn't change, and no extra grey is added." },
+      { s: "bauhaus", f: "fauvism", why: "The lead pairing on the homepage carousel: Bauhaus geometry brings order while Fauvism brings color and hero art. Swap only the surface to see layout and type stay locked in place." },
+      { s: "minimalism", f: "fauvism", why: "A single accent slot and lighter texture make a bold palette feel poised—without muting the colors or adding extra grays." },
     ],
     related: ["bauhaus", "memphis", "art-deco"],
   },
@@ -203,20 +203,20 @@ export function enGuideBody(byId) {
   const S = byId.bauhaus;
   const F = byId.fauvism;
   const school = (id, label) => `<a href="${EN_PATHS.school(id)}">${esc(label ?? byId[id].en)}</a>`;
-  const example = `Build a responsive landing page for an independent bookshop, with the structure of ${S.en} and the color and texture of ${F.en}.\nKeep the existing tech stack and the real copy.\nUse the DESIGN.md I give you next for layout, fonts and CSS variables.\nDon't put the hero image under body text; keep focus rings and check the contrast of body text and buttons.`;
+  const example = `Build a responsive landing page for an independent bookstore using ${S.en} structure and ${F.en} color and texture.\nKeep our existing tech stack and real copy.\nFollow the attached DESIGN.md for layout, typography, and CSS variables.\nNever place the hero image behind body copy; keep focus rings visible and verify body and button contrast.`;
   return `<article lang="en">
-    <header class="article-head"><p class="article-kicker">Guide · web design and AI prompts</p><h1>How to turn an art movement into a web design and AI prompts</h1><p class="article-lede">Pick a skeleton for the layout, then a skin for the color. Check in the comparison preview that each does its own job, then hand the rules to your coding or image tool.</p><a class="btn" href="/#mix=bauhaus+fauvism" hreflang="zh-CN">Start with Bauhaus × Fauvism</a></header>
+    <header class="article-head"><p class="article-kicker">Guide · Web design &amp; AI prompts</p><h1>How to turn art movements into web design systems and AI prompts</h1><p class="article-lede">Pick a structure for the layout, then pair a surface for color and texture. Verify in the comparison preview that each layer does its job, then hand the spec to your coding or image tool.</p><a class="btn" href="${EN_PATHS.home}#mix=bauhaus+fauvism">Start with Bauhaus × Fauvism</a></header>
     <div class="article-body">
-      <section><h2>What the tool does</h2><p>Style Mix turns the traits of art movements into web design rules. The mixer runs entirely in your browser and calls no model; you paste the results into Claude Code, Cursor, v0 or an image generator.</p><p>The skeleton owns layout, type, corners, borders, shadows and motion. The skin owns the palette, texture, motifs and the medium of the illustrations. Each dimension belongs to one side only; the two styles are never averaged.</p><p>The <a href="${EN_PATHS.home}">mixer</a> works in English: its interface, the coding prompt, the image prompt and the DESIGN.md it exports. If you'd rather stay in your editor, <a href="${EN_PATHS.home}#install">install the skill</a> and your agent writes the same rules.</p></section>
-      <section><h2>1. Pick a skeleton: how content is arranged</h2><p>In the <a href="/#workbench" hreflang="zh-CN">mixer</a>, compare the black-and-white wireframes: grid, diagonal, axis or modules. Ignore color for now. Is your page a short brand story, an event landing page, or something that needs clear grouping?</p><p>${school("bauhaus")} organises content in modules, ${school("memphis")} is offset and playful, ${school("art-deco")} works with a central axis and layers. A skeleton here describes web design rules, not a whole chapter of art history.</p></section>
-      <section><h2>2. Pick a skin: color and imagery</h2><p>Choose color, brushwork and subject from the image cards. ${school("fauvism")} lets color carry emotion, ${school("ukiyo-e")} brings woodblock printing, ${school("dunhuang", "Dunhuang murals")} bring mineral pigment and weathered walls.</p><p>Ukiyo-e and Fauvism are skin only in this tool: they have no web layout of their own. To use one alone, borrow the Minimalism skeleton; “Ukiyo-e × Fauvism” is not two interchangeable skeletons. Dunhuang works both ways: as a skeleton it is a stack of full-width bands, as a skin it only gives color and texture.</p></section>
-      <section><h2>3. Open the comparison and check which layer changed</h2><p>Change one side at a time, then open the comparison. Swapping the skeleton should change layout and type; swapping the skin should change palette and hero image while the skeleton's layout rules stay.</p><p>The skeleton limits some color and texture: only its first accentSlots accent colors are used, and texture strength is the smaller of the skin's level and the skeleton's textureCap. A strong skin can come out softer.</p></section>
-      <section><h2>Example: how Bauhaus × Fauvism divide the work</h2><dl class="article-facts"><dt>Skeleton</dt><dd>${esc(GRID_EN.bauhaus)}</dd><dt>Type</dt><dd>Headings ${esc(S.structure.type.display.family)}; body ${esc(S.structure.type.body.family)}</dd><dt>Color</dt><dd>${esc(enSchoolNotes.fauvism.color)}</dd><dt>Accents</dt><dd>${S.structure.accentSlots}, set by Bauhaus</dd><dt>Texture</dt><dd>${esc(enSchoolNotes.fauvism.texture)}; ${F.texture.level}, capped at ${S.structure.textureCap} by the skeleton, so ${Math.min(F.texture.level, S.structure.textureCap)}</dd></dl><p>Words like “black bars” or “white cells” in a skeleton's rules name roles, not colors to keep. In a mix, lines use the skin's line color, text uses ink and the ground uses bg. When a motif clashes with the layout, it stays in the illustration.</p></section>
-      <section><h2>4. Hand the rules to your coding tool</h2><ol><li>Copy the full prompt from the coding tab. For an existing project, say what the stack is, what the page is for, and give the real copy.</li><li>To keep iterating, or to share the rules between tools, download DESIGN.md and treat it as the spec for the page.</li><li>When the page is built, check that layout and type come from the skeleton and color from the skin, not just whether it “looks like” the movement.</li></ol><pre>${esc(example)}</pre><p>The full prompt in the mixer includes the actual CSS variables, fonts, layout rules and don'ts. This short example only shows how to ask.</p></section>
-      <section><h2>5. Need images? Copy the image prompt</h2><p>Switch to the image tab, describe a concrete subject and scene, then copy the English prompt. “A nice artistic picture” doesn't say what to draw.</p><p>For example: <code>a quiet independent bookstore on a rainy evening, books visible through the window</code>. The pair fills in movement, medium, composition, palette and motifs. Don't add artist names, and don't ask the image to carry text that needs exact typesetting.</p><p>Check generated images for stray text, numbers and watermarks. The hero images on this site are AI-generated style sketches, not historical works; for art history or artefacts, use reliable sources.</p></section>
-      <section><h2>HTML, DESIGN.md or the skill?</h2><p>The sample bookshop HTML gives you a page that opens as is: hero embedded, layout done, but with demo copy to replace. Google Fonts still need a connection; offline it falls back to system fonts.</p><p>DESIGN.md fits an existing project and doesn't ask you to change frameworks. If you want your agent to use the same library every time, <a href="${EN_PATHS.home}#install">install the skill</a>. Generating prompts needs no API key; accounts and costs for outside models are up to those services.</p></section>
-      <section><h2>Checklist before you ship</h2><ul><li>Clear hierarchy: headings, body and calls to action don't compete.</li><li>No horizontal overflow on phones; readable measure and size.</li><li>Texture only on the ground; the hero sits in its own box, never behind body text.</li><li>Body text at least 4.5:1 against its background; check text on accent colors pair by pair.</li><li>Visible keyboard focus, feedback on buttons, motion that respects prefers-reduced-motion.</li><li>The coding tool hasn't added corners, shadows or layouts the skeleton doesn't allow.</li></ul></section>
-      <section><h2>Keep exploring</h2><div class="related-links">${school("bauhaus", "Bauhaus web design")}${school("fauvism", "Fauvism color and prompts")}${school("ukiyo-e", "Ukiyo-e hero images and prompts")}</div><p class="article-provenance">This guide explains this project's design translation and how to use it. Parameters come from the <a href="/skill/schools.json">movement library</a>; who owns which dimension, texture caps and don'ts follow the <a href="/skill/references/mixing.md">mixing rules</a> (both in Chinese).</p></section>
+      <section><h2>What Style Mix does</h2><p>Style Mix translates art-movement traits into concrete web design rules. The mixer runs entirely in your browser and calls no external model; you paste the output straight into Claude Code, Cursor, v0, or an image generator.</p><p>The <b>structure</b> owns layout, typography, corner radius, borders, shadows, and motion. The <b>surface</b> owns the color palette, texture, motifs, and illustration medium. Each dimension belongs to one movement only—the two are never averaged.</p><p>The <a href="${EN_PATHS.home}">English mixer</a> outputs everything in English: UI controls, coding prompts, image prompts, and DESIGN.md. Prefer to work inside your editor? <a href="${EN_PATHS.home}#install">Install the agent skill</a> so your coding agent writes the same specs directly.</p></section>
+      <section><h2>1. Pick a structure: how content is organized</h2><p>In the <a href="${EN_PATHS.home}#workbench">mixer</a>, compare the monochrome wireframes—grids, diagonals, central axes, and modules—ignoring color for now. Ask what your page actually is: a concise brand story, an event landing page, or a content-heavy layout that needs clear grouping?</p><p>${school("bauhaus")} organizes content in crisp modules, ${school("memphis")} leans into offset playfulness, and ${school("art-deco")} builds around a centered axis and stepped tiers. Here, a structure describes web layout rules rather than an entire art-history textbook.</p></section>
+      <section><h2>2. Pick a surface: color and imagery</h2><p>Next, pick a color palette, texture, and visual language from the surface cards. ${school("fauvism")} drives mood through clashing color, ${school("ukiyo-e")} brings woodblock flatness and keylines, and ${school("dunhuang", "Dunhuang Murals")} introduce mineral pigments and weathered plaster.</p><p>Ukiyo-e and Fauvism are surface-only in this system: they don't define a web grid of their own. To use either on its own, pair it with the Minimalism structure—you can't swap “Ukiyo-e × Fauvism” as two competing grids. Dunhuang works in both roles: as a structure it stacks full-width horizontal registers; as a surface it contributes color and texture only.</p></section>
+      <section><h2>3. Open Compare changes to verify layer ownership</h2><p>Change one layer at a time, then click “Compare changes.” Swapping the structure should transform layout and typography; swapping the surface should change palette and hero imagery while leaving the grid rules untouched.</p><p>Structure rules can constrain surface intensity: only the structure's allowed <code>accentSlots</code> are active, and texture strength takes the lower of the surface's level and the structure's <code>textureCap</code>. A loud surface can read surprisingly poised under a restrained structure.</p></section>
+      <section><h2>Worked example: Bauhaus × Fauvism</h2><dl class="article-facts"><dt>Structure</dt><dd>${esc(GRID_EN.bauhaus)}</dd><dt>Type</dt><dd>Display ${esc(S.structure.type.display.family)}; body ${esc(S.structure.type.body.family)}</dd><dt>Color</dt><dd>${esc(enSchoolNotes.fauvism.color)}</dd><dt>Accents</dt><dd>${S.structure.accentSlots}, set by Bauhaus</dd><dt>Texture</dt><dd>${esc(enSchoolNotes.fauvism.texture)}; ${F.texture.level} capped at ${S.structure.textureCap} by the structure, yielding ${Math.min(F.texture.level, S.structure.textureCap)}</dd></dl><p>Color words like “black bars” or “white cells” in a structure's rules name semantic roles, not literal pigments to preserve. In any mix, rules use the surface's <code>--line</code>, text uses <code>--ink</code>, and grounds use <code>--bg</code>. Whenever a motif conflicts with layout rules, confine it to illustrations.</p></section>
+      <section><h2>4. Hand the spec to your coding agent</h2><ol><li>Copy the full prompt from the “For code” tab. For an existing codebase, specify your stack, the page's purpose, and real copy.</li><li>To iterate over multiple rounds or share one spec across tools, download DESIGN.md and treat it as the page's source of truth.</li><li>Once built, verify that layout and typography follow the structure and color follows the surface—don't settle for a vague resemblance to the movement.</li></ol><pre>${esc(example)}</pre><p>The full prompt in the mixer includes exact CSS variables, font stacks, layout rules, and don'ts. This short snippet illustrates how to frame your request.</p></section>
+      <section><h2>5. Need artwork? Copy the image prompt</h2><p>Switch to the “For images” tab, describe a concrete subject and setting, and copy the prompt. Vague asks like “a nice artistic illustration” leave too much to guesswork.</p><p>Try something specific: <code>a quiet independent bookstore on a rainy evening, books visible through the window</code>. Your pairing automatically fills in movement, medium, composition, palette, and motifs. Avoid naming specific artists, and never ask an image model to render text that requires exact typesetting.</p><p>Inspect generated images for stray lettering, numbers, or watermarks. The hero illustrations on this site are AI-generated style studies, not historical reproductions; consult museum collections for authentic art-historical references.</p></section>
+      <section><h2>Sample HTML, DESIGN.md, or the agent skill?</h2><p>The bookstore sample HTML gives you a standalone reference page ready to open: hero embedded, layout wired up, with demo copy to swap out. Google Fonts still require a network connection and fall back to system fonts offline.</p><p>DESIGN.md drops cleanly into an existing project without forcing a framework change. If you want your coding agent to apply the same library automatically, <a href="${EN_PATHS.home}#install">install the agent skill</a>. Generating prompts requires no API key; accounts and usage for external AI models remain with those providers.</p></section>
+      <section><h2>Pre-ship checklist</h2><ul><li>Clear hierarchy: headlines, body copy, and CTAs never compete for attention.</li><li>Zero horizontal overflow on mobile; comfortable measure and font size.</li><li>Texture stays strictly on the page ground; hero imagery sits in its own frame, never behind body text.</li><li>Body text reaches at least 4.5:1 contrast against its background; verify text on accent colors pair by pair.</li><li>Visible keyboard focus rings, press feedback on buttons, and motion that respects <code>prefers-reduced-motion</code>.</li><li>The coding agent hasn't snuck in rounded corners, soft shadows, or card grids forbidden by the structure.</li></ul></section>
+      <section><h2>Keep exploring</h2><div class="related-links">${school("bauhaus", "Bauhaus web design")}${school("fauvism", "Fauvism color & prompts")}${school("ukiyo-e", "Ukiyo-e hero visuals & prompts")}</div><p class="article-provenance">This guide documents Style Mix's design rules and workflow. Movement tokens come from <a href="/skill/schools.json">schools.json</a> (bilingual); layer ownership, texture caps, and prohibitions follow <a href="/skill/references/mixing.md">mixing.md</a> (in Chinese).</p></section>
     </div>
   </article>`;
 }
@@ -224,28 +224,28 @@ export function enGuideBody(byId) {
 export function enAboutBody(data) {
   const skeletons = data.schools.filter((s) => s.roles.includes("structure")).length;
   return `<article lang="en">
-    <header class="article-head"><p class="article-kicker">About · updated <time datetime="${ABOUT_UPDATED}">${ABOUT_UPDATED}</time></p><h1>About tasteux and Style Mix</h1><p class="article-lede">tasteux makes design tools about taste. Style Mix is its first product: it mixes two art movements into one web style, one as the skeleton and one as the skin, by fixed rules. It is a web tool and an Agent Skill for Claude Code and Codex.</p><a class="btn" href="${ISSUES}">Open an issue on GitHub</a></header>
+    <header class="article-head"><p class="article-kicker">About · updated <time datetime="${ABOUT_UPDATED}">${ABOUT_UPDATED}</time></p><h1>About tasteux and Style Mix</h1><p class="article-lede">tasteux builds design tools focused on craft and taste. Style Mix is its first product: a deterministic system that pairs two art movements—one for structure, one for surface—into a single web design language. Use it in the browser or install it as an Agent Skill for Claude Code and Codex.</p><a class="btn" href="${ISSUES}">Open an issue on GitHub</a></header>
     <div class="article-body">
-      <section><h2>Who makes it</h2><p>tasteux is made and maintained by <a href="https://github.com/tokensflow">tokensflow</a>; the site is tasteux.com. The Agent Skill is still called style-mix and the install command is unchanged. All source for the site and the skill is public in the <a href="${REPO}">tokensflow/tasteux repository</a>.</p></section>
-      <section><h2>Where the rules come from</h2><p>Colors, fonts, layout rules and don'ts for all ${data.schools.length} movements live in one data file, <a href="/skill/schools.json">schools.json</a>; ${skeletons} of them can be a skeleton. The mixing method is in <a href="/skill/references/mixing.md">mixing.md</a>: each dimension belongs to one movement, nothing is averaged.</p><p>The originals shown next to each movement are public-domain works, captioned with artist, date, collection and license. We learn a movement's rules and don't copy famous compositions; image prompts name the movement, never an artist.</p><p>The site follows the same rules: its shell is Constructivism × Ukiyo-e, and every redesign is checked with the skill's browser check at 1440 and 390 px.</p></section>
-      <section><h2>Does it cost anything?</h2><p>The tool and the skill are free. The site shows Google AdSense ads to cover its costs; see the <a href="${EN_PATHS.privacy}">privacy policy</a> for how data is handled.</p></section>
-      <section id="contact"><h2>Contact</h2><p>Questions, suggestions, mistakes in the movement data, or doubts about an original's source or license: please open a <a href="${ISSUES}">GitHub issue</a>. We don't take contact by email.</p></section>
+      <section><h2>Who builds it</h2><p>tasteux is created and maintained by <a href="https://github.com/tokensflow">tokensflow</a> at tasteux.com. The Agent Skill is named <code>style-mix</code>, and all source code for both the site and the skill is public in the <a href="${REPO}">tokensflow/tasteux repository</a>.</p></section>
+      <section><h2>Where the rules come from</h2><p>Palettes, typography, layout rules, and prohibitions for all ${data.schools.length} movements live in a single data file, <a href="/skill/schools.json">schools.json</a>; ${skeletons} of those movements provide page structures. The mixing logic lives in <a href="/skill/references/mixing.md">mixing.md</a>: every design dimension belongs strictly to one movement, with zero averaging.</p><p>The artworks displayed beside each movement are public-domain originals credited with artist, date, collection, and license. We study a movement's underlying grammar rather than copying famous compositions; image prompts name the movement, never an individual artist.</p><p>This site follows its own rules: its shell is Constructivism × Ukiyo-e, and every redesign is verified with the skill's built-in browser audit at 1440px and 390px.</p></section>
+      <section><h2>Is it free?</h2><p>Both the web mixer and the Agent Skill are free. The site runs Google AdSense ads to cover hosting costs; see our <a href="${EN_PATHS.privacy}">privacy policy</a> for details on how data is handled.</p></section>
+      <section id="contact"><h2>Contact</h2><p>For questions, suggestions, factual corrections in the movement library, or questions about an original artwork's source or license, please open a <a href="${ISSUES}">GitHub issue</a>. We don't offer email support.</p></section>
     </div>
   </article>`;
 }
 
 export function enPrivacyBody() {
   return `<article lang="en">
-    <header class="article-head"><p class="article-kicker">Privacy policy · updated <time datetime="${PRIVACY_UPDATED}">${PRIVACY_UPDATED}</time></p><h1>Privacy policy</h1><p class="article-lede">Style Mix needs no account and doesn't collect your choices in the mixer. This page says which data passes through whom when you visit.</p></header>
+    <header class="article-head"><p class="article-kicker">Privacy policy · updated <time datetime="${PRIVACY_UPDATED}">${PRIVACY_UPDATED}</time></p><h1>Privacy policy</h1><p class="article-lede">Style Mix requires no account and collects none of your choices in the mixer. This page explains what data third-party services see when you visit.</p></header>
     <div class="article-body">
-      <section><h2>The mixer uploads nothing</h2><p>Picking a skeleton and a skin, and generating prompts and DESIGN.md, all happen in your browser. Nothing calls a model or goes to our server. A shared mix is written after the <code>#</code> in the URL, and that part is never sent with the request.</p><p>The site itself sets no cookies, uses no localStorage and has no visitor analytics. When you press copy, the browser only writes text to your clipboard.</p></section>
-      <section><h2>Hosting: Cloudflare</h2><p>The site is hosted on Cloudflare. As with any website, each request shows Cloudflare your IP address, browser identifier and the URL, so it can deliver and cache pages and block attacks. See the <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare privacy policy</a>.</p></section>
-      <section><h2>Fonts: Google Fonts</h2><p>Fonts for the pages and previews load from Google Fonts. Your browser requests the files from Google's servers directly, so Google sees your IP address. See the <a href="https://policies.google.com/privacy">Google privacy policy</a>.</p></section>
-      <section id="ads"><h2>Ads: Google AdSense</h2><p>The site shows Google AdSense ads to cover its costs; the tool and the skill are free. Ads appear only in fixed places (the middle of the catalogue on the homepage and above the footer), each labelled “Advertisement”; the first screen and the mixer carry no ads. Every page loads Google's ad script (<code>adsbygoogle.js</code>). Google and its partners may use cookies and similar technology to show ads based on your visits to this and other sites, and to count impressions and clicks. Google processes this data; we can't see your individual records.</p><p>You can turn off personalised ads in <a href="https://adssettings.google.com/">Google Ad Settings</a>, or opt out of third-party vendors' personalised-ad cookies at <a href="https://www.aboutads.info/choices/">aboutads.info</a>. How Google uses data from partner sites is explained on <a href="https://policies.google.com/technologies/partner-sites">this page</a>.</p><p>Visitors from the European Economic Area, the UK and Switzerland first see a Google-certified consent message and choose whether to allow personalised ads; without consent only non-personalised or limited ads are shown. To change your mind later: once the consent message has loaded, a “Change ad consent” button appears below; you can also clear tasteux.com's cookies in your browser and you'll be asked again on your next visit.</p><p><button class="btn" type="button" id="ad-consent" hidden>Change ad consent</button></p><script>(function () { var b = document.getElementById("ad-consent"); window.googlefc = window.googlefc || {}; window.googlefc.callbackQueue = window.googlefc.callbackQueue || []; window.googlefc.callbackQueue.push({ CONSENT_API_READY: function () { b.hidden = false; b.onclick = function () { window.googlefc.showRevocationMessage(); }; } }); })();</script></section>
-      <section><h2>Installing the skill</h2><p>With <code>npx skills add</code>, files download from GitHub; with curl or the ZIP, they download from this site and leave only the Cloudflare request records described above. Once installed, the skill runs on your own computer and never sends us your project or conversations.</p></section>
-      <section><h2>Images</h2><p>The originals on the homepage and in the catalogue are public-domain works stored on this site, not loaded from museum websites. Collection links in captions only open when you click them.</p></section>
-      <section id="contact"><h2>Contact</h2><p>For questions about this policy or your data, please open a <a href="${ISSUES}">GitHub issue</a>. The site is maintained by <a href="${EN_PATHS.about}">tokensflow</a>. We don't take contact by email.</p></section>
-      <section><h2>Changes</h2><p>When this policy changes, the date at the top of this page is updated.</p></section>
+      <section><h2>The mixer uploads nothing</h2><p>Selecting a structure and surface, previewing changes, and generating prompts or DESIGN.md all happen locally in your browser. Nothing calls a model or sends data to our server. Shared pairings live after the <code>#</code> fragment in the URL, which browsers never send over the network.</p><p>This site sets no first-party cookies, uses no <code>localStorage</code>, and runs no visitor analytics. Clicking “Copy” simply writes text to your clipboard.</p></section>
+      <section><h2>Hosting: Cloudflare</h2><p>The site is hosted on Cloudflare. As with any website, each request exposes your IP address, browser user agent, and requested URL to Cloudflare so it can serve cached pages and mitigate attacks. See the <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare Privacy Policy</a>.</p></section>
+      <section><h2>Fonts: Google Fonts</h2><p>Page and preview typefaces load from Google Fonts. Your browser fetches font files directly from Google's servers, which exposes your IP address to Google. See the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p></section>
+      <section id="ads"><h2>Ads: Google AdSense</h2><p>The site displays Google AdSense ads to cover operating costs; the mixer and skill remain free. Ads appear only in fixed placements (mid-catalog on the homepage and above the footer), each labeled “Advertisement.” The opening hero and mixer carry no ads. Every page loads Google's ad script (<code>adsbygoogle.js</code>). Google and its partners may use cookies and similar technologies to serve ads based on your visits to this and other sites and to measure impressions and clicks. Google processes this data directly; we have no access to individual visitor records.</p><p>You can opt out of personalized ads in <a href="https://adssettings.google.com/">Google Ad Settings</a>, or opt out of third-party personalized advertising cookies via <a href="https://www.aboutads.info/choices/">aboutads.info</a>. Learn how Google uses data from partner sites on <a href="https://policies.google.com/technologies/partner-sites">this page</a>.</p><p>Visitors in the European Economic Area, the UK, and Switzerland first see a Google-certified consent dialog to choose whether to allow personalized ads; without consent, only non-personalized or limited ads appear. To update your preference later, use the “Change ad consent” button below once the consent module loads, or clear tasteux.com cookies in your browser to be prompted again on your next visit.</p><p><button class="btn" type="button" id="ad-consent" hidden>Change ad consent</button></p><script>(function () { var b = document.getElementById("ad-consent"); window.googlefc = window.googlefc || {}; window.googlefc.callbackQueue = window.googlefc.callbackQueue || []; window.googlefc.callbackQueue.push({ CONSENT_API_READY: function () { b.hidden = false; b.onclick = function () { window.googlefc.showRevocationMessage(); }; } }); })();</script></section>
+      <section><h2>Installing the skill</h2><p>Running <code>npx skills add</code> downloads files from GitHub; installing via curl or the ZIP downloads files from this site, generating only the standard Cloudflare access logs described above. Once installed, the skill runs locally on your machine and never transmits your projects or conversations to us.</p></section>
+      <section><h2>Images</h2><p>The public-domain artworks shown on the homepage and in the catalog are hosted directly on this site rather than hotlinked from museum servers. Source links in captions open only when you click them.</p></section>
+      <section id="contact"><h2>Contact</h2><p>For questions about this policy or your data, please open a <a href="${ISSUES}">GitHub issue</a>. The site is maintained by <a href="${EN_PATHS.about}">tokensflow</a>. We don't offer email support.</p></section>
+      <section><h2>Changes</h2><p>Whenever this policy is updated, we revise the date at the top of this page.</p></section>
     </div>
   </article>`;
 }
