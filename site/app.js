@@ -791,8 +791,9 @@ main();
   const update = () => {
     queued = false;
     const vh = innerHeight, y = scrollY;
-    root.style.setProperty("--cam-hero", clamp(y / (1.1 * vh)).toFixed(4));
-    root.style.setProperty("--cam-words", clamp((y - 0.1 * vh) / (0.7 * vh)).toFixed(4));
+    const h = clamp((y - 0.12 * vh) / (0.88 * vh)); // 先停 12vh，再 ease-in 推进，到 100vh 停住
+    root.style.setProperty("--cam-hero", (h * h).toFixed(4));
+    root.style.setProperty("--cam-words", clamp((y - 0.12 * vh) / (0.48 * vh)).toFixed(4));
     root.style.setProperty("--cam-bench", entry(bench, 0, 0.6).toFixed(4));
     root.style.setProperty("--cam-plates", entry(plates, 0, 0.7).toFixed(4));
   };
