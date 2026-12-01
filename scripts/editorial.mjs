@@ -91,13 +91,13 @@ export function guideBody(byId) {
 }
 
 // 隐私政策正文。联系方式和关于页一致：只用 GitHub Issues。
-export const PRIVACY_UPDATED = "2026-11-27";
+export const PRIVACY_UPDATED = "2026-12-01";
 export function privacyBody() {
   return `<article>
     <header class="article-head"><p class="article-kicker">隐私政策 · 更新于 <time datetime="${PRIVACY_UPDATED}">${PRIVACY_UPDATED}</time></p><h1>隐私政策</h1><p class="article-lede">流派混合不需要注册账号，也不记录你在工作台里选了什么。下面用大白话写清楚：当你打开这个网站时，哪些数据会经过谁的手。</p></header>
     <div class="article-body">
-      <section><h2>工作台不上传任何操作</h2><p>选骨架、换表皮、生成提示词、导出 DESIGN.md 和示例 HTML，全部在你的浏览器本地算完，既不调用远端模型，也不往我们的服务器发请求。分享链接里的流派组合写在网址的 <code>#</code> 后面，按浏览器规范，这一截不会随网络请求发给服务器。</p><p>本站自己不种第一方 Cookie，不用 <code>localStorage</code> 存你的偏好（除非你主动关掉英文浏览器的语言提示条），也没有装访问统计脚本。点“复制”时，文字只是写进你本机的剪贴板。</p></section>
-      <section><h2>网站托管：Cloudflare</h2><p>本站托管在 Cloudflare 上。和所有正常网站一样，你的每次访问都会经过 Cloudflare 节点，Cloudflare 会看到你的 IP 地址、浏览器标识（User-Agent）和请求的网址，用来分发页面、做缓存和拦截恶意攻击。具体处理方式见 <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare 隐私政策</a>。</p></section>
+      <section><h2>工作台不上传任何操作</h2><p>选骨架、换表皮、生成提示词、导出 DESIGN.md 和示例 HTML，全部在你的浏览器本地算完，既不调用远端模型，也不往我们的服务器发请求。分享链接里的流派组合写在网址的 <code>#</code> 后面，按浏览器规范，这一截不会随网络请求发给服务器。</p><p>本站自己不种第一方 Cookie。只有你点过页面上的中文 / EN 切换时，浏览器的 <code>localStorage</code> 里才会记一个“zh”或“en”，下次按你的选择打开对应语言，这个值不会发给任何服务器。点“复制”时，文字只是写进你本机的剪贴板。</p></section>
+      <section><h2>网站托管：Cloudflare</h2><p>本站托管在 Cloudflare 上。和所有正常网站一样，你的每次访问都会经过 Cloudflare 节点，Cloudflare 会看到你的 IP 地址、浏览器标识（User-Agent）和请求的网址，用来分发页面、做缓存和拦截恶意攻击。具体处理方式见 <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare 隐私政策</a>。</p><p>本站用 <a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> 统计访问量。它不使用 Cookie、不做跨站追踪，只汇总页面地址、来源、国家 / 地区、设备类型和加载性能这类匿名数据。</p></section>
       <section><h2>字体加载：Google Fonts</h2><p>页面和预览里的西文字体从 Google Fonts 加载。你的浏览器会直接向 Google 服务器请求字体文件，因此 Google 会看到你的 IP 地址。详见 <a href="https://policies.google.com/privacy">Google 隐私权政策</a>。</p></section>
       <section id="ads"><h2>广告展示：Google AdSense</h2><p>工具和 Skill 完全免费，本站通过 Google AdSense 展示少量广告来补贴运维开销。广告只放在固定位置（首页图鉴中段、页脚上方），每处都明确标有「广告」字样；首屏和混合工作台不放广告。页面会加载 Google 的广告脚本（<code>adsbygoogle.js</code>），Google 及其合作伙伴可能使用 Cookie 或类似技术，根据你访问本站及其他网站的记录投放广告，并统计展示量与点击量。这些数据由 Google 直接处理，我们看不到任何访客的个人记录。</p><p>你可以随时在 <a href="https://adssettings.google.com/">Google 广告设置</a>里关掉个性化广告，或通过 <a href="https://www.aboutads.info/choices/">aboutads.info</a> 停用第三方广告商的个性化 Cookie。关于 Google 如何使用合作网站上的数据，请看<a href="https://policies.google.com/technologies/partner-sites">这篇官方说明</a>。</p><p>来自欧洲经济区（EEA）、英国和瑞士的访客首次访问时，会先看到经 Google 认证的同意弹窗，由你决定是否允许个性化广告；如果拒绝，页面只会展示非个性化或受限广告。日后想改主意，等同意模块加载完后点击下方的「更改广告同意设置」按钮即可；你也可以直接清空浏览器里 tasteux.com 的 Cookie，下次打开时会重新询问。</p><p><button class="btn" type="button" id="ad-consent" hidden>更改广告同意设置</button></p><script>(function () { var b = document.getElementById("ad-consent"); window.googlefc = window.googlefc || {}; window.googlefc.callbackQueue = window.googlefc.callbackQueue || []; window.googlefc.callbackQueue.push({ CONSENT_API_READY: function () { b.hidden = false; b.onclick = function () { window.googlefc.showRevocationMessage(); }; } }); })();</script></section>
       <section><h2>安装本地 Skill</h2><p>用 <code>npx skills add</code> 安装时，文件直接从 GitHub 拉取；用 curl 或下载 ZIP 安装时，文件从本站下载，只产生前面提到的 Cloudflare 基础访问日志。安装完成后，Skill 完全在你自己的电脑上运行，不会向我们回传你的代码库或对话内容。</p></section>

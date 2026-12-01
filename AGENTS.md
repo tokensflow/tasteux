@@ -46,4 +46,4 @@
 
 - 生图提示词只写流派名，不写艺术家名字；母题里不要写会诱导出文字的东西（题款、报纸字母）。
 - 质感只铺在页面底色上（`.pv-tex` 在内容下层），主视觉图也不能压在正文下面。
-- 英文优先、支持中文；网址不动：中文页仍在根目录，英文页在 `/en/` 子目录，两边互写 hreflang（zh-CN、en，x-default 指英文页）。英文浏览器打开中文页时只在页面底部提示"Switch to English"，可关闭并记住，不自动跳转。README、llms.txt 英文在前、中文在后。英文文案人工撰写，不直接上机器翻译。生图提示词用英文。
+- 英文优先、支持中文；网址不动：中文页仍在根目录，英文页在 `/en/` 子目录，两边互写 hreflang（zh-CN、en，x-default 指英文页）。浏览器语言里没有中文的访客第一次打开中文页，由 <head> 里的内联脚本 location.replace 到对应英文页；点过中文 / EN 切换链接就记进 localStorage（tasteux-lang），以后按选择走、不再自动跳；爬虫、无头浏览器和没有语言信息的访问不跳。服务端不做重定向，hreflang、canonical、sitemap 不变（scripts/build-site.mjs 的 langRoute）。README、llms.txt 英文在前、中文在后。英文文案人工撰写，不直接上机器翻译。生图提示词用英文。

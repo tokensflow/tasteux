@@ -144,8 +144,8 @@ picture { display: block; }
 /* 内联 SVG 图标：1.25px 细线，跟随文字颜色（v5 的细线风格）；不用 U+2197 这类会被系统渲染成 emoji 的字符 */
 .icon { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linecap: square; vertical-align: -0.125em; }
 .hero-cta .icon { width: 18px; height: 18px; }
-.hero-arrows button, .lang-hint-x { display: inline-grid; place-items: center; }
-.hero-arrows .icon, .lang-hint-x .icon { width: 18px; height: 18px; }
+.hero-arrows button { display: inline-grid; place-items: center; }
+.hero-arrows .icon { width: 18px; height: 18px; }
 .hero-roles { margin-top: auto; padding-top: 24px; color: var(--muted); font-size: 11px; line-height: 1.7; }
 .hero-slide :focus-visible { outline-color: var(--ink); }
 .hero-controls { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; align-items: center; gap: 24px; padding-top: 16px; }
@@ -912,15 +912,6 @@ html:not(.js) .quick-install .btn { display: none; }
 .case-shot figcaption { margin-top: 10px; font-size: 13px; color: var(--muted, var(--c-muted)); }
 .case-pair { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 @media (max-width: 640px) { .case-pair { grid-template-columns: minmax(0, 1fr); } .case-pair .case-shot:last-child { max-width: 60%; } }
-/* 中文页给英文浏览器的切换提示：底部一条反相横条，不遮首屏，可关闭 */
-.lang-hint { position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 16px; padding: 10px var(--gutter, 20px); background: var(--ink); color: var(--bg); border-top: 3px solid var(--accent); font: 400 15px/1.4 "Josefin Sans", system-ui, sans-serif; }
-.lang-hint[hidden] { display: none; }
-.lang-hint p { margin: 0; }
-.lang-hint-go { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; background: var(--accent); color: var(--on-accent); font: 700 15px/1 "Poiret One", "Josefin Sans", sans-serif; text-transform: uppercase; letter-spacing: 0.02em; text-decoration: none; }
-.lang-hint-x { margin-left: auto; width: 40px; height: 40px; padding: 0; border: 2px solid var(--bg); background: none; color: var(--bg); font-size: 22px; line-height: 1; cursor: pointer; }
-body.has-lang-hint { padding-bottom: 64px; }
-@media (max-width: 640px) { .lang-hint { gap: 10px; font-size: 14px; } .lang-hint p { display: none; } .lang-hint-go { flex: 1; justify-content: center; } }
-@media (prefers-reduced-motion: no-preference) { .lang-hint-go { transition: transform 160ms ease-out; } .lang-hint-go:active { transform: translateY(2px); } }
 
 /* 滚动镜头（只在首页）：滚动驱动，只动 transform / opacity；到读字和操作工作台的位置镜头停稳。
    三段：① 首屏推向太阳（地平线以上的画面放大、原作被推近并上移、标题上移淡出）

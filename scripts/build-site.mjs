@@ -223,17 +223,17 @@ export async function buildSite(output) {
   await writeShowcase(output, data.schools);
   const assets = await buildAssets(output, data);
   const adsense = ADSENSE_CLIENT ? `  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>\n</head>` : "</head>";
-  // 中文页底部的“Switch to English”提示：只在浏览器首选语言是英文时显示，可关闭并记住；不自动跳转，不产生重定向。
-  const langHint = (html) => {
-    const en = html.match(/hreflang="en" href="https:\/\/tasteux\.com([^"]+)"/)?.[1];
-    if (!html.includes('<html lang="zh-CN"') || !en) return html;
-    const hint = `<aside class="lang-hint" id="lang-hint" lang="en" aria-label="Language" hidden><p>This page is in Chinese.</p><a class="lang-hint-go" href="${en}" hreflang="en">Switch to English</a><button class="lang-hint-x" type="button" aria-label="Dismiss"><svg class="icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg></button></aside>
-  <script>(function () { var k = "tasteux-lang-hint", b = document.getElementById("lang-hint"); try { if (localStorage.getItem(k) === "off") return; } catch (e) {} var l = (navigator.languages && navigator.languages[0]) || navigator.language || ""; if (!/^en/i.test(l)) return; b.hidden = false; document.body.classList.add("has-lang-hint"); b.querySelector("button").onclick = function () { b.hidden = true; document.body.classList.remove("has-lang-hint"); try { localStorage.setItem(k, "off"); } catch (e) {} }; })();</script>
-</body>`;
-    return html.replace("</body>", hint);
+  // 语言路由（viki 2026-12-01）：地址不变，中文在 /，英文在 /en/。浏览器语言里没有中文的访客第一次打开中文页，在 <head> 里直接 location.replace 到对应英文页；
+  // 点过语言切换链接（a[hreflang]）就记进 localStorage，以后按这个选择走、不再自动跳。爬虫、无头浏览器和拿不到语言信息的访问不跳。
+  // 只在浏览器里跳，服务端照常返回 200，hreflang、canonical 和 sitemap 都不变，不产生服务器重定向。
+  const langRoute = (html) => {
+    const en = html.includes('<html lang="zh-CN"') && html.match(/hreflang="en" href="https:\/\/tasteux\.com([^"]+)"/)?.[1];
+    const go = en ? `if (p === "zh") return; if (!p) { if (/bot|crawl|spider|slurp|preview|lighthouse|headless/i.test(navigator.userAgent)) return; var l = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""]; if (!l[0] || l.some(function (x) { return /^zh/i.test(x); })) return; } location.replace(${JSON.stringify(en)} + location.search + location.hash);` : "";
+    return html.replace(/<meta charset="utf-8">/, (m) => `${m}
+  <script>(function () { var k = "tasteux-lang", p; try { p = localStorage.getItem(k); } catch (e) {} document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("a[hreflang]"); if (a) try { localStorage.setItem(k, /^zh/i.test(a.hreflang) ? "zh" : "en"); } catch (x) {} }); ${go} })();</script>`);
   };
   const publish = (file, html) => {
-    html = langHint(html);
+    html = langRoute(html);
     const footerAd = adSlotMarkup(ADSENSE_CLIENT, AD_SLOTS.footer, html.includes('<html lang="en"'));
     return fs.writeFile(file, versionPage(html, assets).replace("</head>", adsense).replace('<footer class="colophon">', `${footerAd}<footer class="colophon">`));
   };
