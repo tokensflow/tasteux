@@ -518,7 +518,7 @@ html:not(.js) .install .targets, html:not(.js) .install .sheet, html:not(.js) .i
 .label .warn { color: oklch(0.72 0.15 40); }
 
 /* 章节 */
-.chapter { max-width: var(--max); margin-inline: auto; padding: 96px var(--gutter) 112px; }
+.chapter { max-width: var(--max); margin-inline: auto; padding: 96px var(--gutter); }
 
 /* 章节标题沿中轴，和首屏同一套装饰艺术语言：细线框住的标题、外面再一圈细线、金色双线分隔章节 */
 .chapter + .chapter { border-top: 3px double var(--accent2); }
@@ -924,14 +924,11 @@ body.has-lang-hint { padding-bottom: 64px; }
 
 /* 滚动镜头（只在首页）：滚动驱动，只动 transform / opacity；到读字和操作工作台的位置镜头停稳。
    三段：① 首屏推向太阳（地平线以上的画面放大、原作被推近并上移、标题上移淡出）
-        ② 穿过地平线进工作台（两扇 --ink 幕从地平线处上下分开，工作台标题从近处落定）
+        ② 进工作台（工作台标题从近处落定；不再拉幕，轮播和工作台之间不留深色空档）
         ③ 图鉴拉远（章节标题从放大的近景退回原位，第一排图版从纵深依次排开）
    不支持 scroll-driven animations 时由 camera.js 写 --cam-* 变量兜底；减少动态效果时整段不生效。 */
 @media (prefers-reduced-motion: no-preference) {
   #workbench { position: relative; isolation: isolate; overflow-x: clip; }
-  #workbench::before, #workbench::after { content: ""; position: absolute; left: 0; right: 0; height: 50vh; z-index: 5; background: var(--ink); pointer-events: none; will-change: transform; }
-  #workbench::before { top: 0; border-bottom: 3px double var(--accent2); transform-origin: top; }
-  #workbench::after { top: 50vh; border-top: 3px double var(--accent2); transform-origin: bottom; }
   #plates { overflow-x: clip; }
   .hero-land { transform-origin: 50% 62.5%; will-change: transform; }
 
@@ -941,8 +938,6 @@ body.has-lang-hint { padding-bottom: 64px; }
     .hero-original { animation: hero-float 7s ease-in-out 1.2s infinite alternate, cam-fig linear both; animation-timeline: auto, scroll(root); animation-range: normal, 0 110vh; }
     .hero-words { animation: cam-words linear both; animation-timeline: scroll(root); animation-range: 10vh 80vh; }
     #workbench { view-timeline: --bench block; }
-    #workbench::before { animation: cam-door-up linear both; animation-timeline: --bench; animation-range: cover 0vh cover 60vh; }
-    #workbench::after { animation: cam-door-down linear both; animation-timeline: --bench; animation-range: cover 0vh cover 60vh; }
     .bench-intro { animation: cam-land linear both; animation-timeline: --bench; animation-range: cover 15vh cover 60vh; }
     #plates { view-timeline: --plates block; }
     #plates .chapter-head { animation: cam-pull linear both; animation-timeline: --plates; animation-range: entry 0% entry 70%; }
@@ -954,8 +949,6 @@ body.has-lang-hint { padding-bottom: 64px; }
   @keyframes cam-sun { to { transform: scale(2.4); } }
   @keyframes cam-fig { to { scale: 1.35; translate: 0 -38%; } }
   @keyframes cam-words { to { transform: translateY(-18vh) scale(0.94); opacity: 0; } }
-  @keyframes cam-door-up { from { transform: none; } to { transform: scaleY(0); } }
-  @keyframes cam-door-down { from { transform: none; } to { transform: scaleY(0); } }
   @keyframes cam-land { from { transform: scale(1.18); opacity: 0.2; } to { transform: none; opacity: 1; } }
   @keyframes cam-pull { from { transform: scale(1.9); opacity: 0; } to { transform: none; opacity: 1; } }
   @keyframes cam-row { from { transform: translateY(12vh) scale(0.82); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -964,7 +957,6 @@ body.has-lang-hint { padding-bottom: 64px; }
   .cam-js .hero-land { transform: scale(calc(1 + 1.4 * var(--cam-hero, 0))); }
   .cam-js .hero-original { scale: calc(1 + 0.35 * var(--cam-hero, 0)); translate: 0 calc(-38% * var(--cam-hero, 0)); }
   .cam-js .hero-words { transform: translateY(calc(-18vh * var(--cam-words, 0))) scale(calc(1 - 0.06 * var(--cam-words, 0))); opacity: calc(1 - var(--cam-words, 0)); }
-  .cam-js #workbench::before, .cam-js #workbench::after { transform: scaleY(calc(1 - var(--cam-bench, 1))); }
   .cam-js .bench-intro { transform: scale(calc(1.18 - 0.18 * var(--cam-bench, 1))); opacity: calc(0.2 + 0.8 * var(--cam-bench, 1)); }
   .cam-js #plates .chapter-head { transform: scale(calc(1.9 - 0.9 * var(--cam-plates, 1))); opacity: var(--cam-plates, 1); }
   .cam-js #plates .plates:first-of-type > * { transform: translateY(calc(12vh * (1 - var(--cam-plates, 1)))) scale(calc(0.82 + 0.18 * var(--cam-plates, 1))); opacity: var(--cam-plates, 1); }
