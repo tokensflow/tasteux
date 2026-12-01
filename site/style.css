@@ -165,7 +165,7 @@ picture { display: block; }
 .hero-combinations a { min-height: 32px; text-underline-offset: 4px; }
 .hero[data-enhanced] .hero-combinations { display: none; }
 .hero-disclaimer { margin-top: 16px; font-size: 11px; color: var(--c-muted); }
-.hero[data-transition="true"] .hero-slide:not([hidden]) .hero-window { animation: hero-enter 240ms ease-out; }
+.hero[data-transition="true"] .hero-slide:not([hidden]) .hero-copy { animation: hero-enter 240ms ease-out; }
 @keyframes hero-enter { from { opacity: 0.6; } to { opacity: 1; } }
 @media (max-width: 1100px) {
   .hero-controls { grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; }
@@ -205,7 +205,7 @@ picture { display: block; }
   .hero-disclaimer { font-size: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .hero[data-transition="true"] .hero-slide:not([hidden]) .hero-window { animation: none; }
+  .hero[data-transition="true"] .hero-slide:not([hidden]) .hero-copy { animation: none; }
 }
 
 /* 工作台：暗室 */
@@ -1059,13 +1059,128 @@ body.has-lang-hint { padding-bottom: 64px; }
   .plate-actions .btn { padding: 6px 10px; letter-spacing: 0.12em; }
 }
 
-/* 首屏轮播：每张右边是一扇“浏览器窗口”，里面是 /showcase/vN/ 的真实样板页（hero.mjs 的 playShowcase 自动下滚、缩放） */
-.hero-window { display: flex; flex-direction: column; min-width: 0; background: var(--c-ink); }
-.hero-window-bar { display: flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; color: var(--c-paper); font: 11px var(--f-mono); letter-spacing: 0.04em; }
-.hero-window-bar i { width: 9px; height: 9px; border: 1px solid var(--accent2, currentColor); border-radius: 50%; opacity: 0.8; }
-.hero-window-bar span { margin-left: 10px; opacity: 0.7; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.hero-window-view { position: relative; flex: 1; min-height: 506px; overflow: hidden; background: var(--c-ink); }
-.hero-window iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 100%; border: 0; transform-origin: 0 0; pointer-events: none; }
 .hero-full { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 6px; color: var(--ink); font-size: 13px; text-underline-offset: 4px; }
 .hero-full .icon { width: 14px; height: 14px; }
-@media (max-width: 720px) { .hero-window { order: -1; } .hero-window-view { min-height: 440px; } }
+
+/* 首屏轮播的预告片（hero.mjs trailerMarkup）：右栏整幅出血，按时间自己播约 5 秒后停在定格画面。
+   关键帧只写 from：不播时（减弱动态效果、还没进视口）元素就是定格画面；.hero-slide[data-play] 才播。 */
+.hero-slide, .hero[data-enhanced] .hero-slide { grid-template-columns: 0.8fr 1.2fr; }
+.hero-trailer { position: relative; min-height: 540px; overflow: hidden; background: var(--bg); color: var(--ink); --tr-ease: cubic-bezier(0.16, 1, 0.3, 1); --tr-slap: cubic-bezier(0.2, 1.5, 0.4, 1); }
+.tr-stage { position: absolute; inset: 0; }
+.tr-stage > * { position: absolute; display: block; margin: 0; }
+.tr-art { z-index: 2; }
+.tr-art picture, .tr-art img { display: block; width: 100%; height: auto; }
+.tr-art figcaption { margin-top: 6px; font: 10px/1.4 var(--font-body); color: var(--muted); }
+.tr-words { z-index: 3; font: var(--display-weight) clamp(40px, 4.8vw, 76px)/0.92 var(--font-display); letter-spacing: var(--display-tracking); text-transform: var(--display-transform); }
+.tr-words > span { display: block; }
+.tr-x { color: var(--accent); font-size: 0.6em; }
+.tr-replay { position: absolute; z-index: 5; right: 14px; bottom: 14px; min-height: 36px; padding: 0 12px; color: var(--ink); background: color-mix(in oklab, var(--bg) 82%, transparent); border: 1px solid currentColor; font: 600 11px var(--font-body); letter-spacing: 0.12em; cursor: pointer; opacity: 0.75; }
+.tr-replay:hover { opacity: 1; }
+.tr-note { display: none; position: absolute; z-index: 5; left: 14px; right: 150px; bottom: 14px; margin: 0; padding: 6px 10px; color: var(--ink); background: color-mix(in oklab, var(--bg) 88%, transparent); font: 11px/1.5 var(--font-body); }
+.hero[data-reduced="true"] .tr-note { display: block; }
+.hero-slide[data-play] .tr-stage > * { animation-fill-mode: both; animation-timing-function: var(--tr-ease); }
+
+/* v1 至上主义 × 巴洛克：色板斜切进场，金线划下，方块落下，原作从暗处推近，标题沿对角线错开 */
+[data-v="v1"] .tr-slab { left: 46%; top: -35%; width: 24%; height: 170%; background: var(--accent); transform: rotate(28deg); }
+[data-v="v1"] .tr-bar { top: -20%; height: 140%; transform: rotate(28deg); transform-origin: 50% 0; }
+[data-v="v1"] .b1 { left: 79%; width: 5px; background: var(--accent2); }
+[data-v="v1"] .b2 { left: 36%; width: 2px; background: var(--line); }
+[data-v="v1"] .tr-sq { right: 7%; top: 9%; width: 52px; height: 52px; background: var(--accent3); }
+[data-v="v1"] .tr-art { right: 9%; top: 8%; width: 23%; }
+[data-v="v1"] .tr-words { left: 7%; bottom: 12%; }
+[data-v="v1"] .tr-words > :nth-child(2) { padding-left: 1.2em; } [data-v="v1"] .tr-words > :nth-child(3) { padding-left: 1.6em; }
+[data-v="v1"] .tr-vignette { inset: 0; z-index: 4; pointer-events: none; background: radial-gradient(ellipse at 55% 45%, transparent 45%, oklch(0 0 0 / 0.55)); }
+.hero-slide[data-play] [data-v="v1"] .tr-slab { animation: tr-v1-slab 1200ms; }
+.hero-slide[data-play] [data-v="v1"] .tr-bar { animation: tr-draw 900ms 700ms; }
+.hero-slide[data-play] [data-v="v1"] .b2 { animation-delay: 1000ms; }
+.hero-slide[data-play] [data-v="v1"] .tr-sq { animation: tr-v1-sq 800ms 1500ms var(--tr-slap); }
+.hero-slide[data-play] [data-v="v1"] .tr-art { animation: tr-v1-art 1800ms 600ms; }
+.hero-slide[data-play] [data-v="v1"] .tr-words > * { animation: tr-in-left 900ms 1700ms var(--tr-ease) both; }
+.hero-slide[data-play] [data-v="v1"] .tr-words > :nth-child(2) { animation-delay: 1950ms; } .hero-slide[data-play] [data-v="v1"] .tr-words > :nth-child(3) { animation-delay: 2150ms; }
+.hero-slide[data-play] [data-v="v1"] .tr-vignette { animation: tr-fade-in 2400ms; }
+@keyframes tr-v1-slab { from { transform: translate(-150%, 70%) rotate(28deg); } }
+@keyframes tr-draw { from { transform: rotate(28deg) scaleY(0); } }
+@keyframes tr-v1-sq { from { transform: translateY(-260%) rotate(-120deg); } }
+@keyframes tr-v1-art { from { transform: scale(1.35); opacity: 0; filter: brightness(0.15); } }
+@keyframes tr-in-left { from { transform: translateX(-45%); opacity: 0; } }
+@keyframes tr-fade-in { from { opacity: 0; } }
+
+/* v2 未来主义 × 表现主义：速度线横冲，放射线张开，原作带斜切滑入，标题一行行甩进来 */
+[data-v="v2"] .tr-speed { inset: 0; background: repeating-linear-gradient(-14deg, var(--ink) 0 1.5px, transparent 1.5px 20px); opacity: 0.18; }
+[data-v="v2"] .tr-rays { left: 62%; top: 38%; width: 170%; aspect-ratio: 1; transform: translate(-50%, -50%); background: repeating-conic-gradient(var(--accent2) 0 1.6deg, transparent 1.6deg 11deg); -webkit-mask: radial-gradient(closest-side, transparent 12%, #000 13%, transparent 70%); mask: radial-gradient(closest-side, transparent 12%, #000 13%, transparent 70%); opacity: 0.5; }
+[data-v="v2"] .tr-dash { left: -2%; bottom: 31%; width: 66%; height: 16px; background: var(--accent); transform: skewX(-14deg); }
+[data-v="v2"] .tr-art { right: 7%; top: 9%; width: 33%; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); }
+[data-v="v2"] .tr-art figcaption { display: none; }
+[data-v="v2"] .tr-words { left: 6%; top: 12%; font-size: clamp(56px, 6.6vw, 108px); line-height: 0.86; }
+[data-v="v2"] .tr-x { color: var(--accent2); }
+[data-v="v2"] .tr-words > :last-child { color: var(--accent); }
+.hero-slide[data-play] [data-v="v2"] .tr-speed { animation: tr-v2-speed 900ms; }
+.hero-slide[data-play] [data-v="v2"] .tr-rays { animation: tr-v2-rays 1600ms 300ms; }
+.hero-slide[data-play] [data-v="v2"] .tr-dash { animation: tr-v2-dash 700ms 1500ms; }
+.hero-slide[data-play] [data-v="v2"] .tr-art { animation: tr-v2-art 1000ms 700ms; }
+.hero-slide[data-play] [data-v="v2"] .tr-words > * { animation: tr-v2-word 700ms 1100ms var(--tr-ease) both; }
+.hero-slide[data-play] [data-v="v2"] .tr-words > :nth-child(2) { animation-delay: 1300ms; } .hero-slide[data-play] [data-v="v2"] .tr-words > :nth-child(3) { animation-delay: 1450ms; }
+@keyframes tr-v2-speed { from { transform: translateX(70%); opacity: 0; } }
+@keyframes tr-v2-rays { from { transform: translate(-50%, -50%) scale(0.1) rotate(-50deg); opacity: 0; } }
+@keyframes tr-v2-dash { from { transform: translateX(-110%) skewX(-14deg); } 70% { transform: translateX(2%) skewX(4deg); } }
+@keyframes tr-v2-art { from { transform: translateX(130%) skewX(-14deg); } }
+@keyframes tr-v2-word { from { transform: translateX(-120%) skewX(-22deg); opacity: 0; } 70% { transform: translateX(3%) skewX(6deg); opacity: 1; } }
+
+/* v3 达达 × 波普：剪报一张张拍下来，原作像拍立得砸进来，邮戳旋转着盖上，胶带最后贴住 */
+[data-v="v3"] .tr-dots { inset: 0; background: radial-gradient(var(--ink) 1.2px, transparent 1.6px) 0 0 / 10px 10px; opacity: 0.16; }
+[data-v="v3"] .tr-art { right: 8%; top: 9%; width: 36%; padding: 10px 10px 4px; background: var(--on-accent); border: 3px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); transform: rotate(-5deg); }
+[data-v="v3"] .tr-clip { z-index: 3; padding: 0.08em 0.3em; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); font: var(--display-weight) clamp(40px, 4.6vw, 72px)/1.05 var(--font-display); text-transform: var(--display-transform); white-space: nowrap; }
+[data-v="v3"] .c1 { left: 6%; top: 14%; background: var(--accent2); transform: rotate(-4deg); }
+[data-v="v3"] .c2 { left: 12%; top: 37%; padding: 0 0.4em; background: var(--on-accent); font-size: clamp(26px, 2.6vw, 40px); transform: rotate(7deg); }
+[data-v="v3"] .c3 { left: 8%; top: 52%; color: var(--on-accent); background: var(--accent); transform: rotate(-2deg); }
+[data-v="v3"] .tr-stamp { z-index: 4; left: 40%; bottom: 9%; display: grid; place-items: center; width: 112px; aspect-ratio: 1; border: 3px double var(--accent); border-radius: 50%; color: var(--accent); font: 700 12px var(--font-body); letter-spacing: 0.2em; transform: rotate(-14deg); }
+[data-v="v3"] .tr-tape { z-index: 4; right: 26%; top: 5%; width: 120px; height: 30px; background: color-mix(in oklab, var(--accent2) 80%, transparent); transform: rotate(-8deg); transform-origin: 0 50%; }
+.hero-slide[data-play] [data-v="v3"] .tr-dots { animation: tr-fade-in 500ms; }
+.hero-slide[data-play] [data-v="v3"] .tr-clip { animation: tr-v3-slap 450ms 300ms var(--tr-slap); }
+.hero-slide[data-play] [data-v="v3"] .c2 { animation-delay: 750ms; } .hero-slide[data-play] [data-v="v3"] .c3 { animation-delay: 1050ms; }
+.hero-slide[data-play] [data-v="v3"] .tr-art { animation: tr-v3-art 520ms 1500ms var(--tr-slap); }
+.hero-slide[data-play] [data-v="v3"] .tr-stamp { animation: tr-v3-stamp 700ms 2150ms var(--tr-slap); }
+.hero-slide[data-play] [data-v="v3"] .tr-tape { animation: tr-v3-tape 350ms 2700ms; }
+@keyframes tr-v3-slap { from { transform: scale(2.3) rotate(-22deg); opacity: 0; } }
+@keyframes tr-v3-art { from { transform: translateY(-30%) scale(1.8) rotate(-24deg); opacity: 0; } }
+@keyframes tr-v3-stamp { from { transform: scale(2.4) rotate(-220deg); opacity: 0; } }
+@keyframes tr-v3-tape { from { transform: rotate(-8deg) scaleX(0); } }
+
+/* v4 立体主义 × 野兽派：四块碎面从四个方向旋转着拼合，原作斜着归位，标题拖出一层错位的影子 */
+[data-v="v4"] .tr-facet { width: 46%; aspect-ratio: 1; }
+[data-v="v4"] .f1 { left: 44%; top: 6%; background: var(--surface); clip-path: polygon(8% 0, 100% 14%, 86% 92%, 0 72%); transform: rotate(-6deg); }
+[data-v="v4"] .f2 { left: 34%; top: 44%; width: 30%; background: var(--accent2); clip-path: polygon(0 10%, 92% 0, 100% 100%, 12% 86%); transform: rotate(9deg); }
+[data-v="v4"] .f3 { right: -6%; top: 40%; width: 34%; background: var(--accent3); clip-path: polygon(20% 0, 100% 20%, 70% 100%, 0 70%); transform: rotate(-12deg); }
+[data-v="v4"] .f4 { left: -8%; top: -10%; width: 30%; background: var(--accent); clip-path: polygon(0 0, 100% 30%, 60% 100%); opacity: 0.85; }
+[data-v="v4"] .tr-art { right: 12%; top: 11%; width: 28%; border: 1px solid var(--line); transform: rotate(3deg); }
+[data-v="v4"] .tr-words { left: 6%; bottom: 10%; text-shadow: 0.07em 0.05em 0 var(--accent3); }
+.hero-slide[data-play] [data-v="v4"] .f1 { animation: tr-v4-f1 1300ms; }
+.hero-slide[data-play] [data-v="v4"] .f2 { animation: tr-v4-f2 1300ms 150ms; }
+.hero-slide[data-play] [data-v="v4"] .f3 { animation: tr-v4-f3 1300ms 300ms; }
+.hero-slide[data-play] [data-v="v4"] .f4 { animation: tr-v4-f4 1300ms 450ms; }
+.hero-slide[data-play] [data-v="v4"] .tr-art { animation: tr-v4-art 1100ms 900ms; }
+.hero-slide[data-play] [data-v="v4"] .tr-words > * { animation: tr-v4-word 1000ms 1300ms var(--tr-ease) both; }
+.hero-slide[data-play] [data-v="v4"] .tr-words > :nth-child(2) { animation-delay: 1500ms; } .hero-slide[data-play] [data-v="v4"] .tr-words > :nth-child(3) { animation-delay: 1650ms; }
+@keyframes tr-v4-f1 { from { transform: translate(40%, -60%) rotate(-60deg); opacity: 0; } }
+@keyframes tr-v4-f2 { from { transform: translate(-80%, 70%) rotate(70deg); opacity: 0; } }
+@keyframes tr-v4-f3 { from { transform: translate(90%, 30%) rotate(-80deg); opacity: 0; } }
+@keyframes tr-v4-f4 { from { transform: translate(-60%, -60%) rotate(45deg); opacity: 0; } }
+@keyframes tr-v4-art { from { transform: translate(30%, 12%) rotate(14deg); opacity: 0; } }
+@keyframes tr-v4-word { from { transform: translate(-10vw, 8vh) rotate(-6deg); opacity: 0; text-shadow: 0.5em 0.3em 0 transparent; } }
+
+/* 自动轮播时，当前页码下面走一条进度线（和 hero.mjs 的 7 秒间隔一致） */
+.hero-pickers button { position: relative; }
+.hero[data-rotation="playing"] .hero-pickers button[aria-pressed="true"]::after { content: ""; position: absolute; left: 10px; right: 10px; bottom: 6px; height: 2px; background: currentColor; transform-origin: 0 50%; animation: hero-progress 7000ms linear both; }
+@keyframes hero-progress { from { transform: scaleX(0); } }
+
+@media (max-width: 720px) {
+  .hero-slide, .hero[data-enhanced] .hero-slide { grid-template-columns: minmax(0, 1fr); }
+  .hero-trailer { order: -1; min-height: 0; height: 380px; }
+  .tr-words, [data-v="v4"] .tr-words { font-size: clamp(30px, 9vw, 44px); }
+  [data-v="v2"] .tr-words { font-size: clamp(40px, 12vw, 60px); }
+  [data-v="v3"] .tr-clip { font-size: clamp(26px, 8vw, 40px); }
+  [data-v="v3"] .c2 { font-size: 20px; } [data-v="v3"] .tr-stamp { width: 78px; font-size: 9px; left: auto; right: 6%; bottom: 16%; }
+  [data-v="v1"] .tr-art, [data-v="v4"] .tr-art { width: 38%; } [data-v="v2"] .tr-art, [data-v="v3"] .tr-art { width: 42%; }
+  [data-v="v3"] .c1 { top: 44%; } [data-v="v3"] .c2 { top: 62%; } [data-v="v3"] .c3 { top: 72%; }
+  .tr-note { right: 14px; bottom: 58px; }
+}

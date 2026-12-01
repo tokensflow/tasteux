@@ -5,12 +5,14 @@ import { HERO_SLIDES, heroMarkup, enhanceHero } from "../site/hero.mjs";
 
 const data = JSON.parse(await fs.readFile(new URL("../skill/schools.json", import.meta.url), "utf8"));
 
-test("hero emits four sample-page windows; only the first loads its page up front", () => {
+test("hero emits four self-playing trailers; only the first loads its painting up front", () => {
   const html = heroMarkup(data.schools);
   assert.equal(HERO_SLIDES.length, 4);
   assert.equal((html.match(/class="hero-slide"/g) ?? []).length, 4);
-  assert.equal((html.match(/<iframe src=/g) ?? []).length, 1);
-  assert.equal((html.match(/<iframe data-src=/g) ?? []).length, 3);
+  assert.equal((html.match(/class="hero-trailer"/g) ?? []).length, 4);
+  assert.equal((html.match(/<img src=/g) ?? []).length, 1);
+  assert.equal((html.match(/<img data-src=/g) ?? []).length, 3);
+  assert.equal((html.match(/data-hero-replay/g) ?? []).length, 4);
   assert.deepEqual([...html.matchAll(/<article class="hero-slide"[^>]*>/g)].map(([tag]) => /\shidden\s/.test(tag)), [false, true, true, true]);
   for (const slide of HERO_SLIDES) {
     const S = data.schools.find((s) => s.id === slide.s);
@@ -18,7 +20,7 @@ test("hero emits four sample-page windows; only the first loads its page up fron
     assert.ok(S.roles.includes("structure"));
     assert.ok(F);
     assert.ok(html.includes(`href="#mix=${S.id}+${F.id}"`));
-    assert.ok(html.includes(`src="/showcase/${slide.v}/"`));
+    assert.ok(html.includes(`src="/art/${slide.art ?? F.id}.jpg"`));
     assert.ok(html.includes(`href="/showcase/${slide.v}/"`));
     assert.ok(html.includes(`--ink:${F.palette.ink}`));
     assert.ok(html.includes(`${S.name} × ${F.name}`));
@@ -72,7 +74,8 @@ function fixture(reduced = false) {
 test("carousel enhances once, wraps controls, selects slides, and preserves focus", () => {
   const f = fixture();
   assert.equal(f.controls.hidden, false);
-  assert.equal(f.tasks.size, 0);
+  assert.equal(f.tasks.size, 1);
+  assert.ok("data-play" in f.slides[0].attrs);
   assert.deepEqual(f.slides.map((s) => s.hidden), [false, true, true, true]);
   f.prev.emit("click");
   assert.equal(f.slides[3].hidden, false);
@@ -96,10 +99,9 @@ test("carousel enhances once, wraps controls, selects slides, and preserves focu
   assert.equal(f.shown.length, count);
 });
 
-test("automatic rotation is opt-in and suspends on hover, focus, visibility and reduced motion", () => {
+test("automatic rotation starts on its own and suspends on hover, focus, visibility and reduced motion", () => {
   const f = fixture();
-  assert.equal(f.root.dataset.rotation, "paused");
-  f.rotation.emit("click");
+  assert.equal(f.root.dataset.rotation, "playing");
   assert.equal(f.tasks.size, 1);
   assert.equal(f.status.attrs["aria-live"], "off");
   f.tick();
@@ -133,4 +135,9 @@ test("automatic rotation is opt-in and suspends on hover, focus, visibility and 
   const reduced = fixture(true);
   reduced.rotation.emit("click");
   assert.equal(reduced.tasks.size, 0);
+  // 减弱动态效果：不自动播预告片，只有按“重播动效”才播
+  assert.ok(!("data-play" in reduced.slides[0].attrs));
+  const replay = { closest: (sel) => (sel === "[data-hero-replay]" ? replay : null) };
+  reduced.root.emit("click", { target: replay, preventDefault() {} });
+  assert.ok("data-play" in reduced.slides[0].attrs);
 });

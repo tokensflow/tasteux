@@ -1,7 +1,7 @@
 import { plateMarkup, structurePickerMarkup, surfacePickerMarkup, groupPickerMarkup } from "./catalog.mjs";
 import { imageUrls, setImageSource, clearImageSource, fallbackImage } from "./images.mjs";
 import { createFontLoader, fontsHref } from "./fonts.mjs";
-import { heroMarkup, enhanceHero, playShowcase } from "./hero.mjs";
+import { heroMarkup, enhanceHero } from "./hero.mjs";
 import { contrast, paletteVars } from "./palette.mjs";
 import { createStyle } from "./style.mjs";
 import { UI, clause as clauseIn, joinList } from "./i18n.mjs";
@@ -744,13 +744,14 @@ async function main() {
   enhanceHero(hero, {
     lang: LANG,
     onShow: (slide) => {
-      slide.querySelectorAll("[data-src], [data-srcset]").forEach((el) => {
+      // 当前这张和下一张的原作一起加载，轮到下一张时画已经在了
+      [slide, slide.nextElementSibling].forEach((s) => s?.querySelectorAll("[data-src], [data-srcset]").forEach((el) => {
         for (const attr of ["srcset", "src"]) {
           if (!el.dataset[attr]) continue;
           el.setAttribute(attr, el.dataset[attr]);
           delete el.dataset[attr];
         }
-      });
+      }));
       loadFonts(byId[slide.dataset.s]);
     },
     onSelect: (s, f) => {
@@ -760,7 +761,6 @@ async function main() {
       $("bench-title").focus({ preventScroll: true });
     },
   });
-  playShowcase(hero);
   const narrow = matchMedia("(max-width: 900px)");
   const placeLabel = () => (narrow.matches ? $("label-slot") : $("bench-stage")).append($("duo"), $("label"));
   narrow.addEventListener("change", placeLabel);
