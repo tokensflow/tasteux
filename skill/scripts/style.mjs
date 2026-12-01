@@ -226,8 +226,8 @@ export function createStyle(data) {
     ? `Use motifs primarily in hero visuals and illustrations. ${m.pure ? "They" : "Where they don't conflict with the structure rules, they"} may also appear as isolated graphic accents in the UI, but never as repeating background patterns. If a motif clashes with the structure, confine it to illustrations (mixing.md §4).`
     : `母题首先用在主视觉和插图里。${m.pure ? "" : "和骨架规则不冲突时，"}也可以做成界面上的单个图形，但不要铺成重复的底纹。有冲突时按 mixing.md 第 4 条只放进插图。`;
   const motion = (st, en) => en
-    ? `${st.motion.desc} (${st.motion.duration} ${st.motion.easing}). Provide tactile feedback on press. Skip transitions for keyboard-shortcut state changes, and respect prefers-reduced-motion.`
-    : `${st.motion.desc}，${st.motion.duration} ${st.motion.easing}。按下时也要有反馈。用键盘快捷键触发的状态切换不加过渡，遵守 prefers-reduced-motion。`;
+    ? `${st.motion.desc} (${st.motion.duration} ${st.motion.easing}). Provide tactile feedback on press. Skip transitions for keyboard-shortcut state changes, and respect prefers-reduced-motion. Showcase pages play one entrance on the first screen (or the showcase area) as soon as it loads, without waiting for scroll, then rest; a visitor who never scrolls still sees the page come alive. Under reduced motion show the settled frame with a small \"Play motion\" button and one line saying motion is paused because the device asked for less motion; it plays only when pressed.`
+    : `${st.motion.desc}，${st.motion.duration} ${st.motion.easing}。按下时也要有反馈。用键盘快捷键触发的状态切换不加过渡，遵守 prefers-reduced-motion。展示页的首屏（或展示区）一打开就自己放一段进场，不等滚动，放完停住；访客不滚动也能看到页面活起来。减少动态效果时显示定格画面，配一个小的\"播放动效\"按钮和一行说明（设备要求减少动态效果，所以暂停了），按了才播放。`;
   // 滚动镜头：展示页随滚动运动的镜头。每个骨架在 structure.motion.camera 里定方式（glide / pullback / split / jolt / none），cameraMove 写具体怎么动
   const CAMERA = {
     glide: {
@@ -508,7 +508,7 @@ export function createStyle(data) {
       "## Thesis", m.thesis, "",
       "## Scope",
       "The whole page.",
-      "<!-- Multi-page sites: list every page template (home, article, index, privacy, each locale, etc.) with a sample URL, whether it is in scope, and whether it is a showcase or reading page (see \"Page types\"), e.g., \"- Privacy `/privacy/`: in scope, reading page\". Pages sharing the home page's shell stylesheet are in scope by default; state a reason for any exclusion. On sites where the shell and exhibits differ (pages displaying work, screenshots, or previews in other styles), specify what this spec governs and list excluded areas on one line: Exclude from checks: `.gallery`, `#preview`. check.mjs reads that line. -->",
+      "<!-- Multi-page sites: list every page template (home, article, index, privacy, each locale, etc.) with a sample URL, whether it is in scope, and whether it is a showcase or reading page (see \"Page types\"), e.g., \"- Privacy `/privacy/`: in scope, reading page\". Pages sharing the home page's shell stylesheet are in scope by default; state a reason for any exclusion. On sites where the shell and exhibits differ (pages displaying work, screenshots, or previews in other styles), specify what this spec governs and list excluded areas on one line: Exclude from checks: `.gallery`, `#preview`. Name only the exhibits themselves; carousel arrows, page numbers and tabs are shell and stay checked. check.mjs reads that line. -->",
       "",
       "## Color", "```css", ...rootVars(m), "```", `Usage: ${F.colorUsage}`, accentRule(m, true), "",
       "## Typography",
@@ -558,7 +558,7 @@ export function createStyle(data) {
       "## 主张", m.thesis, "",
       "## 适用范围",
       "整个页面。",
-      "<!-- 多页面网站：逐个列出页面模板（首页、文章页、列表页、隐私页、各语言版本……），每个写一个示例网址、管或不管、展示页还是阅读页（见「页面类型」），比如「- 隐私页 `/privacy/`：管，阅读页」。和首页共用一套外壳样式的页面默认算管；不管的写明原因。外壳和展品分开的网站（比如页面里展示别的风格的作品、截图、预览），写明这份规范只管哪部分，并把不归它管的区域写成一行：检查时排除：`.gallery`、`#preview`。check.mjs 会读这一行。 -->",
+      "<!-- 多页面网站：逐个列出页面模板（首页、文章页、列表页、隐私页、各语言版本……），每个写一个示例网址、管或不管、展示页还是阅读页（见「页面类型」），比如「- 隐私页 `/privacy/`：管，阅读页」。和首页共用一套外壳样式的页面默认算管；不管的写明原因。外壳和展品分开的网站（比如页面里展示别的风格的作品、截图、预览），写明这份规范只管哪部分，并把不归它管的区域写成一行：检查时排除：`.gallery`、`#preview`。只写展品本身，轮播的翻页、页码、标签这类控件属于外壳，照常检查。check.mjs 会读这一行。 -->",
       "",
       "## 色彩", "```css", ...rootVars(m), "```", `用法：${F.colorUsage}`, accentRule(m), "",
       "## 字体",

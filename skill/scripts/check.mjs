@@ -23,7 +23,7 @@ const WIDTHS = [
   { width: 1440, height: 900, mobile: false },
   { width: 390, height: 844, mobile: true },
 ];
-const CHECKS = ["contrast", "radius", "shadow", "gradient", "glass", "palette", "fonts", "overflow", "targets", "structure", "images", "originals", "focus", "motion", "baseline", "buttons", "nav", "texture", "emoji", "scroll", "camera", "tension"];
+const CHECKS = ["contrast", "radius", "shadow", "gradient", "glass", "palette", "fonts", "overflow", "targets", "structure", "images", "originals", "focus", "motion", "baseline", "buttons", "nav", "texture", "emoji", "scroll", "camera", "tension", "scope", "entrance"];
 
 // ---------- 参数 ----------
 function parseArgs(argv) {
@@ -159,7 +159,15 @@ async function launch() {
   return { send, event, evaluate, close };
 }
 
+// 自己播放的动效：从页面第一行脚本起记下跑起来的 CSS 动画和过渡的元素（跟滚动走的 scroll() / view() 动画不算）
+const MOVES = `window.__smMoves = new Set();
+for (const type of ["animationstart", "transitionstart"]) addEventListener(type, (e) => {
+  const a = e.target.getAnimations?.().find((x) => x.animationName === e.animationName);
+  if (a && !(a.timeline instanceof DocumentTimeline)) return;
+  window.__smMoves.add(e.target);
+}, true);`;
 async function open(b, url, view, reduceMotion = false) {
+  if (!b.moves) b.moves = await b.send("Page.addScriptToEvaluateOnNewDocument", { source: MOVES });
   await b.send("Emulation.setDeviceMetricsOverride", { width: view.width, height: view.height, deviceScaleFactor: 1, mobile: view.mobile });
   await b.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: reduceMotion ? "reduce" : "no-preference" }] });
   const loaded = b.event("Page.loadEventFired");
@@ -402,6 +410,11 @@ function audit(spec) {
   const all = [...document.body.querySelectorAll("*")].filter((el) => !["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE", "BR"].includes(el.tagName));
   const styles = new Map(all.map((el) => [el, getComputedStyle(el)]));
   const shown = all.filter((el) => visible(el, styles.get(el)) && !(spec.ignore.length && el.closest(spec.ignore.join(", "))));
+  // 排除区域只该包住展品本身。里面有看得见的按钮、页码、标签这类控件，多半是外壳（比如轮播的翻页条），排除写得太宽了
+  if (spec.ignore.length) {
+    const controls = all.filter((el) => el.matches("button, [role='button'], [role='tab'], input, select, textarea, [aria-controls]") && el.closest(spec.ignore.join(", ")) && !el.closest("[aria-hidden='true'], [inert]") && visible(el, styles.get(el)));
+    if (controls.length) add("scope", "WARN", t(`${controls.length} controls sit inside an excluded area and are not checked; controls such as carousel arrows, page numbers and tabs belong to the shell, so narrow the exclusion to the exhibit itself`, `${controls.length} 个控件在排除区域里，没有检查；轮播的翻页、页码、标签这类控件属于外壳，把\"检查时排除\"缩小到展品本身`), controls.map(sel));
+  }
 
   // 对比度：每个直接带文字的元素，对它下面实际画出来的第一层不透明底色。
   // 不只看祖先：绝对定位的色面、相邻区块压在文字下面时也要算进去，所以在文字中心点按绘制顺序取元素栈（elementsFromPoint）。
@@ -742,6 +755,17 @@ async function checkPage(b, target, opts, spec, out, baseline, saved) {
   let nav;
   for (const view of WIDTHS) {
     await open(b, url, view);
+    if (!view.mobile && opts.targets[0] === target) {
+      // 进场动画：访客不滚动时首屏得有东西自己动起来（进场、怠速循环、自动播放的视频）；滚动之前量，量的是刚打开的样子
+      const still = await b.evaluate(() => {
+        const inFold = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && r.width > 1 && r.height > 1; };
+        const moved = [...(window.__smMoves ?? [])].filter((el) => el.isConnected && inFold(el));
+        const timed = document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline && a.effect?.target && inFold(a.effect.target));
+        const video = [...document.querySelectorAll("video[autoplay]")].filter(inFold);
+        return !moved.length && !timed.length && !video.length;
+      });
+      if (still) findings.push({ check: "entrance", level: "WARN", msg: t("Nothing on the first screen moves until the visitor scrolls; play one entrance on load (then rest), as DESIGN.md Motion says", "访客不滚动时首屏什么都不动；按 DESIGN.md\"动效\"在打开时放一段进场（然后停住）"), samples: [], width: view.width });
+    }
     const fold = path.join(out, `${view.width}-fold.png`);
     await shoot(b, fold);
     shots.push(fold);

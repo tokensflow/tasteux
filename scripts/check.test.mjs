@@ -80,6 +80,10 @@ const tense = (same) => page(`${base} h1 { font-size: ${same ? 48 : 96}px; } .st
   `<svg class="sun" aria-hidden="true" width="200" height="200">${rays(same)}</svg>${same ? '<div class="stripes"></div>' : `<svg class="disc" aria-hidden="true" width="700" height="700"><circle cx="350" cy="350" r="350" style="fill: var(--accent)"/></svg>${wire}`}`);
 // 压在渐变上的文字：隐藏文字后按最差的底色像素算，半边渐变到 --bg 的要 FAIL，整条深色的不报
 const overGrad = (good) => page(`${base} .band { grid-column: 1 / -1; padding: 40px; background: linear-gradient(90deg, var(--ink), ${good ? "var(--muted)" : "var(--bg)"}); } .band p { color: var(--bg); margin: 0; }`, `<div class="band"><p>Text over a gradient</p></div>`);
+// 自己播放的进场：打开就放一次的 h1 不报 entrance；只有跟滚动走的动画（访客不滚就不动）要报
+const entrance = (self) => page(`${base} h1 { animation: rise 400ms ease-out both${self ? "" : "; animation-timeline: scroll(root)"}; } @keyframes rise { from { translate: 0 20px; opacity: 0.2; } }`, "");
+// 排除区域只该包住展品：翻页按钮在排除区域里要报 scope；展品里 aria-hidden 的假按钮不算
+const stage = (inside) => page(base, `<div class="stage"><div class="exhibit" aria-hidden="true"><button tabindex="-1">Mock</button></div>${inside ? '<button class="next">Next</button>' : ""}</div>${inside ? "" : '<button class="next">Next</button>'}`);
 const minimal = page(`${base} .glass { backdrop-filter: blur(8px); background: var(--accent2); }`, `<div class="glass">玻璃</div>`);
 
 async function chromeAvailable() {
@@ -196,6 +200,14 @@ test("browser check passes a page that follows DESIGN.md and fails each broken r
     assert.ok(grad.some((f) => f.level === "FAIL" && f.samples.some((x) => /^p "Text over a grad" worst background pixel 1\.\d\d:1 \(needs 4\.5\)$/.test(x))), JSON.stringify(grad));
     const gradOk = (await check(dir, "grad-ok", overGrad(true), "--design", design)).findings.filter((f) => f.check === "contrast");
     assert.deepEqual(gradOk, [], JSON.stringify(gradOk));
+    const moves = async (name, html) => (await check(dir, name, html, "--design", design)).findings.filter((f) => f.check === "entrance");
+    assert.deepEqual(await moves("entrance-self", entrance(true)), []);
+    const scrollOnly = await moves("entrance-scroll", entrance(false));
+    assert.ok(scrollOnly.length === 1 && scrollOnly[0].level === "WARN" && scrollOnly[0].width === 1440, JSON.stringify(scrollOnly));
+    const inScope = async (name, html) => (await check(dir, name, html, "--design", design, "--ignore", ".stage")).findings.filter((f) => f.check === "scope");
+    const wide = await inScope("scope-wide", stage(true));
+    assert.ok(wide.length && wide.every((f) => f.level === "WARN" && f.samples.length === 1 && f.samples[0].endsWith("button.next")), JSON.stringify(wide));
+    assert.deepEqual(await inScope("scope-narrow", stage(false)), []);
     const drift = await check(dir, "drift", drifting, "--design", design);
     assert.ok(!failed(drift).has("originals"), JSON.stringify(drift.findings.filter((f) => f.check === "originals")));
     // 原作和图注上压了东西要报；good 页面里铺在底下的质感层不算
