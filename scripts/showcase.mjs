@@ -1,6 +1,6 @@
-// 首屏轮播的四版样板页（/showcase/v1/ … /showcase/v4/）：每版是一对流派混出来的完整英文首页，带它自己的滚动动效。
-// 首页轮播用 iframe 嵌入它们并自动慢慢下滚，让各自的动效播出来。页面 noindex，不进 sitemap。
-// 来源：v1–v4 大胆预览（viki 确认放进轮播）。
+// 首屏轮播的四版样板页：每版是一对流派混出来的一个虚构网站（拍卖行、音乐节、杂志、餐厅），中文在 /showcase/vN/，英文在 /en/showcase/vN/。
+// 打开就先播一段进场动画（不靠滚动，html.intro 时播），然后各版自己的滚动动效接手；减弱动态效果时停在定格画面，右下角给“播放动效”按钮。
+// 页面 noindex，不进 sitemap；画作都是公有领域原作。来源：v1–v4 大胆预览（viki 确认放进轮播，改进方案第 2 条改成四个网站）。
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -11,58 +11,56 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const ascii = (s) => String(s || "").replace(/[^\x20-\x7e\u00b7\u00c0-\u017f\u2013\u2014\u2018\u2019]/g, "").replace(/\s+/g, " ").trim();
 
 function work(id) {
-  const s = by[id];
-  const w = s.works[0];
-  const page = w.page;
-  const coll = page.includes("artic.edu") ? "Art Institute of Chicago" : "Wikimedia Commons";
+  const w = by[id].works[0];
+  const coll = w.page.includes("artic.edu") ? "Art Institute of Chicago" : "Wikimedia Commons";
   const lic = w.license === "CC0" ? "CC0" : "public domain";
   const year = ascii(w.year).replace(/(\d{4})(\d{2})$/, "$1–$2").replace(/(\d{3})(\d{3})$/, "$1–$2");
-  return { id, name: s.en, era: ascii(s.i18n.en.era).replace(/(\d{4})(\d{4}|\d{2}s)/, "$1–$2"), artist: ascii(w.artist).replace(/^[·\s]+/, "") || "Unknown artist", title: ascii(w.en), year, coll, lic, page };
+  return { artist: ascii(w.artist).replace(/^[·\s]+/, "") || "Unknown artist", title: ascii(w.en), year, coll, lic, page: w.page };
 }
 
-// <figure data-original> with a caption that links the source; cls styles the frame only.
-function figure(id, { cls = "", eager = false, sizes = "(max-width: 700px) 90vw, 40vw", short = false } = {}) {
+// <figure data-original>：图注链接到出处。cls 只管画框；pin 是给 <picture> 的进场动画（figure 本身常是滚动镜头，不能再挂一个动画）。
+function figure(id, { cls = "", eager = false, sizes = "(max-width: 700px) 90vw, 40vw", short = false, pin = "" } = {}) {
   const w = work(id);
   const cap = short
     ? `${esc(w.artist)}, <i>${esc(w.title)}</i>, ${esc(w.year)} · <a href="${esc(w.page)}">${esc(w.coll)}, ${esc(w.lic)}</a>`
     : `${esc(w.artist)}, <i>${esc(w.title)}</i>, ${esc(w.year)}. <a href="${esc(w.page)}">${esc(w.coll)}</a>, ${esc(w.lic)}.`;
-  return `<figure data-original class="${cls}"><picture><source type="image/webp" srcset="/art/${id}.800.webp"><img src="/art/${id}.jpg" alt="${esc(w.title)} by ${esc(w.artist)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></picture><figcaption>${cap}</figcaption></figure>`;
+  return `<figure data-original class="${cls}"><picture${pin ? ` ${pin}` : ""}><source type="image/webp" srcset="/art/${id}.800.webp"><img src="/art/${id}.jpg" alt="${esc(w.title)} by ${esc(w.artist)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></picture><figcaption>${cap}</figcaption></figure>`;
 }
 
-const structures = () => schools.filter((s) => s.roles.includes("structure")).map((s) => s.id);
-const surfaces = () => schools.filter((s) => s.roles.includes("surface")).map((s) => s.id);
-const nameOf = (id) => by[id].en;
-const essence = (id) => ascii(by[id].i18n.en.essence);
-const eraOf = (id) => ascii(by[id].i18n.en.era).replace(/(\d{4})(\d{4}|\d{2}s)/, "$1–$2").replace(/(\d{2}th)(\d{2}th)/, "$1–$2");
+// 进场动画：in(名字, 延迟毫秒, 时长毫秒) 生成 data-in 属性，动画名见 page() 里的 @keyframes in-*
+const inn = (name, d = 0, dur = 900) => `data-in style="--in:in-${name};--d:${d}ms;--dur:${dur}ms"`;
 
-const chips = (ids, role, pressed) => ids.map((id) => `<button type="button" class="chip" data-role="${role}" data-id="${id}" aria-pressed="${id === pressed}">${esc(nameOf(id))}</button>`).join("");
+const pills = (items, role, pressed) => items.map((t, i) => `<button type="button" class="chip" data-role="${role}" aria-pressed="${i === pressed}">${esc(t)}</button>`).join("");
+const picked = (...groups) => groups.map(([items, i]) => items[i]).join(" · ");
+const lot = (id, [h, era, ess]) => `<article class="card" data-reveal>${figure(id, { cls: "thumb", short: true, sizes: "(max-width: 700px) 45vw, 22vw" })}<h3>${esc(h)}</h3><p class="era">${esc(era)}</p><p class="ess">${esc(ess)}</p></article>`;
+const nav = (t) => `<header class="top"><a class="logo" href="#top">${esc(t.brand)} <span>${esc(t.sub)}</span></a><nav aria-label="${esc(t.navLabel)}">${t.nav.map(([href, label]) => `<a href="#${href}">${esc(label)}</a>`).join("")}</nav></header>`;
 
-const INSTALL = "npx skills add tokensflow/tasteux";
+const COMMON = {
+  zh: { navLabel: "主导航", replay: "播放动效", why: "你的设备开了“减弱动态效果”，页面先停在定格画面。", openMix: "在工作台打开这组", other: "English", note: (s, f) => `这是 tasteux Style Mix 的样板页：${s}当骨架，${f}当表皮，按固定规则混出来。店名和内容都是虚构的。` },
+  en: { navLabel: "Main", replay: "Play motion", why: "Your device has Reduce Motion on, so the page rests on its final frame.", openMix: "Open this pair in the mixer", other: "中文", note: (s, f) => `A tasteux Style Mix sample: ${s} as the structure, ${f} as the surface, mixed by fixed rules. The business and its content are fictional.` },
+};
+const footer = (v, t, lang) => {
+  const C = COMMON[lang];
+  const home = lang === "en" ? "/en/" : "/";
+  const other = lang === "en" ? `/showcase/${v.slug}/` : `/en/showcase/${v.slug}/`;
+  return `<footer><p>${esc(C.note(t.sName, t.fName))}</p><p><a href="${home}#mix=${v.pair}">${C.openMix}</a> · <a href="${other}" hreflang="${lang === "en" ? "zh-CN" : "en"}">${C.other}</a></p></footer>`;
+};
 
-const fonts = (q) => `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?${q}&display=swap">`;
-
-// Shared behaviour: chip picking, the pair readout, copy button, and scroll reveals.
+// 共用行为：选项按钮（同一 data-role 单选）、[data-out] 实时汇总已选项、复制按钮、滚动镜头的 JS 后备、进场动画重播。
 const SCRIPT = `<script>
 (() => {
-  const pick = { s: null, f: null };
-  const out = document.querySelector("[data-pair]");
-  document.querySelectorAll(".chip").forEach((b) => {
-    if (b.getAttribute("aria-pressed") === "true") pick[b.dataset.role] = b.textContent;
-    b.addEventListener("click", () => {
-      document.querySelectorAll('.chip[data-role="' + b.dataset.role + '"]').forEach((o) => o.setAttribute("aria-pressed", o === b));
-      pick[b.dataset.role] = b.textContent;
-      if (out) out.textContent = (pick.s || "Structure") + " × " + (pick.f || "Surface");
-    });
-  });
-  if (out) out.textContent = (pick.s || "Structure") + " × " + (pick.f || "Surface");
-  document.querySelectorAll("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
-    try { await navigator.clipboard.writeText(b.dataset.copy); } catch {}
-    const t = b.textContent; b.textContent = "Copied"; setTimeout(() => (b.textContent = t), 1400);
+  const out = document.querySelector("[data-out]");
+  const sum = () => { if (out) out.textContent = [...document.querySelectorAll('.chip[aria-pressed="true"]')].map((b) => b.textContent).join(" · "); };
+  document.querySelectorAll(".chip").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll('.chip[data-role="' + b.dataset.role + '"]').forEach((o) => o.setAttribute("aria-pressed", o === b));
+    sum();
   }));
+  const root = document.documentElement;
+  document.querySelector("[data-replay]")?.addEventListener("click", () => { root.classList.add("force"); root.classList.remove("intro"); void root.offsetWidth; root.classList.add("intro"); scrollTo({ top: 0, behavior: "instant" }); });
   // Scroll camera fallback: without CSS scroll-driven animations, pause each animation and seek it with --cp (0..1).
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!reduce && !CSS.supports("animation-timeline: view()")) {
-    document.documentElement.classList.add("cam-js");
+    root.classList.add("cam-js");
     const hs = [...document.querySelectorAll(".cam-h")], vs = [...document.querySelectorAll("[data-reveal]")];
     let tops = [], hts = [];
     const measure = () => { tops = vs.map((e) => { let y = 0; for (let n = e; n; n = n.offsetParent) y += n.offsetTop; return y; }); hts = vs.map((e) => e.classList.contains("cam-tall") ? 0.6 * innerHeight : 0.45 * (innerHeight + e.offsetHeight)); };
@@ -75,21 +73,23 @@ const SCRIPT = `<script>
     addEventListener("scroll", () => { if (!q) { q = true; requestAnimationFrame(tick); } }, { passive: true });
     addEventListener("resize", () => { measure(); tick(); });
   }
-  addEventListener("scroll", () => document.documentElement.style.setProperty("--sy", Math.min(scrollY, 1600)), { passive: true });
+  addEventListener("scroll", () => root.style.setProperty("--sy", Math.min(scrollY, 1600)), { passive: true });
 })();
 </script>`;
 
-const page = ({ title, fontsQ, css, body, texture, level }) => `<!doctype html>
-<html lang="en">
+const page = ({ v, t, lang, body }) => `<!doctype html>
+<html lang="${lang === "en" ? "en" : "zh-CN"}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>${esc(title)} · tasteux Style Mix preview</title>
-${fonts(fontsQ)}
+<title>${esc(t.title)} · tasteux Style Mix</title>
+<script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("intro");</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?${v.fontsQ}&display=swap">
 <link rel="stylesheet" href="/skill/references/textures.css">
 <style>
-${css}
+${v.css}
+${lang === "en" ? "" : v.zhCss ?? ""}
 /* Scroll camera timelines: .cam-h runs over the first 110vh of page scroll; [data-reveal] runs on its own view
    from entering the viewport until 90% of it is in view (.cam-tall: 60vh of scroll), then holds still. Each version only sets animation-name. */
 @media (prefers-reduced-motion: no-preference) {
@@ -101,22 +101,38 @@ ${css}
   }
   .cam-js .cam-h, .cam-js [data-reveal] { animation-duration: 1s; animation-delay: calc(var(--cp, 0) * -1s); animation-play-state: paused; }
 }
+/* Entrance: plays once on load (html.intro), independent of scroll. Keyframes only set "from", so without .intro every element sits on its final frame. */
+:where(span[data-in]) { display: inline-block; } :where(picture[data-in]) { display: block; }
+.layer { position: absolute; inset: 0; pointer-events: none; }
+html.intro [data-in] { animation: var(--in) var(--dur, 900ms) var(--d, 0ms) cubic-bezier(0.16, 1, 0.3, 1) both; }
+@keyframes in-fade { from { opacity: 0; } }
+@keyframes in-up { from { transform: translateY(48px); opacity: 0; } }
+@keyframes in-left { from { transform: translateX(-38vw); opacity: 0; } }
+@keyframes in-skew { from { transform: translateX(-60vw) skewX(-28deg); opacity: 0; } 70% { transform: translateX(2vw) skewX(6deg); opacity: 1; } }
+@keyframes in-sweep { from { transform: translate(-70vw, 50vh); } }
+@keyframes in-zoom { from { transform: scale(1.35); opacity: 0; filter: brightness(0.15); } }
+@keyframes in-burst { from { transform: scale(0.1) rotate(-40deg); opacity: 0; } }
+@keyframes in-slap { from { transform: scale(2.4) rotate(-20deg); opacity: 0; } 60% { transform: scale(0.94) rotate(3deg); opacity: 1; } }
+@keyframes in-drop { from { transform: translateY(-70vh) rotate(-28deg); } 70% { transform: translateY(2vh) rotate(3deg); } }
+@keyframes in-spin { from { transform: scale(2.6) rotate(-240deg); opacity: 0; } }
+@keyframes in-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes in-shatter { from { transform: scale(1.5) rotate(-24deg); opacity: 0; } }
+@keyframes in-swing { from { transform: translate(18vw, -10vh) rotate(16deg); opacity: 0; } }
+.replay { position: fixed; z-index: 50; right: 16px; bottom: 16px; display: none; max-width: 320px; gap: 10px; align-items: center; padding: 10px 12px; background: var(--bg); color: var(--ink); border: 1px solid var(--line); font-size: 13px; line-height: 1.5; }
+.replay p { margin: 0; } .replay button { flex: none; min-height: 40px; padding: 0 14px; border: 1px solid currentColor; background: var(--ink); color: var(--bg); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .replay { display: flex; } }
+footer p { margin: 0 0 8px; } footer a { display: inline-flex; align-items: center; min-height: 32px; }
 </style>
 </head>
 <body>
-<div class="texture" data-texture="${texture}" aria-hidden="true"></div>
+<div class="texture" data-texture="${v.texture}" aria-hidden="true"></div>
 ${body}
+${footer(v, t, lang)}
+<div class="replay" lang="${lang === "en" ? "en" : "zh-CN"}"><p>${COMMON[lang].why}</p><button type="button" data-replay>${COMMON[lang].replay}</button></div>
 ${SCRIPT}
 </body>
 </html>
 `;
-
-const MIXER = "/en/#mixer";
-const H1 = ["Two art movements,", "one web design system."];
-const LEDE = "One movement sets the structure—layout, type, and motion. The other sets the surface—color, texture, and motifs. Fixed rules, no averaging: the same pairing produces the same system every time.";
-const nav = (cls = "") => `<header class="top ${cls}"><a class="logo" href="#top">tasteux <span>Style Mix</span></a><nav aria-label="Main"><a href="#mix">Mix</a><a href="#catalog">Catalog</a><a href="#install">Install</a></nav></header>`;
-const install = (btn = "Copy") => `<div class="install" id="install"><code>${esc(INSTALL)}</code><button type="button" class="copy" data-copy="${esc(INSTALL)}">${btn}</button></div>`;
-const card = (id, extra = "") => `<article class="card" data-reveal ${extra}>${figure(id, { cls: "thumb", short: true, sizes: "(max-width: 700px) 80vw, 22vw" })}<h3>${esc(nameOf(id))}</h3><p class="era">${esc(eraOf(id))}</p><p class="ess">${esc(essence(id))}</p></article>`;
 
 const BASE = `
 *,*::before,*::after{box-sizing:border-box}
@@ -132,12 +148,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .chip{min-height:36px}
 .top nav a,.logo{display:inline-flex;align-items:center;justify-content:center;min-height:36px;min-width:32px}
-@media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}[data-reveal]{transform:none!important}}
+@media (prefers-reduced-motion: reduce){html:not(.force) *,html:not(.force) *::before,html:not(.force) *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}html:not(.force) [data-reveal]{transform:none!important}}
 `;
 
-// ───────────────────────── V1 Suprematism × Baroque
+// ───────────────────────── V1 Suprematism × Baroque：夜间拍卖行
 const v1 = {
-  slug: "v1", title: "Suprematism × Baroque", texture: "vignette",
+  slug: "v1", pair: "suprematism+baroque", texture: "vignette",
   fontsQ: "family=Unbounded:wght@700&family=PT+Sans:wght@400;700",
   css: `
 :root{--bg:oklch(0.16 0.015 50);--surface:oklch(0.22 0.025 45);--ink:oklch(0.92 0.03 80);--muted:oklch(0.74 0.04 75);--line:oklch(0.62 0.1 75);--accent:oklch(0.45 0.15 25);--on-accent:oklch(0.95 0.02 80);--accent2:oklch(0.72 0.12 78);--accent3:oklch(0.68 0.07 50);--tex-level:.3;--ease:cubic-bezier(0.16,1,0.3,1)}
@@ -210,36 +226,72 @@ footer{padding:6vh 6vw;color:var(--muted);font-size:14px}
  .step{grid-template-columns:1fr;gap:4px}.step:nth-of-type(n){margin-left:0}.num{font-size:52px}
  .card{grid-template-columns:1fr;gap:16px}.card:nth-child(n){margin-left:0}.card:nth-child(even){margin-left:10vw}
 }`,
-  body: () => `${nav()}
+  zhCss: `h1{font-size:clamp(40px,6vw,96px);line-height:1.08}.cta{font-family:"PT Sans",sans-serif;font-size:17px}`,
+  t: {
+    zh: {
+      title: "夜拍行 NOCTURNE · 第 27 场夜间拍卖", brand: "NOCTURNE", sub: "夜拍行", sName: "至上主义", fName: "巴洛克",
+      nav: [["lots", "拍品"], ["view", "预展"], ["view", "竞投"]],
+      kicker: "第 27 场夜间拍卖 · 12 月 14 日 20:00 · 上海", h1: ["暗处的光，", "今晚落槌。"],
+      lede: "本季夜拍共 42 件拍品，从伦勃朗工作室的肖像到 18 世纪的洛可可小品。预展三晚，只点烛光。",
+      cta: "预约预展", lotLine: "LOT 07 · 估价 ¥1,800,000–2,400,000",
+      benchH: "预展与竞投", benchSub: "预展免费，需提前预约；可以现场举牌、电话委托或网络竞投。",
+      s1: ["选一个预展时段", "12 月 11–13 日 · 每晚两场"], slots: ["11 日 18:00", "11 日 20:30", "12 日 18:00", "12 日 20:30", "13 日 18:00", "13 日 20:30"],
+      s2: ["选竞投方式", "登记后领取号牌"], ways: ["现场举牌", "电话委托", "网络竞投"], submit: "提交预约 →",
+      catSmall: "本场精选", catH: "四件拍品",
+      lots: [
+        ["baroque", ["LOT 07 · 戴金链的老人", "估价 ¥1,800,000–2,400,000", "伦勃朗，1631 年。光从左上方落下，把金链从黑袍里挑出来。"]],
+        ["rococo", ["LOT 12 · 葡萄熟了吗？", "估价 ¥900,000–1,200,000", "布歇，1747 年。洛可可的粉彩田园，配原装描金画框。"]],
+        ["suprematism", ["LOT 19 · 至上主义构图", "估价 ¥3,000,000–4,500,000", "马列维奇，1916 年。几块纯色斜放在白底上，本场唯一的现代作品。"]],
+        ["constructivism", ["LOT 23 · 红楔", "估价 ¥600,000–800,000", "利西茨基，1919 年。宣传海报原版印刷，红色三角楔进白圆。"]],
+      ],
+    },
+    en: {
+      title: "NOCTURNE · Evening Sale No. 27", brand: "NOCTURNE", sub: "Evening sales", sName: "Suprematism", fName: "Baroque",
+      nav: [["lots", "Lots"], ["view", "Viewing"], ["view", "Bidding"]],
+      kicker: "Evening Sale No. 27 · 14 December, 8 pm · Shanghai", h1: ["Light from the dark,", "under the hammer."],
+      lede: "Forty-two lots this season, from a portrait out of Rembrandt's studio to small Rococo pastorals. Three evenings of viewing, by candlelight only.",
+      cta: "Book a viewing", lotLine: "LOT 07 · Estimate ¥1,800,000–2,400,000",
+      benchH: "Viewing & bidding", benchSub: "Viewing is free with a booking. Bid in the room, by phone, or online.",
+      s1: ["Pick a viewing slot", "11–13 December · two sessions a night"], slots: ["11th 6 pm", "11th 8:30 pm", "12th 6 pm", "12th 8:30 pm", "13th 6 pm", "13th 8:30 pm"],
+      s2: ["Choose how to bid", "Collect a paddle after registering"], ways: ["In the room", "By phone", "Online"], submit: "Send booking →",
+      catSmall: "Highlights", catH: "Four lots",
+      lots: [
+        ["baroque", ["LOT 07 · Old Man with a Gold Chain", "Estimate ¥1,800,000–2,400,000", "Rembrandt, 1631. Light falls from the upper left and lifts the chain out of the black robe."]],
+        ["rococo", ["LOT 12 · Are They Thinking about the Grape?", "Estimate ¥900,000–1,200,000", "Boucher, 1747. A pastel pastoral in its original gilt frame."]],
+        ["suprematism", ["LOT 19 · Suprematist Composition", "Estimate ¥3,000,000–4,500,000", "Malevich, 1916. Flat colour planes tilted on white; the only modern work in the sale."]],
+        ["constructivism", ["LOT 23 · The Red Wedge", "Estimate ¥600,000–800,000", "Lissitzky, 1919. An original printing of the poster: a red wedge driving into a white circle."]],
+      ],
+    },
+  },
+  body: (t) => `${nav(t)}
 <main id="top">
 <section class="stage" aria-labelledby="h">
- <div class="slab cam-h" aria-hidden="true"></div><div class="bar b1" aria-hidden="true"></div><div class="bar b2" aria-hidden="true"></div><div class="bar b3" aria-hidden="true"></div><div class="sq" aria-hidden="true"></div>
+ <div class="layer" aria-hidden="true" ${inn("sweep", 0, 1200)}><div class="slab cam-h"></div><div class="bar b1"></div><div class="bar b2"></div><div class="bar b3"></div><div class="sq"></div></div>
  <div class="copy-col cam-h">
-  <p class="kicker">Web design style &amp; AI prompt generator</p>
-  <h1 id="h"><span>${H1[0]}</span><span>${H1[1]}</span></h1>
-  <p class="lede">${LEDE}</p>
-  <a class="cta" href="#mix">Mix your own style <svg class="icon" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4.5 4.5l7 7M11.5 6v5.5H6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
-  ${install()}
+  <p class="kicker" ${inn("fade", 300)}>${esc(t.kicker)}</p>
+  <h1 id="h"><span ${inn("skew", 500)}>${esc(t.h1[0])}</span><span ${inn("skew", 700)}>${esc(t.h1[1])}</span></h1>
+  <div ${inn("up", 1100)}><p class="lede">${esc(t.lede)}</p>
+  <a class="cta" href="#view">${esc(t.cta)} <svg class="icon" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true" focusable="false"><path d="M4.5 4.5l7 7M11.5 6v5.5H6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg></a>
+  <div class="install"><code>${esc(t.lotLine)}</code></div></div>
  </div>
- ${figure("baroque", { cls: "hero-art cam-h", eager: true })}
+ ${figure("baroque", { cls: "hero-art cam-h", eager: true, pin: inn("zoom", 600, 1600) })}
 </section>
-<section class="bench" id="mix" aria-labelledby="mh">
- <h2 id="mh">The workbench</h2><p class="sub">Structure governs layout, type, and motion; surface governs color, texture, and imagery.</p>
- <div class="step" data-reveal><span class="num" aria-hidden="true">1</span><div><h3>Pick a structure</h3><p>layout · type · motion</p><div class="chips">${chips(structures(), "s", "suprematism")}</div></div></div>
- <div class="step" data-reveal><span class="num" aria-hidden="true">2</span><div><h3>Pick a surface</h3><p>color · texture · imagery</p><div class="chips">${chips(surfaces(), "f", "baroque")}</div></div></div>
- <div class="step" data-reveal><span class="num" aria-hidden="true">3</span><div><p class="readout" data-pair></p><a class="link2" href="${MIXER}">Open the full mixer →</a></div></div>
+<section class="bench" id="view" aria-labelledby="mh">
+ <h2 id="mh">${esc(t.benchH)}</h2><p class="sub">${esc(t.benchSub)}</p>
+ <div class="step" data-reveal><span class="num" aria-hidden="true">1</span><div><h3>${esc(t.s1[0])}</h3><p>${esc(t.s1[1])}</p><div class="chips">${pills(t.slots, "slot", 1)}</div></div></div>
+ <div class="step" data-reveal><span class="num" aria-hidden="true">2</span><div><h3>${esc(t.s2[0])}</h3><p>${esc(t.s2[1])}</p><div class="chips">${pills(t.ways, "way", 0)}</div></div></div>
+ <div class="step" data-reveal><span class="num" aria-hidden="true">3</span><div><p class="readout" data-out>${esc(picked([t.slots, 1], [t.ways, 0]))}</p><a class="link2" href="#view">${esc(t.submit)}</a></div></div>
 </section>
-<section class="cat" id="catalog" aria-labelledby="ch">
- <h2 id="ch"><small>Catalog</small>24 art movements</h2>
- <div class="cards">${["suprematism", "baroque", "constructivism", "expressionism"].map((id) => card(id)).join("")}</div>
+<section class="cat" id="lots" aria-labelledby="ch">
+ <h2 id="ch"><small>${esc(t.catSmall)}</small>${esc(t.catH)}</h2>
+ <div class="cards">${t.lots.map(([id, c]) => lot(id, c)).join("")}</div>
 </section>
-</main>
-<footer>tasteux Style Mix — preview v1 · Suprematism × Baroque</footer>`,
+</main>`,
 };
 
-// ───────────────────────── V2 Futurism × Expressionism
+// ───────────────────────── V2 Futurism × Expressionism：音乐节
 const v2 = {
-  slug: "v2", title: "Futurism × Expressionism", texture: "gouge",
+  slug: "v2", pair: "futurism+expressionism", texture: "gouge",
   fontsQ: "family=Saira+Extra+Condensed:wght@800&family=Saira:wght@400;600",
   css: `
 :root{--bg:oklch(0.92 0.04 95);--surface:oklch(0.85 0.08 120);--ink:oklch(0.17 0.02 300);--muted:oklch(0.38 0.05 300);--line:oklch(0.17 0.02 300);--accent:oklch(0.5 0.2 25);--on-accent:oklch(0.98 0.01 95);--accent2:oklch(0.45 0.15 290);--accent3:oklch(0.7 0.16 60);--tex-level:.5;--ease:cubic-bezier(0.2,0.9,0.1,1)}
@@ -324,41 +376,75 @@ footer{padding:4vh 4vw;font-weight:600;font-size:14px}
  .cards{grid-template-columns:1fr 1fr;gap:28px 14px}.card:nth-child(n){margin-top:0}.card:nth-child(even){margin-top:40px}
  .card h3,.card:nth-child(n) h3{font-size:30px}.ess{display:none}
 }`,
-  body: () => {
-    const rays = Array.from({ length: 22 }, (_, i) => { const y = i * 15; return `<line x1="1440" y1="440" x2="0" y2="${y}"/>`; }).join("");
-    const row = (t) => `<span class="row cam-h">${t}<span class="ghost g1 cam-h" aria-hidden="true">${t}</span><span class="ghost g2 cam-h" aria-hidden="true">${t}</span><span class="ghost g3 cam-h" aria-hidden="true">${t}</span></span>`;
-    return `${nav()}
+  zhCss: `h1{font-size:clamp(56px,8.4vw,136px);line-height:.98}.step h3{font-size:30px}`,
+  t: {
+    zh: {
+      title: "VELOCITÀ 音速节 2027", brand: "VELOCITÀ", sub: "音速节 2027", sName: "未来主义", fName: "表现主义",
+      nav: [["lineup", "阵容"], ["tickets", "票务"], ["tickets", "交通"]],
+      rows: ["三天，四十支乐队，", "一路不刹车。"],
+      lede: "2027 年 7 月 9–11 日，江边旧船厂。四个舞台从中午响到凌晨，<b>早鸟票</b>本周五截止。",
+      cta: "买票 →", cta2: "看阵容", info: "7.9 — 7.11 · 旧船厂 · 4 个舞台",
+      benchH: "票务", benchSub: "选日子和票档，价格当场算好。",
+      s1: "选日子", days: ["周五 7.9", "周六 7.10", "周日 7.11", "三日通票"], s2: "选票档", tiers: ["早鸟 ¥480", "普通 ¥680", "前排 ¥1,280"], pay: "去付款 →",
+      catSmall: "首发阵容", catH: "四组头牌",
+      lots: [
+        ["futurism", ["骑车人", "周五 · 主舞台 22:00", "米兰来的四人噪音摇滚，鼓点快到看不清。"]],
+        ["expressionism", ["柏林街角", "周六 · 主舞台 23:00", "冷浪潮加铜管，灯光只用紫和红。"]],
+        ["cubism", ["早餐俱乐部", "周日 · 二号台 18:30", "把爵士切成碎片再拼回去。"]],
+        ["constructivism", ["红楔", "周日 · 船坞 21:00", "电子收尾场。"]],
+      ],
+    },
+    en: {
+      title: "VELOCITÀ Festival 2027", brand: "VELOCITÀ", sub: "Festival 2027", sName: "Futurism", fName: "Expressionism",
+      nav: [["lineup", "Lineup"], ["tickets", "Tickets"], ["tickets", "Travel"]],
+      rows: ["Forty bands,", "no brakes."],
+      lede: "9–11 July 2027 at the old riverside shipyard. Four stages from noon to past midnight. <b>Early-bird tickets</b> close this Friday.",
+      cta: "Get tickets →", cta2: "See the lineup", info: "9 — 11 JULY · THE SHIPYARD · 4 STAGES",
+      benchH: "Tickets", benchSub: "Pick your days and tier; the price adds up as you go.",
+      s1: "Pick your days", days: ["Fri 9 July", "Sat 10 July", "Sun 11 July", "3-day pass"], s2: "Pick a tier", tiers: ["Early bird ¥480", "Standard ¥680", "Front pit ¥1,280"], pay: "Checkout →",
+      catSmall: "First wave", catH: "Four headliners",
+      lots: [
+        ["futurism", ["The Cyclists", "Fri · Main stage 10 pm", "Four-piece noise rock from Milan; the drums go faster than you can see."]],
+        ["expressionism", ["Berlin Corner", "Sat · Main stage 11 pm", "Cold wave with brass, lit only in violet and red."]],
+        ["cubism", ["Breakfast Club", "Sun · Stage 2, 6:30 pm", "Jazz cut into pieces and glued back together."]],
+        ["constructivism", ["Red Wedge", "Sun · The Dock, 9 pm", "The electronic closer."]],
+      ],
+    },
+  },
+  body: (t) => {
+    const rays = Array.from({ length: 22 }, (_, i) => `<line x1="1440" y1="440" x2="0" y2="${i * 15}"/>`).join("");
+    const row = (s) => `<span class="row cam-h">${esc(s)}<span class="ghost g1 cam-h" aria-hidden="true">${esc(s)}</span><span class="ghost g2 cam-h" aria-hidden="true">${esc(s)}</span><span class="ghost g3 cam-h" aria-hidden="true">${esc(s)}</span></span>`;
+    return `${nav(t)}
 <main id="top">
 <section class="hero" aria-labelledby="h">
- <svg class="rays cam-h" viewBox="0 0 1440 1000" preserveAspectRatio="none" aria-hidden="true">${rays}</svg>
- <h1 id="h">${row("Two art movements,")}${row("one design system.")}</h1>
+ <div class="layer" aria-hidden="true" style="transform-origin:100% 44%" ${inn("burst", 0, 1400)}><svg class="rays cam-h" viewBox="0 0 1440 1000" preserveAspectRatio="none">${rays}</svg></div>
+ <h1 id="h" ${inn("skew", 300, 1000)}>${row(t.rows[0])}${row(t.rows[1])}</h1>
  <div class="below cam-h">
-  <div><p class="lede">One movement sets the <b>structure</b>—layout, type, and motion. The other sets the <b>surface</b>—color, texture, and motifs. Fixed rules, no averaging: the same pairing produces the same system every time.</p>
-  <div class="btns"><a class="cta" href="#mix"><span>Mix your own style →</span></a><a class="cta2" href="#catalog"><span>See 24 movements</span></a></div>
-  ${install()}</div>
-  ${figure("expressionism", { cls: "hero-art", eager: true })}
+  <div ${inn("up", 1000)}><p class="lede">${t.lede}</p>
+  <div class="btns"><a class="cta" href="#tickets"><span>${esc(t.cta)}</span></a><a class="cta2" href="#lineup"><span>${esc(t.cta2)}</span></a></div>
+  <div class="install"><code>${esc(t.info)}</code></div></div>
+  ${figure("expressionism", { cls: "hero-art", eager: true, pin: inn("left", 700, 1000) })}
  </div>
 </section>
-<section class="slant" id="mix" aria-labelledby="mh">
- <h2 id="mh">The workbench</h2><p class="sub">Structure governs layout, type, and motion. Surface governs color, texture, and imagery.</p>
+<section class="slant" id="tickets" aria-labelledby="mh">
+ <h2 id="mh">${esc(t.benchH)}</h2><p class="sub">${esc(t.benchSub)}</p>
  <div class="steps">
-  <div class="step" data-reveal><span class="num" aria-hidden="true">01</span><h3>Pick a structure</h3><div class="chips">${chips(structures(), "s", "futurism")}</div></div>
-  <div class="step" data-reveal><span class="num" aria-hidden="true">02</span><h3>Pick a surface</h3><div class="chips">${chips(surfaces(), "f", "expressionism")}</div></div>
-  <div class="step" data-reveal><span class="num" aria-hidden="true">03</span><p class="readout" data-pair></p><a class="cta2" href="${MIXER}"><span>Open the mixer →</span></a></div>
+  <div class="step" data-reveal><span class="num" aria-hidden="true">01</span><h3>${esc(t.s1)}</h3><div class="chips">${pills(t.days, "day", 3)}</div></div>
+  <div class="step" data-reveal><span class="num" aria-hidden="true">02</span><h3>${esc(t.s2)}</h3><div class="chips">${pills(t.tiers, "tier", 0)}</div></div>
+  <div class="step" data-reveal><span class="num" aria-hidden="true">03</span><p class="readout" data-out>${esc(picked([t.days, 3], [t.tiers, 0]))}</p><a class="cta2" href="#tickets"><span>${esc(t.pay)}</span></a></div>
  </div>
 </section>
-<section class="cat" id="catalog" aria-labelledby="ch">
- <h2 id="ch"><small>Catalog</small>24 art movements</h2>
- <div class="cards">${["futurism", "expressionism", "cubism", "constructivism"].map((id) => card(id)).join("")}</div>
+<section class="cat" id="lineup" aria-labelledby="ch">
+ <h2 id="ch"><small>${esc(t.catSmall)}</small>${esc(t.catH)}</h2>
+ <div class="cards">${t.lots.map(([id, c]) => lot(id, c)).join("")}</div>
 </section>
-</main>
-<footer>tasteux Style Mix — preview v2 · Futurism × Expressionism</footer>`;
+</main>`;
   },
 };
 
-// ───────────────────────── V3 Dada × Pop
+// ───────────────────────── V3 Dada × Pop：拼贴杂志
 const v3 = {
-  slug: "v3", title: "Dada × Pop Art", texture: "halftone",
+  slug: "v3", pair: "dada+pop", texture: "halftone",
   fontsQ: "family=Alfa+Slab+One&family=Courier+Prime:ital,wght@0,400;0,700;1,400",
   css: `
 :root{--bg:oklch(0.98 0.01 95);--surface:oklch(0.92 0.12 100);--ink:oklch(0.15 0 0);--muted:oklch(0.35 0 0);--line:oklch(0.15 0 0);--accent:oklch(0.56 0.23 27);--on-accent:oklch(0.99 0 0);--accent2:oklch(0.9 0.18 100);--accent3:oklch(0.55 0.16 240);--tex-level:.6;--jolt:120ms steps(2)}
@@ -373,7 +459,7 @@ body{font:400 17px/1.5 "Courier Prime",monospace}
 .top nav a:hover{transform:rotate(-4deg);background:var(--accent2)}
 .hero{position:relative;padding:7vh 4vw 12vh;overflow:clip;min-height:88vh}
 h1{margin:0;max-width:64vw;line-height:1.05;font-weight:400;font-family:"Alfa Slab One",serif}
-h1 .w{display:inline-block;border:1px solid var(--line);box-shadow:2px 2px 0 var(--ink);padding:.02em .18em;margin:.06em .04em;vertical-align:middle}
+h1 .wc{display:inline-block}h1 .w{display:inline-block;border:1px solid var(--line);box-shadow:2px 2px 0 var(--ink);padding:.02em .18em;margin:.06em .04em;vertical-align:middle}
 .w1{font:400 clamp(52px,8.4vw,128px)/1 "Alfa Slab One";background:var(--accent2);transform:rotate(-3deg)}
 .w2{font:700 clamp(28px,3.6vw,54px)/1 "Courier Prime";background:var(--bg);transform:rotate(2deg)}
 .w3{font:400 clamp(48px,7.6vw,116px)/1 "Alfa Slab One";background:var(--accent);color:var(--on-accent);transform:rotate(-1deg)}
@@ -410,7 +496,7 @@ h1 .w{display:inline-block;border:1px solid var(--line);box-shadow:2px 2px 0 var
 .scrap h3{font-size:22px;margin:0 0 12px}.scrap h3 b{font:700 13px "Courier Prime";display:block;color:var(--accent);letter-spacing:.2em}
 .form .scrap:nth-child(3) h3 b{color:var(--accent2)}
 @media (prefers-reduced-motion: no-preference){
- h1 .w.cam-h:nth-child(odd){animation-name:v3-off-l}h1 .w.cam-h:nth-child(even){animation-name:v3-off-r}
+ h1 .wc.cam-h:nth-child(odd){animation-name:v3-off-l}h1 .wc.cam-h:nth-child(even){animation-name:v3-off-r}
  .hero-art.cam-h{animation-name:v3-art}.stamp.cam-h{animation-name:v3-stamp}
  body .scrap[data-reveal]{animation-name:v3-slap;animation-timing-function:steps(7,jump-end)}
  body .card[data-reveal]{animation-name:v3-slap-art;animation-timing-function:steps(7,jump-end)}
@@ -447,38 +533,72 @@ footer{padding:4vh 4vw;border-top:1px solid var(--line);font-weight:700}
  .form{grid-template-columns:1fr;gap:28px}.form .scrap:nth-child(n){margin-top:0}
  .cards{grid-template-columns:1fr 1fr;gap:26px 14px}.ess{display:none}
 }`,
-  body: () => `${nav()}
+  zhCss: `.lede::before{content:"剪报 № 01"}`,
+  t: {
+    zh: {
+      title: "MERZ 拼贴季刊 · 第 11 期", brand: "MERZ", sub: "拼贴季刊", sName: "达达", fName: "波普",
+      nav: [["issue", "本期"], ["sub", "订阅"], ["sub", "投稿"]],
+      words: ["第", "11", "期：", "城市", "被", "剪开", "重贴。"],
+      lede: "这一期我们在城市里捡了三百张票根、传单和旧报纸，拼成六十四页。随刊附一张网点印刷的海报。",
+      cta: "订阅一年 ¥168", cta2: "先试读 12 页 →", info: "第 11 期 · 64 页 · ¥48", vert: "剪 · 贴 · 印", serial: "№ 11 / 2026 冬",
+      benchH: "订阅", benchSub: "选期数和寄送方式，跟下一期一起寄出。",
+      s1: "选期数", issues: ["单期", "半年 2 期", "一年 4 期", "两年 8 期"], s2: "寄到哪", ship: ["国内包邮", "港澳台", "海外平邮", "海外快递"], s3: "你的订单", go: "去结账",
+      catSmall: "本期", catH: "目录",
+      lots: [
+        ["dada", ["纸片里的城市", "第 16 页 · 专题", "三百张票根，一张城市地图。"]],
+        ["cubism", ["早餐桌上的报纸", "第 24 页 · 访谈", "格里斯为什么把报纸画进静物。"]],
+        ["de-stijl", ["红黄蓝的地铁图", "第 38 页 · 图解", "蒙德里安会怎么画线路图。"]],
+        ["fauvism", ["给广告上色", "第 52 页 · 随笔", "马蒂斯的帽子和街边的招牌。"]],
+      ],
+    },
+    en: {
+      title: "MERZ Collage Quarterly · Issue 11", brand: "MERZ", sub: "Collage quarterly", sName: "Dada", fName: "Pop Art",
+      nav: [["issue", "Issue"], ["sub", "Subscribe"], ["sub", "Submit"]],
+      words: ["Issue", "11:", "the", "city,", "cut", "&", "re-pasted."],
+      lede: "For this issue we picked up three hundred ticket stubs, flyers and old newspapers around town and pasted them into sixty-four pages. A halftone poster comes folded inside.",
+      cta: "Subscribe ¥168/yr", cta2: "Read 12 pages free →", info: "ISSUE 11 · 64 PP · ¥48", vert: "CUT · PASTE · PRINT", serial: "№ 11 / WINTER 2026",
+      benchH: "Subscribe", benchSub: "Pick how many issues and where they go; we post them with the next one.",
+      s1: "How many issues", issues: ["Single issue", "Half a year · 2", "One year · 4", "Two years · 8"], s2: "Ship to", ship: ["Mainland, free", "HK · Macau · TW", "Overseas, standard", "Overseas, express"], s3: "Your order", go: "Checkout",
+      catSmall: "This issue", catH: "Contents",
+      lots: [
+        ["dada", ["A city in scraps", "p. 16 · Feature", "Three hundred stubs, one map of the city."]],
+        ["cubism", ["Newspaper at breakfast", "p. 24 · Interview", "Why Gris painted the paper into his still lifes."]],
+        ["de-stijl", ["Red, yellow, blue metro", "p. 38 · Diagram", "How Mondrian would draw the line map."]],
+        ["fauvism", ["Colouring the ads", "p. 52 · Essay", "Matisse's hat and the shop signs outside."]],
+      ],
+    },
+  },
+  body: (t) => `${nav(t)}
 <main id="top">
 <section class="hero" aria-labelledby="h">
- <h1 id="h"><span class="cam-h w w1">Two</span> <span class="cam-h w w2">art</span> <span class="cam-h w w3">movements,</span> <span class="cam-h w w4">one</span> <span class="cam-h w w5">web</span> <span class="cam-h w w6">design</span> <span class="cam-h w w7">system.</span></h1>
- <p class="scrap lede">${LEDE}</p>
- <div class="btns"><a class="cta" href="#mix">Mix your own style</a><a class="cta2" href="#catalog">24 movements →</a></div>
- ${install("Copy!")}
- <span class="tape" aria-hidden="true"></span>
- ${figure("dada", { cls: "hero-art cam-h", eager: true, short: true })}
- <svg class="stamp cam-h" viewBox="0 0 150 150" aria-hidden="true"><defs><path id="ring" d="M75 75 m-56 0 a56 56 0 1 1 112 0 a56 56 0 1 1 -112 0"/></defs><circle cx="75" cy="75" r="70"/><circle cx="75" cy="75" r="40"/><text><textPath href="#ring">STYLE MIX · NO AVERAGING · </textPath></text><text class="big" x="75" y="88" text-anchor="middle">×</text></svg>
- <p class="vert" aria-hidden="true">CUT · PASTE · SHIP</p>
- <p class="serial" aria-hidden="true">№ 11 × 24 — 264</p>
+ <h1 id="h">${t.words.map((w, i) => `<span class="cam-h wc"><span class="w w${i + 1}" ${inn("slap", 200 + i * 160, 520)}>${esc(w)}</span></span>`).join(" ")}</h1>
+ <p class="scrap lede" ${inn("up", 1500)}>${esc(t.lede)}</p>
+ <div class="btns" ${inn("slap", 1800, 600)}><a class="cta" href="#sub">${esc(t.cta)}</a><a class="cta2" href="#issue">${esc(t.cta2)}</a></div>
+ <div class="install"><code>${esc(t.info)}</code></div>
+ <span class="tape" aria-hidden="true" ${inn("wipe", 2100, 400)}></span>
+ ${figure("dada", { cls: "hero-art cam-h", eager: true, short: true, pin: inn("drop", 1200, 800) })}
+ <svg class="stamp cam-h" viewBox="0 0 150 150" aria-hidden="true"><g data-in style="--in:in-spin;--d:2300ms;--dur:700ms;transform-origin:75px 75px"><defs><path id="ring" d="M75 75 m-56 0 a56 56 0 1 1 112 0 a56 56 0 1 1 -112 0"/></defs><circle cx="75" cy="75" r="70"/><circle cx="75" cy="75" r="40"/><text><textPath href="#ring">MERZ · CUT · PASTE · PRINT · </textPath></text><text class="big" x="75" y="88" text-anchor="middle">11</text></g></svg>
+ <p class="vert" aria-hidden="true">${esc(t.vert)}</p>
+ <p class="serial" aria-hidden="true">${esc(t.serial)}</p>
 </section>
-<section class="bench" id="mix" aria-labelledby="mh">
- <h2 id="mh">The workbench</h2><p class="sub scrap">Structure governs layout, type, and motion; surface governs color, texture, and imagery.</p>
+<section class="bench" id="sub" aria-labelledby="mh">
+ <h2 id="mh">${esc(t.benchH)}</h2><p class="sub scrap">${esc(t.benchSub)}</p>
  <div class="form">
-  <div class="scrap" data-reveal><h3><b>STEP 1</b>Pick a structure</h3><div class="chips">${chips(structures(), "s", "dada")}</div></div>
-  <div class="scrap" data-reveal><h3><b>STEP 2</b>Pick a surface</h3><div class="chips">${chips(surfaces(), "f", "pop")}</div></div>
-  <div class="scrap" data-reveal><h3><b>STEP 3</b>Your mix</h3><p class="readout" data-pair></p><a class="cta" href="${MIXER}">Open the mixer</a></div>
+  <div class="scrap" data-reveal><h3><b>STEP 1</b>${esc(t.s1)}</h3><div class="chips">${pills(t.issues, "n", 2)}</div></div>
+  <div class="scrap" data-reveal><h3><b>STEP 2</b>${esc(t.s2)}</h3><div class="chips">${pills(t.ship, "ship", 0)}</div></div>
+  <div class="scrap" data-reveal><h3><b>STEP 3</b>${esc(t.s3)}</h3><p class="readout" data-out>${esc(picked([t.issues, 2], [t.ship, 0]))}</p><a class="cta" href="#sub">${esc(t.go)}</a></div>
  </div>
 </section>
-<section class="cat" id="catalog" aria-labelledby="ch">
- <h2 id="ch"><small>Catalog</small>24 art movements</h2>
- <div class="cards">${["dada", "cubism", "de-stijl", "fauvism"].map((id) => card(id)).join("")}</div>
+<section class="cat" id="issue" aria-labelledby="ch">
+ <h2 id="ch"><small>${esc(t.catSmall)}</small>${esc(t.catH)}</h2>
+ <div class="cards">${t.lots.map(([id, c]) => lot(id, c)).join("")}</div>
 </section>
-</main>
-<footer>tasteux Style Mix — preview v3 · Dada × Pop Art</footer>`,
+</main>`,
 };
 
-// ───────────────────────── V4 Cubism × Fauvism
+// ───────────────────────── V4 Cubism × Fauvism：餐厅
 const v4 = {
-  slug: "v4", title: "Cubism × Fauvism", texture: "dapple",
+  slug: "v4", pair: "cubism+fauvism", texture: "dapple",
   fontsQ: "family=Abril+Fatface&family=Libre+Franklin:wght@400;600",
   css: `
 :root{--bg:oklch(0.94 0.05 85);--surface:oklch(0.85 0.1 165);--ink:oklch(0.22 0.06 285);--muted:oklch(0.4 0.08 285);--line:oklch(0.45 0.16 260);--accent:oklch(0.55 0.22 33);--on-accent:oklch(0.98 0.02 85);--accent2:oklch(0.55 0.15 155);--accent3:oklch(0.65 0.22 350);--tex-level:.5;--ease:cubic-bezier(0.16,1,0.3,1)}
@@ -556,44 +676,86 @@ footer{padding:4vh 5vw;border-top:1px solid var(--line);font-size:14px}
  .steps{grid-template-columns:minmax(0,1fr)}.step{border-left:0;border-top:1px solid var(--line);padding:22px 0}.step:nth-child(2){padding:26px 14px;margin:0}
  .cards{grid-template-columns:1fr 1fr;gap:24px 12px}.card:nth-child(even){margin-top:40px}.ess{display:none}.card h3{font-size:24px}
 }`,
-  body: () => `${nav()}
+  zhCss: `h1{font-size:clamp(48px,6.2vw,100px);line-height:1.08}`,
+  t: {
+    zh: {
+      title: "Fauve 野色餐厅 · 十二月菜单", brand: "Fauve", sub: "野色餐厅", sName: "立体主义", fName: "野兽派",
+      nav: [["menu", "菜单"], ["book", "订位"], ["book", "地址"]],
+      h1: "颜色先上桌，味道切成面。",
+      lede: "法国南部小馆，主厨每月照一幅画定菜单。十二月是马蒂斯：朱红甜椒、翠绿香草，再加一点紫甘蓝。周二到周日供应晚餐。",
+      cta: "订今晚的位 →", cta2: "看十二月菜单", info: "静安区富民路 88 号 · 18:00–23:00",
+      benchH: "订位", benchSub: "选日子、人数和座位，几分钟内会收到确认短信。",
+      s1: ["第 1 步 · 日期", "选日子"], days: ["周二", "周三", "周四", "周五", "周六", "周日"],
+      s2: ["第 2 步 · 人数与座位", "几位，坐哪"], people: ["2 位", "4 位", "6 位"], seats: ["吧台", "窗边", "包间"],
+      s3: "第 3 步 · 你的订位", go: "确认订位 →",
+      catSmall: "十二月 · 马蒂斯月", catH: "四道菜",
+      lots: [
+        ["fauvism", ["戴帽子的甜椒塔塔", "前菜 · ¥88", "朱红甜椒切丁，翠绿罗勒油，一圈紫甘蓝粉。"]],
+        ["cubism", ["报纸烤鱼", "主菜 · ¥168", "鳕鱼裹在烘焙纸里烤，切成四块拼回盘中。"]],
+        ["expressionism", ["柏林街头的鸭", "主菜 · ¥198", "紫甘蓝炖鸭腿，酱汁深得发紫。"]],
+        ["futurism", ["骑车人冰淇淋", "甜点 · ¥58", "三种速度融化的意式冰淇淋。"]],
+      ],
+    },
+    en: {
+      title: "Fauve · The December Menu", brand: "Fauve", sub: "Restaurant", sName: "Cubism", fName: "Fauvism",
+      nav: [["menu", "Menu"], ["book", "Book"], ["book", "Find us"]],
+      h1: "Color first, flavor in facets.",
+      lede: "A small southern-French room where the chef builds each month's menu around one painting. December is Matisse: vermilion pepper, emerald herbs, a touch of red cabbage. Dinner Tuesday to Sunday.",
+      cta: "Book tonight →", cta2: "December menu", info: "88 Fumin Rd, Jing'an · 6–11 pm",
+      benchH: "Book a table", benchSub: "Pick a night, party size and seat; a text confirms within minutes.",
+      s1: ["Step 1 · Date", "Pick a night"], days: ["Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+      s2: ["Step 2 · Party & seat", "How many, and where"], people: ["2 guests", "4 guests", "6 guests"], seats: ["Bar", "Window", "Private room"],
+      s3: "Step 3 · Your booking", go: "Confirm →",
+      catSmall: "December · Matisse month", catH: "Four plates",
+      lots: [
+        ["fauvism", ["Pepper tartare in a hat", "Starter · ¥88", "Diced vermilion pepper, emerald basil oil, a ring of red-cabbage dust."]],
+        ["cubism", ["Fish in newspaper", "Main · ¥168", "Cod baked in parchment, cut in four and set back together."]],
+        ["expressionism", ["Duck on a Berlin street", "Main · ¥198", "Duck leg braised with red cabbage in a sauce nearly violet."]],
+        ["futurism", ["The cyclist's gelato", "Dessert · ¥58", "Three gelati that melt at three speeds."]],
+      ],
+    },
+  },
+  body: (t) => `${nav(t)}
 <main id="top">
 <svg class="guides" viewBox="0 0 1440 3600" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="420" x2="1440" y2="300"/><line x1="660" y1="0" x2="760" y2="3600"/><line x1="0" y1="1500" x2="1440" y2="1640"/><line x1="1180" y1="0" x2="1080" y2="3600"/></svg>
 <section class="hero" aria-labelledby="h">
- <div class="cam-h facet f1" aria-hidden="true"></div><div class="cam-h facet f2" aria-hidden="true"></div><div class="cam-h facet f3" aria-hidden="true"></div>
+ <div class="layer" aria-hidden="true" ${inn("shatter", 0, 1300)}><div class="cam-h facet f1"></div></div>
+ <div class="layer" aria-hidden="true" ${inn("swing", 200, 1300)}><div class="cam-h facet f2"></div></div>
+ <div class="layer" aria-hidden="true" ${inn("shatter", 400, 1300)}><div class="cam-h facet f3"></div></div>
  <div class="hero-copy">
-  <h1 id="h">Two art movements, one web design system.<span class="echo cam-h" aria-hidden="true">Two art movements, one web design system.</span></h1>
-  <p class="lede">${LEDE}</p>
-  <div class="btns"><span class="cta-wrap"><a class="cta" href="#mix">Mix your own style →</a></span><a class="cta2" href="#catalog">Browse 24 movements</a></div>
-  ${install()}
+  <h1 id="h"><span ${inn("up", 500, 1000)}>${esc(t.h1)}</span><span class="echo cam-h" aria-hidden="true">${esc(t.h1)}</span></h1>
+  <div ${inn("up", 1000)}><p class="lede">${esc(t.lede)}</p>
+  <div class="btns"><span class="cta-wrap"><a class="cta" href="#book">${esc(t.cta)}</a></span><a class="cta2" href="#menu">${esc(t.cta2)}</a></div>
+  <div class="install"><code>${esc(t.info)}</code></div></div>
  </div>
- ${figure("fauvism", { cls: "hero-art cam-h", eager: true })}
+ ${figure("fauvism", { cls: "hero-art cam-h", eager: true, pin: inn("swing", 800, 1100) })}
 </section>
-<section class="bench" id="mix" aria-labelledby="mh">
- <h2 id="mh">The workbench</h2><p class="sub">Structure governs layout, type, and motion; surface governs color, texture, and imagery.</p>
+<section class="bench" id="book" aria-labelledby="mh">
+ <h2 id="mh">${esc(t.benchH)}</h2><p class="sub">${esc(t.benchSub)}</p>
  <div class="steps">
-  <div class="step" data-reveal><p class="n">Step 1 · layout, type, motion</p><h3>Pick a structure</h3><div class="chips">${chips(structures(), "s", "cubism")}</div></div>
-  <div class="step" data-reveal><p class="n">Step 2 · color, texture, imagery</p><h3>Pick a surface</h3><div class="chips">${chips(surfaces(), "f", "fauvism")}</div></div>
-  <div class="step" data-reveal><p class="n">Step 3 · your system</p><p class="readout" data-pair></p><a class="cta2" href="${MIXER}">Open the mixer →</a></div>
+  <div class="step" data-reveal><p class="n">${esc(t.s1[0])}</p><h3>${esc(t.s1[1])}</h3><div class="chips">${pills(t.days, "day", 3)}</div></div>
+  <div class="step" data-reveal><p class="n">${esc(t.s2[0])}</p><h3>${esc(t.s2[1])}</h3><div class="chips">${pills(t.people, "p", 0)}</div><div class="chips" style="margin-top:10px">${pills(t.seats, "seat", 1)}</div></div>
+  <div class="step" data-reveal><p class="n">${esc(t.s3)}</p><p class="readout" data-out>${esc(picked([t.days, 3], [t.people, 0], [t.seats, 1]))}</p><a class="cta2" href="#book">${esc(t.go)}</a></div>
  </div>
 </section>
-<section class="cat" id="catalog" aria-labelledby="ch">
- <h2 id="ch"><small>Catalog</small>24 art movements</h2>
- <div class="cards">${["cubism", "fauvism", "expressionism", "futurism"].map((id) => card(id)).join("")}</div>
+<section class="cat" id="menu" aria-labelledby="ch">
+ <h2 id="ch"><small>${esc(t.catSmall)}</small>${esc(t.catH)}</h2>
+ <div class="cards">${t.lots.map(([id, c]) => lot(id, c)).join("")}</div>
 </section>
-</main>
-<footer>tasteux Style Mix — preview v4 · Cubism × Fauvism</footer>`,
+</main>`,
 };
 
-
-export const SHOWCASE = [v1, v2, v3, v4].map((v) => ({ slug: v.slug, title: v.title }));
+const SITES = [v1, v2, v3, v4];
+export const SHOWCASE = SITES.map((v) => ({ slug: v.slug, title: v.t.en.title }));
 
 export async function writeShowcase(output, allSchools) {
   schools = allSchools;
   by = Object.fromEntries(schools.map((s) => [s.id, s]));
-  for (const v of [v1, v2, v3, v4]) {
-    const dir = path.join(output, "showcase", v.slug);
-    await fs.mkdir(dir, { recursive: true });
-    await fs.writeFile(path.join(dir, "index.html"), page({ title: v.title, fontsQ: v.fontsQ, css: v.css, body: v.body(), texture: v.texture }));
+  for (const v of SITES) {
+    for (const lang of ["zh", "en"]) {
+      const dir = path.join(output, ...(lang === "en" ? ["en"] : []), "showcase", v.slug);
+      await fs.mkdir(dir, { recursive: true });
+      await fs.writeFile(path.join(dir, "index.html"), page({ v, t: v.t[lang], lang, body: v.body(v.t[lang]) }));
+    }
   }
 }
