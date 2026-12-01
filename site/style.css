@@ -812,6 +812,7 @@ html:not(.js) .quick-install .btn { display: none; }
   --bg: oklch(0.9 0.04 70); --surface: oklch(0.85 0.05 230); --ink: oklch(0.22 0.03 260); --muted: oklch(0.42 0.04 250);
   --line: oklch(0.55 0.05 250); --accent: oklch(0.45 0.12 250); --on-accent: oklch(0.97 0.015 70); --accent2: oklch(0.72 0.11 60);
   --deco-ease: cubic-bezier(0.2, 0, 0, 1);
+  --c-gold: var(--accent2); /* 外壳金色：轮播里每张图会覆盖 --accent2，外壳控件用这个 */
   --c-paper: var(--bg); --c-paper2: var(--surface); --c-ink: var(--ink); --c-muted: var(--muted); --c-rule: var(--line); --c-seal: var(--accent);
   /* 工作台是 v5 混合器面板：--surface 浅蓝底、--ink 字、--accent2 金线；样稿和提示词放在 --bg 米色纸上 */
   --c-room: var(--surface); --c-room2: var(--bg); --c-room3: var(--bg); --c-room-ink: var(--ink); --c-room-muted: var(--muted); --c-room-rule: var(--accent2); --c-room-seal: var(--accent);
@@ -1210,3 +1211,25 @@ body.has-lang-hint { padding-bottom: 64px; }
   .doc #workbench .bench-intro { padding-bottom: 18px; margin-bottom: 18px; }
   .doc #workbench .bench-stage { margin-inline: -16px; padding-inline: 16px; background: var(--surface); }
 }
+
+/* 轮播控制条（改进方案第 4 条）：换成装饰艺术外壳。页码用 Poiret One 罗马数字感的细字，选中只用金色下划线，不再是黑块；
+   箭头放进金色双线圆框；“自动轮播”用 Josefin Sans 大写宽字距；进度线用金色。 */
+.doc .hero-controls { padding-top: 22px; border-top: 3px double var(--accent2); margin-top: 18px; }
+.doc .hero-controls button { color: var(--ink); border-color: var(--accent2); font: 600 11px/1.4 "Josefin Sans", var(--f-sans); letter-spacing: 0.24em; text-transform: uppercase; }
+.doc .hero-controls button:not(:disabled):hover { border-color: var(--ink); }
+.doc .hero-pickers button { border-color: transparent; letter-spacing: 0.12em; }
+.doc .hero-pickers button > span:first-child { font: 400 20px/1 var(--f-latin); letter-spacing: 0.04em; }
+.doc .hero-pickers button[aria-pressed="true"] { color: var(--ink); background: transparent; border-color: transparent; box-shadow: inset 0 -1px 0 var(--accent2); }
+.doc .hero[data-rotation="playing"] .hero-pickers button[aria-pressed="true"]::after { background: var(--accent2); height: 3px; bottom: 4px; }
+.doc .hero-arrows button { width: 44px; border-radius: 50%; outline: 1px solid var(--accent2); outline-offset: 3px; color: var(--ink); }
+.doc .hero-disclaimer { text-align: center; letter-spacing: 0.04em; }
+.doc .hero-arrows { gap: 12px; } .doc .hero-arrows button { outline-offset: 2px; }
+@media (max-width: 720px) { .doc .hero-arrows { gap: 10px; } .doc .hero-arrows button { width: 38px; } }
+/* 预告片的“重播动效”和说明属于外壳，不跟着每版的色板走 */
+.doc .tr-replay { color: var(--c-ink); background: var(--c-paper); border: 1px solid var(--c-gold); outline: 1px solid var(--c-gold); outline-offset: 2px; font: 600 11px/1.4 "Josefin Sans", var(--f-sans); letter-spacing: 0.2em; opacity: 1; }
+.doc .tr-note { color: var(--c-ink); background: var(--c-paper); border: 1px solid var(--c-gold); font-family: var(--f-sans); }
+.doc .tr-replay:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }
+/* 每版的底色和字色放在展品（左栏文案、右栏预告片）上，外层 .hero-slide 只是外壳的格子 */
+.doc .hero-slide { background: none; color: inherit; }
+.doc .hero-copy { background: var(--bg); color: var(--ink); }
+.doc .hero-trailer { background: none; color: inherit; } .doc .tr-stage { background: var(--bg); color: var(--ink); }
