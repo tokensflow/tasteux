@@ -389,6 +389,7 @@ function apply() {
   renderLabel(m);
   renderDuo(m);
   $("code-title").textContent = m.pure ? S.name : `${S.name} × ${F.name}`;
+  $("mix-readout").innerHTML = m.pure ? `<span>${esc(S.name)}</span>` : `<span>${esc(S.name)}</span><span class="x">×</span><span>${esc(F.name)}</span>`;
   $("code-out").textContent = codePrompt(m);
   $("image-out").textContent = imagePrompt(m);
 

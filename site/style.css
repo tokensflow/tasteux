@@ -813,8 +813,8 @@ html:not(.js) .quick-install .btn { display: none; }
   --line: oklch(0.55 0.05 250); --accent: oklch(0.45 0.12 250); --on-accent: oklch(0.97 0.015 70); --accent2: oklch(0.72 0.11 60);
   --deco-ease: cubic-bezier(0.2, 0, 0, 1);
   --c-paper: var(--bg); --c-paper2: var(--surface); --c-ink: var(--ink); --c-muted: var(--muted); --c-rule: var(--line); --c-seal: var(--accent);
-  /* 工作台是反相区块：--ink 做底，--bg 做字，次要文字也用 --bg；不另造深色 */
-  --c-room: var(--ink); --c-room2: var(--ink); --c-room3: var(--ink); --c-room-ink: var(--bg); --c-room-muted: var(--bg); --c-room-rule: var(--bg); --c-room-seal: var(--bg);
+  /* 工作台是 v5 混合器面板：--surface 浅蓝底、--ink 字、--accent2 金线；样稿和提示词放在 --bg 米色纸上 */
+  --c-room: var(--surface); --c-room2: var(--bg); --c-room3: var(--bg); --c-room-ink: var(--ink); --c-room-muted: var(--muted); --c-room-rule: var(--accent2); --c-room-seal: var(--accent);
   --f-serif: "Poiret One", "Songti SC", "Noto Serif SC", serif;
   --f-latin: "Poiret One", "Josefin Sans", sans-serif;
   --f-sans: "Josefin Sans", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
@@ -893,8 +893,8 @@ html:not(.js) .quick-install .btn { display: none; }
 /* 按钮（DESIGN.md 布局·按钮）：主按钮 = --ink 实心底 + 全大写宽字距字 + 一圈 1px 琥珀细线；字色用 --accent2
    （规则写 --accent，但它在 --ink 上只有约 2:1，见迭代记录）。次按钮 = 1px --line 细线框；反相区块里线框用 --bg。 */
 .doc .btn { border: 1px solid var(--line); font-weight: 600; }
-.doc .room .btn { border-color: var(--bg); }
-.doc .room .btn[aria-pressed="true"] { color: var(--ink); background: var(--bg); border-color: var(--bg); }
+.doc .room .btn { border-color: var(--accent2); }
+.doc .room .btn[aria-pressed="true"] { color: var(--accent2); background: var(--ink); border-color: var(--ink); }
 .doc .article-head .btn, .doc .article-body .btn, .doc .hero-go { position: relative; display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 10px 34px; border: 1px solid var(--accent2); background: var(--ink); color: var(--accent2); font: 600 14px/1.2 "Josefin Sans", "PingFang SC", "Noto Sans SC", sans-serif; text-transform: uppercase; letter-spacing: 0.28em; text-decoration: none; transition: letter-spacing 480ms var(--deco-ease), transform 480ms var(--deco-ease); }
 @media (hover: hover) { .doc .article-head .btn:hover, .doc .article-body .btn:hover, .doc .hero-go:hover { letter-spacing: 0.36em; } }
 .doc .article-head .btn:active, .doc .article-body .btn:active, .doc .hero-go:active { transform: scale(0.98); }
@@ -1183,4 +1183,30 @@ body.has-lang-hint { padding-bottom: 64px; }
   [data-v="v1"] .tr-art, [data-v="v4"] .tr-art { width: 38%; } [data-v="v2"] .tr-art, [data-v="v3"] .tr-art { width: 42%; }
   [data-v="v3"] .c1 { top: 44%; } [data-v="v3"] .c2 { top: 62%; } [data-v="v3"] .c3 { top: 72%; }
   .tr-note { right: 14px; bottom: 58px; }
+}
+
+/* 工作台：v5 混合器面板（改进方案第 3 条）。整块是一张 --surface 浅蓝面板，金色双线框；
+   标题区沿中轴居中，Poiret One 大字读出当前组合（#mix-readout，app.js 写入）；骨架 / 表皮两栏用金线小标；
+   选中的线框图和色卡用 --ink 粗框加金色外圈；预览和提示词放在 --bg 米色纸上。功能、导出内容都不变。 */
+.doc #workbench.room { background: var(--bg); padding: 56px var(--gutter); }
+.doc #workbench .bench { position: relative; background: var(--surface); border: 1px solid var(--accent2); outline: 1px solid var(--accent2); outline-offset: 6px; padding: 40px clamp(24px, 3vw, 48px) 48px; grid-template-areas: "intro intro" "steps stage"; }
+.doc #workbench .bench-intro { justify-self: center; max-width: 46em; padding-bottom: 32px; margin-bottom: 32px; text-align: center; border-bottom: 3px double var(--accent2); }
+.doc #workbench .bench-summary { font: 600 11px/1.6 "Josefin Sans", var(--f-sans); letter-spacing: 0.32em; text-transform: uppercase; color: var(--ink); }
+.doc #workbench .bench-intro h2 { font: 400 clamp(26px, 2.6vw, 38px)/1.3 var(--f-serif); letter-spacing: 0.04em; }
+.mix-readout { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.1em 0.5em; margin: 22px 0 6px; font: 400 clamp(32px, 4.2vw, 64px)/1.1 var(--f-serif); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink); }
+.mix-readout .x { color: var(--accent2); font-size: 0.7em; }
+.doc #workbench .step + .step { margin-top: 30px; padding-top: 26px; border-top: 1px solid var(--accent2); }
+.doc #workbench .step-head h3 { font: 600 13px/1.4 "Josefin Sans", var(--f-sans); letter-spacing: 0.24em; text-transform: uppercase; }
+.doc #workbench .step-no { width: 28px; height: 28px; border: 1px solid var(--accent2); outline: 1px solid var(--accent2); outline-offset: 2px; border-radius: 50%; font-family: var(--f-latin); }
+.doc #workbench .skel .wire { background: var(--bg); outline-color: var(--accent2); }
+.doc #workbench .skel[aria-pressed="true"] .wire, .doc #workbench .skin[aria-pressed="true"] .skin-img { outline: 2px solid var(--ink); outline-offset: 2px; box-shadow: 0 0 0 5px var(--surface), 0 0 0 6px var(--accent2); }
+.doc #workbench .frame, .doc #workbench .sheet { border: 1px solid var(--accent2); }
+.doc #workbench .btn { background: var(--ink); color: var(--accent2); border-color: var(--ink); font-family: "Josefin Sans", var(--f-sans); letter-spacing: 0.16em; }
+@media (hover: hover) { .doc #workbench .btn:hover { letter-spacing: 0.24em; } }
+.doc #workbench .tab[aria-selected="true"] { color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent2); }
+@media (max-width: 900px) {
+  .doc #workbench.room { padding: 28px 12px; }
+  .doc #workbench .bench { grid-template-areas: "intro" "stage" "steps"; padding: 24px 16px 32px; outline-offset: 4px; }
+  .doc #workbench .bench-intro { padding-bottom: 18px; margin-bottom: 18px; }
+  .doc #workbench .bench-stage { margin-inline: -16px; padding-inline: 16px; background: var(--surface); }
 }
