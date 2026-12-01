@@ -464,6 +464,12 @@ async function copy(button) {
   }
   button.dataset.label ??= button.textContent;
   button.textContent = ok ? L.copied : L.copyFailed;
+  const sheet = button.closest(".sheet");
+  if (ok && sheet) {
+    sheet.classList.remove("is-copied");
+    void sheet.offsetWidth;
+    sheet.classList.add("is-copied");
+  }
   clearTimeout(button._timer);
   button._timer = setTimeout(() => (button.textContent = button.dataset.label), 1600);
 }
@@ -622,6 +628,20 @@ function reveal() {
     { threshold: 0.12 },
   );
   document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
+  // 安装区“装好以后这样说”：滚到眼前时四句话轮流打出来，一次就停。文字一直在 DOM 里，只用 clip-path 盖住。
+  const say = document.querySelector("#install .say ul");
+  if (!say || reduceMotion) return;
+  say.querySelectorAll("li").forEach((li, i) => {
+    li.style.setProperty("--n", li.textContent.trim().length + 2);
+    li.style.setProperty("--i", i);
+  });
+  say.classList.add("will-type");
+  const sayIo = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    say.classList.add("is-typing");
+    sayIo.disconnect();
+  }, { threshold: 0.5 });
+  sayIo.observe(say);
 }
 
 function bind() {
