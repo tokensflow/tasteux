@@ -254,7 +254,12 @@ export async function buildSite(output) {
   home = replaceOnce(home, /<p class="bench-summary">[^<]*<\/p>/, `<p class="bench-summary">混合工作台 · ${nSkel} 副骨架 × ${data.schools.length} 种表皮</p>`);
   home = replaceOnce(home, /<span id="colophon-count"><\/span>/, `<span id="colophon-count">${data.schools.length} 个艺术流派 · 全部色板均通过 WCAG AA 对比度校验</span>`);
   const reading = `<a class="reading-item" href="guides/art-movement-web-design/"><h3>使用教程：怎么把画派拆成网页规则</h3><p>选骨架、换表皮、对照预览，再把 DESIGN.md 和提示词交给代码或生图工具。</p></a><a class="reading-item" href="guides/tasteux-redesign/"><h3>改版实录：拿 Style Mix 改我们自己的官网</h3><p>推翻最初温吞的“极简 × 水墨”，先看二十件馆藏原作，再一轮轮跑检查、过盲评。</p></a>` + FEATURED_IDS.map((id) => `<a class="reading-item" href="schools/${id}/"><h3>${esc(byId[id].name)}网页设计</h3><p>${esc(schoolNotes[id].lede)}</p></a>`).join("");
-  home = replaceOnce(home, /<div class="reading-list" id="reading-list"><\/div>/, `<div class="reading-list" id="reading-list">${reading}</div>`);
+  // 阅读区（改进方案第 5 条）：每条前面放对应流派的原作小图；孟菲斯的原作还在版权期，用站里的流派示意图
+  const art = new Set((await fs.readdir(path.join(root, "site/art"))).map((f) => f.split(".")[0]));
+  const READING_ART = ["de-stijl", "ink", ...FEATURED_IDS];
+  const thumb = (id) => `<span class="reading-thumb" aria-hidden="true">${art.has(id) ? `<picture><source type="image/webp" srcset="/art/${id}.800.webp"><img src="/art/${id}.jpg" alt="" width="1200" height="900" loading="lazy" decoding="async"></picture>` : imageMarkup(id, { imageBase: assets.imageBase, sizes: "220px" })}</span>`;
+  const withThumbs = (html) => { let i = 0; return html.replace(/<a class="reading-item" href="([^"]+)">(.*?)<\/a>/g, (_, href, inner) => `<a class="reading-item" href="${href}">${thumb(READING_ART[i++])}<span class="reading-text">${inner}</span></a>`); };
+  home = replaceOnce(home, /<div class="reading-list" id="reading-list"><\/div>/, `<div class="reading-list" id="reading-list">${withThumbs(reading)}</div>`);
   await publish(path.join(output, "index.html"), home);
   for (const id of FEATURED_IDS) {
     const dir = path.join(output, "schools", id);
@@ -306,7 +311,7 @@ export async function buildSite(output) {
   enHome = replaceOnce(enHome, /<h3 id="surface-title">[^<]*<\/h3>/, `<h3 id="surface-title">${data.schools.length - nSkel} movements for color &amp; imagery</h3>`);
   enHome = replaceOnce(enHome, /<span id="colophon-count"><\/span>/, `<span id="colophon-count">${data.schools.length} movements · every palette passes WCAG AA contrast</span>`);
   const enReading = `<a class="reading-item" href="${EN_PATHS.guide}"><h3>Guide: turning art movements into web rules</h3><p>Pick a structure, pair a surface, check the diff in the preview, and hand the spec to your coding or image tool.</p></a>` + `<a class="reading-item" href="${EN_PATHS.redesign}"><h3>Case study: redesigning tasteux.com with Style Mix</h3><p>Why we threw out our safe first draft, studied twenty museum originals, and rebuilt the site round by round.</p></a>` + FEATURED_IDS.map((id) => `<a class="reading-item" href="${EN_PATHS.school(id)}"><h3>${esc(byId[id].en)} web design</h3><p>${esc(enSchoolNotes[id].lede)}</p></a>`).join("");
-  enHome = replaceOnce(enHome, /<div class="reading-list" id="reading-list"><\/div>/, `<div class="reading-list" id="reading-list">${enReading}</div>`);
+  enHome = replaceOnce(enHome, /<div class="reading-list" id="reading-list"><\/div>/, `<div class="reading-list" id="reading-list">${withThumbs(enReading)}</div>`);
   // 模板里的相对路径按 / 写的，放到 /en/ 下要改成绝对路径（../skill/ 从 /en/ 解析也是 /skill/，不用改）。
   enHome = enHome.replace(/(src|srcset)="art\//g, '$1="/art/').replace(/, art\//g, ", /art/");
   const leftover = enHome.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<(a|span)[^>]*lang="zh(-CN)?"[^>]*>[^<]*<\/\1>/g, "").match(/[\u4e00-\u9fff][^<"]*/g);

@@ -1233,3 +1233,25 @@ body.has-lang-hint { padding-bottom: 64px; }
 .doc .hero-slide { background: none; color: inherit; }
 .doc .hero-copy { background: var(--bg); color: var(--ink); }
 .doc .hero-trailer { background: none; color: inherit; } .doc .tr-stage { background: var(--bg); color: var(--ink); }
+
+/* 阅读区：编辑部式目录（改进方案第 5 条）。不再是八个一样的浅蓝框：左边一张原作小图，右边标题和一句话，条目之间金色细线；
+   第一条（使用教程）占满一行、图更大，标题 Poiret One 大字。悬停时小图放大一点、标题下的金线拉长。 */
+.doc .reading-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 56px; counter-reset: read; }
+.doc .reading-item { display: grid; grid-template-columns: 132px minmax(0, 1fr); align-items: center; gap: 24px; justify-items: start; padding: 26px 0; background: none; border: 0; border-top: 1px solid var(--accent2); outline: 0; text-align: left; counter-increment: read; }
+.doc .reading-item:first-child { grid-column: 1 / -1; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 40px; padding: 34px 0 40px; border-top: 3px double var(--accent2); }
+.doc .reading-item:nth-child(2) { grid-column: 1 / -1; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); }
+.reading-thumb { display: block; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border: 1px solid var(--accent2); outline: 1px solid var(--accent2); outline-offset: 3px; background: var(--surface); }
+.reading-thumb picture, .reading-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 480ms var(--deco-ease); }
+.reading-text { display: grid; gap: 8px; }
+.reading-text::before { content: counter(read, upper-roman); font: 400 24px/1 var(--f-latin); letter-spacing: 0.16em; color: var(--accent); }
+.doc .reading-item h3 { font-size: 22px; }
+.doc .reading-item:first-child h3 { font-size: clamp(28px, 2.8vw, 40px); line-height: 1.3; }
+.doc .reading-item h3::after { margin: 12px 0 0; transition: width 480ms var(--deco-ease); }
+.doc .reading-item p { max-width: 34em; }
+@media (hover: hover) { .doc .reading-item:hover .reading-thumb img { transform: scale(1.06); } .doc .reading-item:hover h3::after { width: 120px; } }
+@media (max-width: 900px) {
+  .doc .reading-list { grid-template-columns: minmax(0, 1fr); }
+  .doc .reading-item, .doc .reading-item:nth-child(2) { grid-template-columns: 96px minmax(0, 1fr); gap: 16px; padding: 20px 0; }
+  .doc .reading-item:first-child { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .doc .reading-item h3 { font-size: 18px; }
+}
