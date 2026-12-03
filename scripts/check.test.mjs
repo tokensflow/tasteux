@@ -24,7 +24,7 @@ const base = `${vars}
   a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   .dot { width: 80px; height: 80px; border-radius: 50%; background: var(--accent3); }
   main > figure, main > img { grid-column: 1 / -1; margin: 0; max-width: 100%; }
-  figcaption a { display: inline-block; min-height: 32px; line-height: 32px; }`;
+  figcaption a { display: inline-block; min-width: 32px; min-height: 32px; line-height: 32px; text-align: center; }`;
 const page = (css, body, lang = "zh-CN") => `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Fixture</title><meta name="description" content="原来的描述"><meta property="og:image" content="https://example.com/assets/0123456789ab/images/a.jpg"><style>${css}</style></head><body><main><h1>纸页书店</h1><div class="rule"></div><div class="card"><p>每周三晚上读书，<a href="/rules">读书会规则</a>写在店门口的黑板上。</p><a class="cta" href="/join">预约到店</a></div><div class="card"><div class="dot"></div></div>${body}</main></body></html>`;
 
 const art = `<figure data-original><img src="data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==" width="200" height="120" alt="神奈川冲浪里"><figcaption>葛饰北斋《神奈川冲浪里》，芝加哥艺术博物馆，CC0。<a href="https://www.artic.edu/artworks/24645">出处</a></figcaption></figure>`;
