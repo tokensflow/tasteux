@@ -121,8 +121,10 @@ async function launch() {
   const kill = () => { try { process.platform === "win32" ? proc.kill("SIGKILL") : process.kill(-proc.pid, "SIGKILL"); } catch {} };
   process.on("exit", kill);
   for (const sig of ["SIGTERM", "SIGINT", "SIGHUP"]) process.once(sig, () => { kill(); process.exit(sig === "SIGINT" ? 130 : 143); });
-  let port;
-  for (let i = 0; i < 100 && !port; i++) {
+  // 冷启动（CI 新机器、和别的测试抢 CPU）可能超过 10 秒，最多等 45 秒；Chrome 自己退出了就不再等
+  let port, exited = false;
+  proc.once("exit", () => { exited = true; });
+  for (let i = 0; i < 450 && !port && !exited; i++) {
     await new Promise((r) => setTimeout(r, 100));
     port = (await fs.readFile(path.join(dir, "DevToolsActivePort"), "utf8").catch(() => "")).split("\n")[0];
   }
@@ -177,7 +179,8 @@ async function open(b, url, view, reduceMotion = false) {
     throw new Error(t(`Cannot open ${url}: ${errorText}`, `打不开 ${url}：${errorText}`));
   }
   await loaded;
-  await b.evaluate(() => document.fonts.ready.then(() => new Promise((r) => setTimeout(r, 600))));
+  // 等字体加载完，再等两帧让布局和首帧动画落定；不再固定等 600ms
+  await b.evaluate(() => document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))));
 }
 
 // 首屏原尺寸；整页切成最多 8 段、每段 2000px 高的缩小图，只用来查布局有没有断裂；区块按选择器原尺寸截
@@ -962,7 +965,8 @@ const pages = process.argv.slice(2).filter((a, i, all) => !a.startsWith("--") &&
 const limit = Math.max(1, pages) * Number(process.env.STYLE_MIX_PAGE_TIMEOUT ?? 90);
 setTimeout(() => { process.stderr.write(t(`Check still running after ${limit} s; stopped\n`, `检查超过 ${limit} 秒还没结束，已停止\n`)); process.exit(2); }, limit * 1000).unref();
 
+// 出错就立刻退出：还在启动的 Chrome 子进程会让 Node 一直挂到总超时（exit 钩子会杀掉它）
 main().catch((error) => {
   process.stderr.write(`${error.message}\n`);
-  process.exitCode = 2;
+  process.exit(2);
 });
