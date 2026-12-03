@@ -177,8 +177,7 @@ async function open(b, url, view, reduceMotion = false) {
     throw new Error(t(`Cannot open ${url}: ${errorText}`, `打不开 ${url}：${errorText}`));
   }
   await loaded;
-  // 等字体加载完，再等两帧让布局和首帧动画落定；不再固定等 600ms
-  await b.evaluate(() => document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))));
+  await b.evaluate(() => document.fonts.ready.then(() => new Promise((r) => setTimeout(r, 600))));
 }
 
 // 首屏原尺寸；整页切成最多 8 段、每段 2000px 高的缩小图，只用来查布局有没有断裂；区块按选择器原尺寸截
