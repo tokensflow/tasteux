@@ -86,15 +86,6 @@ const entrance = (self) => page(`${base} h1 { animation: rise 400ms ease-out bot
 const stage = (inside) => page(base, `<div class="stage"><div class="exhibit" aria-hidden="true"><button tabindex="-1">Mock</button></div>${inside ? '<button class="next">Next</button>' : ""}</div>${inside ? "" : '<button class="next">Next</button>'}`);
 const minimal = page(`${base} .glass { backdrop-filter: blur(8px); background: var(--accent2); }`, `<div class="glass">玻璃</div>`);
 
-async function chromeAvailable() {
-  try {
-    await exec(process.execPath, [script, "/nonexistent.html", "--mix", "bauhaus+fauvism", "--out", os.tmpdir()]);
-    return true;
-  } catch (error) {
-    return !/Chrome \/ Chromium \/ Edge not found|找不到 Chrome/.test(error.stderr);
-  }
-}
-
 async function check(dir, name, html, ...args) {
   const file = path.join(dir, `${name}.html`);
   await fs.writeFile(file, html);
@@ -110,135 +101,182 @@ const failed = (r) => new Set(r.findings.filter((f) => f.level === "FAIL").map((
 
 test("browser check passes a page that follows DESIGN.md and fails each broken rule", { timeout: 300000 }, async (t) => {
   signal = t.signal;
-  if (!(await chromeAvailable())) return t.skip("没有 Chrome");
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "style-mix-check-"));
   try {
     await fs.writeFile(path.join(dir, "pixel.png"), Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==", "base64"));
     const design = path.join(dir, "DESIGN.md");
     await fs.writeFile(design, (await exec(process.execPath, [mix, "bauhaus", "fauvism"])).stdout);
 
-    // 打不开的页面直接报错，不去审查浏览器的错误页
-    await assert.rejects(exec(process.execPath, [script, path.join(dir, "missing.html"), "--design", design, "--out", path.join(dir, "missing")]), (e) => e.code === 2 && /Cannot open/.test(e.stderr));
+    // 打不开的页面直接报错，不去审查浏览器的错误页；这一次也用来确认本机有 Chrome，没有就跳过
+    const missing = await exec(process.execPath, [script, path.join(dir, "missing.html"), "--design", design, "--out", path.join(dir, "missing")]).then(() => null, (e) => e);
+    if (/Chrome \/ Chromium \/ Edge not found|找不到 Chrome/.test(missing?.stderr)) return t.skip("没有 Chrome");
+    assert.ok(missing?.code === 2 && /Cannot open/.test(missing.stderr), String(missing?.stderr));
 
-    const ok = await check(dir, "good", good, "--design", design, "--save-baseline", path.join(dir, "baseline.json"));
-    assert.equal(ok.code, 0, JSON.stringify(ok.findings, null, 2));
-    assert.match(ok.verdict, /^CHECK: PASS · bauhaus\+fauvism/);
-    for (const shot of ok.screenshots) assert.ok((await fs.stat(shot)).size > 0);
+    const extra = (r) => [...new Set(r.findings.filter((f) => f.check === "palette" && f.level === "FAIL").map((f) => f.msg.match(/--accent\d/)[0]))].sort();
+    const designEn = path.join(dir, "DESIGN.en.md");
+    await fs.writeFile(designEn, `${(await exec(process.execPath, [mix, "bauhaus", "fauvism"])).stdout}\nExclude from checks: \`.glass\`\n`);
+    const designZh = path.join(dir, "DESIGN.zh.md");
+    await fs.writeFile(designZh, `${(await exec(process.execPath, [mix, "bauhaus", "fauvism", "--lang", "zh"])).stdout}\n检查时排除：\`.glass\`\n`);
 
-    // 基线按页面路径存，所以同一页面的改版都写进 good.html
-    // 只有构建指纹目录变了，不算内容变化
-    const rebuilt = await check(dir, "good", good.replace("0123456789ab", "fedcba987654"), "--design", design, "--baseline", path.join(dir, "baseline.json"));
-    assert.equal(rebuilt.code, 0, JSON.stringify(rebuilt.findings, null, 2));
+    // 互不依赖的夹具并发跑（每个 check.mjs 开自己的 Chrome），同一页面文件和同一份基线的按顺序放在一个任务里。
+    // 跟滚动和计时有关的镜头、进场、原作漂移在下面单独串行跑，免得并发时 CPU 抢占让结果抖动
+    const tasks = [
+      async () => { // baseline
+        const ok = await check(dir, "good", good, "--design", design, "--save-baseline", path.join(dir, "baseline.json"));
+        assert.equal(ok.code, 0, JSON.stringify(ok.findings, null, 2));
+        assert.match(ok.verdict, /^CHECK: PASS · bauhaus\+fauvism/);
+        for (const shot of ok.screenshots) assert.ok((await fs.stat(shot)).size > 0);
+        // 基线按页面路径存，所以同一页面的改版都写进 good.html
+        // 只有构建指纹目录变了，不算内容变化
+        const rebuilt = await check(dir, "good", good.replace("0123456789ab", "fedcba987654"), "--design", design, "--baseline", path.join(dir, "baseline.json"));
+        assert.equal(rebuilt.code, 0, JSON.stringify(rebuilt.findings, null, 2));
+        const broken = await check(dir, "good", bad, "--design", design, "--baseline", path.join(dir, "baseline.json"));
+        assert.equal(broken.code, 1);
+        assert.deepEqual([...failed(broken)].sort(), ["baseline", "buttons", "contrast", "focus", "fonts", "gradient", "images", "motion", "originals", "overflow", "radius", "shadow", "structure", "targets", "texture"]);
+        assert.ok(broken.findings.some((f) => f.check === "baseline" && f.samples.some((s) => s.includes("改过的描述"))));
+        assert.ok(broken.findings.some((f) => f.check === "baseline" && f.samples.some((s) => s.includes("- ads.js"))));
+        // 点按目标门槛来自 DESIGN.md（32px）：20px 的按钮报，正文句子里的行内链接不报；--min-target 可以改门槛
+        const tiny = broken.findings.find((f) => f.check === "targets");
+        assert.match(tiny.msg, /smaller than 32×32px/);
+        assert.ok(tiny.samples.some((x) => x.includes("button")) && !tiny.samples.some((x) => x.includes("p > a")), JSON.stringify(tiny.samples));
+        // 多页面：一次查两页，基线按页面分开。旧页面照常比对；新页面只提醒没有基线；再存基线时追加新页面，不丢旧页面
+        const privacy = path.join(dir, "privacy.html");
+        await fs.writeFile(privacy, good.replace("<title>Fixture</title>", "<title>隐私</title>"));
+        const both = await check(dir, "good", good, privacy, "--design", design, "--baseline", path.join(dir, "baseline.json"));
+        assert.equal(both.code, 0, JSON.stringify(both.findings, null, 2));
+        assert.match(both.verdict, /· 2 pages ·/);
+        assert.deepEqual(both.findings.filter((f) => f.check === "baseline").map((f) => [f.level, f.page]), [["WARN", path.relative(process.cwd(), privacy)]]);
+        await check(dir, "privacy", good.replace("<title>Fixture</title>", "<title>隐私</title>"), "--design", design, "--save-baseline", path.join(dir, "baseline.json"));
+        const pages = Object.keys(JSON.parse(await fs.readFile(path.join(dir, "baseline.json"), "utf8")).pages);
+        assert.equal(pages.length, 2);
+        const changed = await check(dir, "good", good.replace("原来的描述", "改过的描述"), privacy, "--design", design, "--baseline", path.join(dir, "baseline.json"));
+        assert.deepEqual(changed.findings.filter((f) => f.check === "baseline").map((f) => [f.level, path.basename(f.page)]), [["FAIL", "good.html"]]);
+      },
+      async () => { // loose
+        const loose = await check(dir, "loose", page(base, `<button style="width: 20px; height: 20px; padding: 0">×</button>`), "--design", design, "--min-target", "16");
+        assert.ok(!failed(loose).has("targets"));
+      },
+      async () => { // nav
+        // 导航全站一套：同语言的两页导航不一样要报，只差语言不比
+        const withNav = (items, lang) => page(base, `<nav>${items}</nav>`, lang);
+        await fs.writeFile(path.join(dir, "en.html"), withNav(`<a href="/en/">Mix</a><a href="/en/guide/">Guide</a>`, "en"));
+        await fs.writeFile(path.join(dir, "nav-b.html"), withNav(`<a href="/">混合</a><a href="/guide/">教程</a>`));
+        // 语言切换按页面指向各自的译文，不算导航不一致
+        const zhNav = (other = "/en/") => withNav(`<a href="/">混合</a><a href="/#install">安装</a><a href="${other}" hreflang="en">EN</a>`);
+        const navs = await check(dir, "nav-a", zhNav(), path.join(dir, "en.html"), path.join(dir, "nav-b.html"), "--design", design);
+        assert.deepEqual(navs.findings.filter((f) => f.check === "nav").map((f) => [f.level, path.basename(f.page)]), [["FAIL", "nav-b.html"]]);
+        await fs.writeFile(path.join(dir, "nav-b.html"), zhNav("/en/guide/"));
+        const same = await check(dir, "nav-a", zhNav(), path.join(dir, "en.html"), path.join(dir, "nav-b.html"), "--design", design);
+        assert.ok(!failed(same).has("nav"));
+      },
+      async () => { // fonts
+        const fontWarn = (r) => r.findings.some((f) => f.check === "fonts" && f.msg.startsWith("Jost did not load"));
+        assert.ok(!fontWarn(await check(dir, "font-ok", fontPage(fontA), "--design", design)));
+        assert.ok(fontWarn(await check(dir, "font-broken", fontPage("missing.woff2"), "--design", design)));
+      },
+      async () => { // fixture
+        // 文字压在别的元素画出的色面上时按那个色面算对比度
+        const onSlab = await check(dir, "slab", slab("0"), "--design", design);
+        assert.ok(onSlab.findings.some((f) => f.check === "contrast" && f.level === "FAIL" && f.samples.some((x) => x.startsWith("main > h1"))), JSON.stringify(onSlab.findings, null, 2));
+      },
+      async () => { // fixture
+        assert.ok(!failed(await check(dir, "slab-away", slab("3000px"), "--design", design)).has("contrast"));
+      },
+      async () => { // fixture
+        const bar = await check(dir, "chrome", chrome, "--design", design);
+        assert.ok(!failed(bar).has("contrast"), JSON.stringify(bar.findings.filter((f) => f.check === "contrast"), null, 2));
+      },
+      async () => { // fixture
+        const scrolled = (await check(dir, "zoom", zoom(false), "--design", design)).findings.filter((f) => f.check === "overflow");
+        assert.ok(scrolled.some((f) => f.level === "FAIL" && /While scrolling/.test(f.msg) && f.samples[0].includes("lens")), JSON.stringify(scrolled));
+      },
+      async () => { // fixture
+        assert.ok(!failed(await check(dir, "zoom-clip", zoom(true), "--design", design)).has("overflow"));
+      },
+      async () => { // fixture
+        const emoji = (await check(dir, "emoji", glyph("Try this pair ↗ or → next ✓", "▶"), "--design", design)).findings.find((f) => f.check === "emoji");
+        assert.ok(emoji && emoji.level === "FAIL" && emoji.samples.length === 1 && /↗ U\+2197, ▶ U\+25B6$/.test(emoji.samples[0]), JSON.stringify(emoji));
+      },
+      async () => { // fixture
+        assert.ok(!failed(await check(dir, "emoji-ok", glyph("Next → ← ↑ ↓ ✓ ★ 2026 #1"), "--design", design)).has("emoji"));
+      },
+      async () => { // fixture
+        const trap = (await check(dir, "nested", nested(true), "--design", design)).findings.filter((f) => f.check === "scroll");
+        assert.ok(trap.length && trap.every((f) => f.level === "FAIL" && f.samples.length === 1 && f.samples[0].includes("div.panel")), JSON.stringify(trap));
+      },
+      async () => { // fixture
+        assert.ok(!failed(await check(dir, "nested-ok", nested(false), "--design", design)).has("scroll"));
+      },
+      async () => { // tension
+        const flat = (await check(dir, "tense-flat", tense(true), "--design", design)).findings.filter((f) => f.check === "tension");
+        assert.ok(flat.every((f) => f.level === "WARN"), JSON.stringify(flat));
+        assert.ok(flat.some((f) => /largest type on the first screen is only 3\.0×/.test(f.msg)) && flat.some((f) => f.samples.some((x) => /12 × line/.test(x))) && flat.some((f) => /^Accent colors cover/.test(f.msg)), JSON.stringify(flat));
+        const alive = (await check(dir, "tense-alive", tense(false), "--design", design)).findings.filter((f) => f.check === "tension");
+        assert.deepEqual(alive, [], JSON.stringify(alive));
+      },
+      async () => { // gradient
+        const grad = (await check(dir, "grad-bad", overGrad(false), "--design", design)).findings.filter((f) => f.check === "contrast");
+        assert.ok(grad.some((f) => f.level === "FAIL" && f.samples.some((x) => /^p "Text over a grad" worst background pixel 1\.\d\d:1 \(needs 4\.5\)$/.test(x))), JSON.stringify(grad));
+        const gradOk = (await check(dir, "grad-ok", overGrad(true), "--design", design)).findings.filter((f) => f.check === "contrast");
+        assert.deepEqual(gradOk, [], JSON.stringify(gradOk));
+      },
+      async () => { // scope
+        const inScope = async (name, html) => (await check(dir, name, html, "--design", design, "--ignore", ".stage")).findings.filter((f) => f.check === "scope");
+        const wide = await inScope("scope-wide", stage(true));
+        assert.ok(wide.length && wide.every((f) => f.level === "WARN" && f.samples.length === 1 && f.samples[0].endsWith("button.next")), JSON.stringify(wide));
+        assert.deepEqual(await inScope("scope-narrow", stage(false)), []);
+      },
+      async () => { // stamped
+        // 原作和图注上压了东西要报；good 页面里铺在底下的质感层不算
+        const stamp = (await check(dir, "stamped", stamped, "--design", design)).findings.find((f) => f.check === "originals" && f.level === "FAIL");
+        assert.ok(stamp && stamp.samples.includes("main > div.hang > svg over img") && !stamp.samples.some((x) => x.includes("circle")) && stamp.samples.some((x) => x.endsWith("figcaption")), JSON.stringify(stamp));
+      },
+      async () => { // minimal
+        // 极简主义只允许一个强调色：.dot 的 --accent3 和 .glass 的 --accent2 都要报出来，玻璃效果也要报
+        const one = await check(dir, "minimal", minimal, "--mix", "minimalism+fauvism");
+        assert.deepEqual(extra(one), ["--accent2", "--accent3"]);
+        assert.ok(failed(one).has("glass"));
+    
+        // 排除区域里的问题不再算失败，区域外的照报
+      },
+      async () => { // scoped
+        const scoped = await check(dir, "scoped", minimal, "--mix", "minimalism+fauvism", "--ignore", ".glass");
+        assert.deepEqual(extra(scoped), ["--accent3"]);
+        assert.ok(!failed(scoped).has("glass"));
+        // DESIGN.md 里的排除行会被读到；报告语言跟着 DESIGN.md：默认的英文版出英文报告，中文版（--lang zh）出中文报告
+        const scopedEn = await check(dir, "scoped-en", minimal, "--design", designEn, "--mix", "minimalism+fauvism");
+        assert.deepEqual(extra(scopedEn), ["--accent3"]);
+        assert.match(scopedEn.verdict, /\d+ failed, \d+ warnings; not checked: \.glass/);
+        assert.match(scopedEn.findings.find((f) => f.check === "palette" && f.level === "FAIL").msg, /^Uses --accent3; the structure allows only 1 accent colors$/);
+        const scopedZh = await check(dir, "scoped-zh", minimal, "--design", designZh, "--mix", "minimalism+fauvism");
+        assert.deepEqual(extra(scopedZh), ["--accent3"]);
+        assert.match(scopedZh.verdict, /项未通过，\d+ 项提醒；不检查 \.glass/);
+        assert.match(scopedZh.findings.find((f) => f.check === "palette" && f.level === "FAIL").msg, /^用了 --accent3，骨架只允许 1 个强调色$/);
+        // --lang 盖过 DESIGN.md 的语言
+        assert.match((await check(dir, "scoped-zh-en", minimal, "--design", designZh, "--mix", "minimalism+fauvism", "--lang", "en")).verdict, /not checked: \.glass/);
+      },
+    ];
+    const width = Math.max(2, Math.floor(os.availableParallelism() / 2));
+    let next = 0;
+    const results = (await Promise.all(Array.from({ length: width }, async () => {
+      const done = [];
+      while (next < tasks.length) done.push(await tasks[next++]().then(() => null, (e) => e));
+      return done;
+    }))).flat();
+    const error = results.find(Boolean);
+    if (error) throw error;
 
-    const broken = await check(dir, "good", bad, "--design", design, "--baseline", path.join(dir, "baseline.json"));
-    assert.equal(broken.code, 1);
-    assert.deepEqual([...failed(broken)].sort(), ["baseline", "buttons", "contrast", "focus", "fonts", "gradient", "images", "motion", "originals", "overflow", "radius", "shadow", "structure", "targets", "texture"]);
-    assert.ok(broken.findings.some((f) => f.check === "baseline" && f.samples.some((s) => s.includes("改过的描述"))));
-    assert.ok(broken.findings.some((f) => f.check === "baseline" && f.samples.some((s) => s.includes("- ads.js"))));
-    // 点按目标门槛来自 DESIGN.md（32px）：20px 的按钮报，正文句子里的行内链接不报；--min-target 可以改门槛
-    const tiny = broken.findings.find((f) => f.check === "targets");
-    assert.match(tiny.msg, /smaller than 32×32px/);
-    assert.ok(tiny.samples.some((x) => x.includes("button")) && !tiny.samples.some((x) => x.includes("p > a")), JSON.stringify(tiny.samples));
-    const loose = await check(dir, "loose", page(base, `<button style="width: 20px; height: 20px; padding: 0">×</button>`), "--design", design, "--min-target", "16");
-    assert.ok(!failed(loose).has("targets"));
-
-    // 多页面：一次查两页，基线按页面分开。旧页面照常比对；新页面只提醒没有基线；再存基线时追加新页面，不丢旧页面
-    const privacy = path.join(dir, "privacy.html");
-    await fs.writeFile(privacy, good.replace("<title>Fixture</title>", "<title>隐私</title>"));
-    const both = await check(dir, "good", good, privacy, "--design", design, "--baseline", path.join(dir, "baseline.json"));
-    assert.equal(both.code, 0, JSON.stringify(both.findings, null, 2));
-    assert.match(both.verdict, /· 2 pages ·/);
-    assert.deepEqual(both.findings.filter((f) => f.check === "baseline").map((f) => [f.level, f.page]), [["WARN", path.relative(process.cwd(), privacy)]]);
-    await check(dir, "privacy", good.replace("<title>Fixture</title>", "<title>隐私</title>"), "--design", design, "--save-baseline", path.join(dir, "baseline.json"));
-    const pages = Object.keys(JSON.parse(await fs.readFile(path.join(dir, "baseline.json"), "utf8")).pages);
-    assert.equal(pages.length, 2);
-    const changed = await check(dir, "good", good.replace("原来的描述", "改过的描述"), privacy, "--design", design, "--baseline", path.join(dir, "baseline.json"));
-    assert.deepEqual(changed.findings.filter((f) => f.check === "baseline").map((f) => [f.level, path.basename(f.page)]), [["FAIL", "good.html"]]);
-    // 导航全站一套：同语言的两页导航不一样要报，只差语言不比
-    const withNav = (items, lang) => page(base, `<nav>${items}</nav>`, lang);
-    await fs.writeFile(path.join(dir, "en.html"), withNav(`<a href="/en/">Mix</a><a href="/en/guide/">Guide</a>`, "en"));
-    await fs.writeFile(path.join(dir, "nav-b.html"), withNav(`<a href="/">混合</a><a href="/guide/">教程</a>`));
-    // 语言切换按页面指向各自的译文，不算导航不一致
-    const zhNav = (other = "/en/") => withNav(`<a href="/">混合</a><a href="/#install">安装</a><a href="${other}" hreflang="en">EN</a>`);
-    const navs = await check(dir, "nav-a", zhNav(), path.join(dir, "en.html"), path.join(dir, "nav-b.html"), "--design", design);
-    assert.deepEqual(navs.findings.filter((f) => f.check === "nav").map((f) => [f.level, path.basename(f.page)]), [["FAIL", "nav-b.html"]]);
-    await fs.writeFile(path.join(dir, "nav-b.html"), zhNav("/en/guide/"));
-    const same = await check(dir, "nav-a", zhNav(), path.join(dir, "en.html"), path.join(dir, "nav-b.html"), "--design", design);
-    assert.ok(!failed(same).has("nav"));
-
-
-    const fontWarn = (r) => r.findings.some((f) => f.check === "fonts" && f.msg.startsWith("Jost did not load"));
-    assert.ok(!fontWarn(await check(dir, "font-ok", fontPage(fontA), "--design", design)));
-    assert.ok(fontWarn(await check(dir, "font-broken", fontPage("missing.woff2"), "--design", design)));
-
-    // 文字压在别的元素画出的色面上时按那个色面算对比度
-    const onSlab = await check(dir, "slab", slab("0"), "--design", design);
-    assert.ok(onSlab.findings.some((f) => f.check === "contrast" && f.level === "FAIL" && f.samples.some((x) => x.startsWith("main > h1"))), JSON.stringify(onSlab.findings, null, 2));
-    assert.ok(!failed(await check(dir, "slab-away", slab("3000px"), "--design", design)).has("contrast"));
-    const bar = await check(dir, "chrome", chrome, "--design", design);
-    assert.ok(!failed(bar).has("contrast"), JSON.stringify(bar.findings.filter((f) => f.check === "contrast"), null, 2));
-    const scrolled = (await check(dir, "zoom", zoom(false), "--design", design)).findings.filter((f) => f.check === "overflow");
-    assert.ok(scrolled.some((f) => f.level === "FAIL" && /While scrolling/.test(f.msg) && f.samples[0].includes("lens")), JSON.stringify(scrolled));
-    assert.ok(!failed(await check(dir, "zoom-clip", zoom(true), "--design", design)).has("overflow"));
-    const emoji = (await check(dir, "emoji", glyph("Try this pair ↗ or → next ✓", "▶"), "--design", design)).findings.find((f) => f.check === "emoji");
-    assert.ok(emoji && emoji.level === "FAIL" && emoji.samples.length === 1 && /↗ U\+2197, ▶ U\+25B6$/.test(emoji.samples[0]), JSON.stringify(emoji));
-    assert.ok(!failed(await check(dir, "emoji-ok", glyph("Next → ← ↑ ↓ ✓ ★ 2026 #1"), "--design", design)).has("emoji"));
-    const trap = (await check(dir, "nested", nested(true), "--design", design)).findings.filter((f) => f.check === "scroll");
-    assert.ok(trap.length && trap.every((f) => f.level === "FAIL" && f.samples.length === 1 && f.samples[0].includes("div.panel")), JSON.stringify(trap));
-    assert.ok(!failed(await check(dir, "nested-ok", nested(false), "--design", design)).has("scroll"));
     const shake = (await check(dir, "dash-fast", dash(true), "--design", design)).findings.filter((f) => f.check === "camera");
     assert.ok(shake.length && shake.every((f) => f.level === "WARN") && shake[0].samples[0].includes("div.dash"), JSON.stringify(shake));
     const calm = await check(dir, "dash-calm", dash(false), "--design", design);
     assert.ok(!calm.findings.some((f) => f.check === "camera"), JSON.stringify(calm.findings.filter((f) => f.check === "camera")));
     assert.ok(!(await check(dir, "dash-steps", jolt, "--design", design)).findings.some((f) => f.check === "camera"));
-    const flat = (await check(dir, "tense-flat", tense(true), "--design", design)).findings.filter((f) => f.check === "tension");
-    assert.ok(flat.every((f) => f.level === "WARN"), JSON.stringify(flat));
-    assert.ok(flat.some((f) => /largest type on the first screen is only 3\.0×/.test(f.msg)) && flat.some((f) => f.samples.some((x) => /12 × line/.test(x))) && flat.some((f) => /^Accent colors cover/.test(f.msg)), JSON.stringify(flat));
-    const alive = (await check(dir, "tense-alive", tense(false), "--design", design)).findings.filter((f) => f.check === "tension");
-    assert.deepEqual(alive, [], JSON.stringify(alive));
-    const grad = (await check(dir, "grad-bad", overGrad(false), "--design", design)).findings.filter((f) => f.check === "contrast");
-    assert.ok(grad.some((f) => f.level === "FAIL" && f.samples.some((x) => /^p "Text over a grad" worst background pixel 1\.\d\d:1 \(needs 4\.5\)$/.test(x))), JSON.stringify(grad));
-    const gradOk = (await check(dir, "grad-ok", overGrad(true), "--design", design)).findings.filter((f) => f.check === "contrast");
-    assert.deepEqual(gradOk, [], JSON.stringify(gradOk));
     const moves = async (name, html) => (await check(dir, name, html, "--design", design)).findings.filter((f) => f.check === "entrance");
     assert.deepEqual(await moves("entrance-self", entrance(true)), []);
     const scrollOnly = await moves("entrance-scroll", entrance(false));
     assert.ok(scrollOnly.length === 1 && scrollOnly[0].level === "WARN" && scrollOnly[0].width === 1440, JSON.stringify(scrollOnly));
-    const inScope = async (name, html) => (await check(dir, name, html, "--design", design, "--ignore", ".stage")).findings.filter((f) => f.check === "scope");
-    const wide = await inScope("scope-wide", stage(true));
-    assert.ok(wide.length && wide.every((f) => f.level === "WARN" && f.samples.length === 1 && f.samples[0].endsWith("button.next")), JSON.stringify(wide));
-    assert.deepEqual(await inScope("scope-narrow", stage(false)), []);
     const drift = await check(dir, "drift", drifting, "--design", design);
     assert.ok(!failed(drift).has("originals"), JSON.stringify(drift.findings.filter((f) => f.check === "originals")));
-    // 原作和图注上压了东西要报；good 页面里铺在底下的质感层不算
-    const stamp = (await check(dir, "stamped", stamped, "--design", design)).findings.find((f) => f.check === "originals" && f.level === "FAIL");
-    assert.ok(stamp && stamp.samples.includes("main > div.hang > svg over img") && !stamp.samples.some((x) => x.includes("circle")) && stamp.samples.some((x) => x.endsWith("figcaption")), JSON.stringify(stamp));
-
-    // 极简主义只允许一个强调色：.dot 的 --accent3 和 .glass 的 --accent2 都要报出来，玻璃效果也要报
-    const extra = (r) => [...new Set(r.findings.filter((f) => f.check === "palette" && f.level === "FAIL").map((f) => f.msg.match(/--accent\d/)[0]))].sort();
-    const one = await check(dir, "minimal", minimal, "--mix", "minimalism+fauvism");
-    assert.deepEqual(extra(one), ["--accent2", "--accent3"]);
-    assert.ok(failed(one).has("glass"));
-
-    // 排除区域里的问题不再算失败，区域外的照报
-    const scoped = await check(dir, "scoped", minimal, "--mix", "minimalism+fauvism", "--ignore", ".glass");
-    assert.deepEqual(extra(scoped), ["--accent3"]);
-    assert.ok(!failed(scoped).has("glass"));
-    // DESIGN.md 里的排除行会被读到；报告语言跟着 DESIGN.md：默认的英文版出英文报告，中文版（--lang zh）出中文报告
-    const designEn = path.join(dir, "DESIGN.en.md");
-    await fs.writeFile(designEn, `${(await exec(process.execPath, [mix, "bauhaus", "fauvism"])).stdout}\nExclude from checks: \`.glass\`\n`);
-    const scopedEn = await check(dir, "scoped-en", minimal, "--design", designEn, "--mix", "minimalism+fauvism");
-    assert.deepEqual(extra(scopedEn), ["--accent3"]);
-    assert.match(scopedEn.verdict, /\d+ failed, \d+ warnings; not checked: \.glass/);
-    assert.match(scopedEn.findings.find((f) => f.check === "palette" && f.level === "FAIL").msg, /^Uses --accent3; the structure allows only 1 accent colors$/);
-    const designZh = path.join(dir, "DESIGN.zh.md");
-    await fs.writeFile(designZh, `${(await exec(process.execPath, [mix, "bauhaus", "fauvism", "--lang", "zh"])).stdout}\n检查时排除：\`.glass\`\n`);
-    const scopedZh = await check(dir, "scoped-zh", minimal, "--design", designZh, "--mix", "minimalism+fauvism");
-    assert.deepEqual(extra(scopedZh), ["--accent3"]);
-    assert.match(scopedZh.verdict, /项未通过，\d+ 项提醒；不检查 \.glass/);
-    assert.match(scopedZh.findings.find((f) => f.check === "palette" && f.level === "FAIL").msg, /^用了 --accent3，骨架只允许 1 个强调色$/);
-    // --lang 盖过 DESIGN.md 的语言
-    assert.match((await check(dir, "scoped-zh-en", minimal, "--design", designZh, "--mix", "minimalism+fauvism", "--lang", "en")).verdict, /not checked: \.glass/);
   } finally {
     await fs.rm(dir, { recursive: true, force: true });
   }

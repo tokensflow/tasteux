@@ -131,7 +131,8 @@ test("every English combination is free of Chinese and keeps the same skeleton a
     const en = style.designDoc(style.resolve([S.id, F.id], "en"), "a bookstore poster", "en");
     const zh = style.designDoc(style.resolve([S.id, F.id], "zh"), "a bookstore poster");
     const where = `${S.id}+${F.id}`;
-    assert.doesNotMatch(en, han, `${where}: ${en.match(new RegExp(`.{0,40}${han.source}.{0,10}`))?.[0]}`);
+    // 失败消息里的上下文用回溯正则取，很慢，只在真有中文时才算
+    if (han.test(en)) assert.fail(`${where}: ${en.match(new RegExp(`.{0,40}${han.source}.{0,10}`))?.[0]}`);
     // 前言（Stitch 读的部分）除名字、描述、注释和语言行外完全一样；check.mjs 认的组合也一样
     const front = (doc) => doc.split("\n---\n")[0].split("\n").filter((l) => !/^(name|description|x-style-mix-lang):/.test(l)).map((l) => l.replace(/ #.*$/, ""));
     assert.deepEqual(front(en), front(zh), where);
@@ -253,7 +254,7 @@ test("each structure decides its scroll camera, and every output says icons are 
     for (const text of [style.designDoc(m, "a bookstore poster", lang), style.codePrompt(m, lang)]) {
       assert.match(text, /inline SVG|内联 SVG/);
       // 网站工作台会把提示词原样显示出来，所以连这条规则本身也不能写出 emoji 字符
-      assert.doesNotMatch(text, emoji, `${S.id}+${F.id} ${lang}: ${text.match(new RegExp(`.{0,30}${emoji.source}`, "u"))?.[0]}`);
+      if (emoji.test(text)) assert.fail(`${S.id}+${F.id} ${lang}: ${text.match(new RegExp(`.{0,30}${emoji.source}`, "u"))?.[0]}`);
       assert.match(text, /U\+2194–U\+2199/);
       assert.match(text, /one scroll per page|一页只有一个滚动/i);
     }
