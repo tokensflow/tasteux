@@ -21,16 +21,32 @@ jobs:
           cache: 'npm'
           cache-dependency-path: deploy/package-lock.json
 
-      - name: Install system dependencies (ImageMagick, cwebp, zip)
+      # ImageMagick 和 cwebp 不在 runner 镜像里。apt 镜像站慢的时候要 4 分多钟，所以把 .deb 缓存起来，用 dpkg 直接装；
+      # 缓存没命中或装不上（比如 runner 镜像换了依赖）才走 apt。zip 镜像里自带。
+      - name: Cache ImageMagick and cwebp packages
+        id: apt-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/apt-debs
+          key: debs-imagemagick-webp-${{ runner.os }}-${{ env.ImageOS }}-v1
+
+      - name: Install system dependencies (ImageMagick, cwebp)
         run: |
-          sudo apt-get update
-          sudo apt-get install -y imagemagick webp zip
+          sudo rm -f /var/lib/man-db/auto-update
+          if ! { ls ~/apt-debs/*.deb >/dev/null 2>&1 && sudo dpkg -i ~/apt-debs/*.deb >/dev/null; }; then
+            sudo apt-get update -o Acquire::Retries=3
+            mkdir -p ~/apt-debs/partial
+            sudo apt-get install -y -f --no-install-recommends -o Dir::Cache::Archives="$HOME/apt-debs" imagemagick webp
+            sudo chown -R "$USER" ~/apt-debs
+          fi
+          rm -rf ~/apt-debs/partial ~/apt-debs/lock
           if ! command -v magick >/dev/null 2>&1; then
             printf '%s\n' '#!/bin/sh' 'if [ "$1" = "identify" ]; then shift; exec identify "$@"; fi' 'exec convert "$@"' | sudo tee /usr/local/bin/magick > /dev/null
             sudo chmod +x /usr/local/bin/magick
           fi
           magick -version
           cwebp -version
+          zip -v | head -2
 
       - name: Cache responsive images
         uses: actions/cache@v4

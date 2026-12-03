@@ -92,7 +92,7 @@ function page(template, metadata, name, content) {
 <body>
   <div class="pv doc-tex" data-texture="sky" aria-hidden="true"><div class="pv-tex"></div></div>
   <a class="skip" href="#article">${en ? "Skip to content" : "跳到正文"}</a>
-  <header class="bar"><a class="brand" href="/"><b>tasteux</b><em lang="en">Style Mix</em></a><nav aria-label="${en ? "Pages" : "页面"}">${en ? `<a href="${EN}#workbench">Mix</a><a href="${EN}#plates">Catalog</a><a href="${EN}#install">Install</a><a href="${metadata.alt?.zh ?? HOME}" hreflang="zh-CN" lang="zh-CN">中文</a>` : `<a href="/#workbench">混合</a><a href="/#plates">图鉴</a><a href="/#install">安装</a><a href="${metadata.alt?.en ?? EN}" hreflang="en" lang="en">EN</a>`}</nav></header>
+  <header class="bar"><a class="brand" href="${en ? EN : "/"}"><b>tasteux</b><em lang="en">Style Mix</em></a><nav aria-label="${en ? "Pages" : "页面"}">${en ? `<a href="${EN}#workbench">Mix</a><a href="${EN}#plates">Catalog</a><a href="${EN}#install">Install</a><a href="${metadata.alt?.zh ?? HOME}" hreflang="zh-CN" lang="zh-CN">中文</a>` : `<a href="/#workbench">混合</a><a href="/#plates">图鉴</a><a href="/#install">安装</a><a href="${metadata.alt?.en ?? EN}" hreflang="en" lang="en">EN</a>`}</nav></header>
   <main class="article-page" id="article">
     ${en ? (metadata.url === EN ? "" : `<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="${EN}">tasteux Style Mix</a><span aria-hidden="true"> / </span><span aria-current="page">${esc(name)}</span></nav>`) : `<nav class="breadcrumbs" aria-label="面包屑"><a href="/">tasteux Style Mix</a><span aria-hidden="true"> / </span><span aria-current="page">${esc(name)}</span></nav>`}
     ${content}
@@ -228,7 +228,7 @@ export async function buildSite(output) {
   // 只在浏览器里跳，服务端照常返回 200，hreflang、canonical 和 sitemap 都不变，不产生服务器重定向。
   const langRoute = (html) => {
     const en = html.includes('<html lang="zh-CN"') && html.match(/hreflang="en" href="https:\/\/tasteux\.com([^"]+)"/)?.[1];
-    const go = en ? `if (p === "zh") return; if (!p) { if (/bot|crawl|spider|slurp|preview|lighthouse|headless/i.test(navigator.userAgent)) return; var l = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""]; if (!l[0] || l.some(function (x) { return /^zh/i.test(x); })) return; } location.replace(${JSON.stringify(en)} + location.search + location.hash);` : "";
+    const go = en ? `if (p === "zh") return; if (!p) { if (/bot|crawl|spider|slurp|preview|lighthouse|headless|google|mediapartners|inspection/i.test(navigator.userAgent)) return; var l = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""]; if (!l[0] || l.some(function (x) { return /^zh/i.test(x); })) return; } location.replace(${JSON.stringify(en)} + location.search + location.hash);` : "";
     return html.replace(/<meta charset="utf-8">/, (m) => `${m}
   <script>(function () { var k = "tasteux-lang", p; try { p = localStorage.getItem(k); } catch (e) {} document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("a[hreflang]"); if (a) try { localStorage.setItem(k, /^zh/i.test(a.hreflang) ? "zh" : "en"); } catch (x) {} }); ${go} })();</script>`);
   };

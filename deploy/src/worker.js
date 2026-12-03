@@ -1,13 +1,14 @@
 // tasteux.com 的 Worker：只接 /api/e（工作台匿名计数）和 /stats/（搭配排行，URL 带密钥才能看）。
 // 其余请求由静态资源直接返回，不经过这里（cloudflare.config.ts 的 runWorkerFirst）。
 // 计数只存“日期 + 动作 + 骨架 + 表皮 + 次数”，不存 IP、UA、Cookie 或任何访客标识。
-import data from "../../skill/schools.json";
+import data from "../../skill/schools.json" with { type: "json" };
 
 // /stats/?key=… 的密钥只存 SHA-256，仓库里没有明文。
 const STATS_KEY_SHA256 = "b80f873872cbbc36a1ffd74cb251409382956ad1b3bd665cdef3f0257b02dab8";
 const EVENTS = new Set(["open", "pair", "copy-code", "copy-image", "copy-install", "download-md", "download-html"]);
 const PAIRLESS = new Set(["open", "copy-install"]);
-const byId = Object.fromEntries(data.schools.map((s) => [s.id, s]));
+// Map 而不是普通对象：constructor、__proto__ 这类原型链上的名字不能被当成流派
+const byId = new Map(data.schools.map((s) => [s.id, s]));
 const isStructure = (s) => Boolean(s?.structure);
 
 let ready;
@@ -19,14 +20,15 @@ export function parseEvent(body) {
   try { v = JSON.parse(body); } catch { return null; }
   if (!v || typeof v !== "object" || !EVENTS.has(v.e)) return null;
   if (PAIRLESS.has(v.e)) return { e: v.e, s: "", f: "" };
-  if (!isStructure(byId[v.s]) || !byId[v.f]) return null;
+  if (typeof v.s !== "string" || typeof v.f !== "string" || !isStructure(byId.get(v.s)) || !byId.has(v.f)) return null;
   return { e: v.e, s: v.s, f: v.f };
 }
 
 async function record(request, env) {
   if (request.method !== "POST") return new Response(null, { status: 405 });
   const origin = request.headers.get("Origin");
-  if (origin && new URL(origin).host !== new URL(request.url).host) return new Response(null, { status: 403 });
+  // 浏览器在沙箱 iframe 等情形会发 Origin: null；解析不了或不同源都拒收（403），不让它走到 503
+  if (origin && URL.parse(origin)?.host !== new URL(request.url).host) return new Response(null, { status: 403 });
   const body = await request.text();
   if (body.length > 200) return new Response(null, { status: 413 });
   const ev = parseEvent(body);
@@ -43,7 +45,7 @@ async function sha256(text) {
 }
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const name = (id) => (byId[id] ? `${byId[id].name} <small>${esc(byId[id].en ?? id)}</small>` : esc(id));
+const name = (id) => (byId.has(id) ? `${byId.get(id).name} <small>${esc(byId.get(id).en ?? id)}</small>` : esc(id));
 const LABELS = { open: "打开工作台", pair: "选定一组搭配（停留 2 秒）", "copy-code": "复制代码提示词", "copy-image": "复制生图提示词", "copy-install": "复制安装命令", "download-md": "下载 DESIGN.md", "download-html": "下载示例 HTML" };
 
 async function stats(request, env) {

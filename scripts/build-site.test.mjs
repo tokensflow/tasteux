@@ -200,10 +200,54 @@ test("generator refuses filesystem roots, repository ancestors, and source direc
   }
 });
 
-test("rebuilding does not duplicate static cards or metadata", async () => {
+test("rebuilding does not duplicate static cards or metadata, and skill ZIPs are byte-identical", async () => {
   const first = await fs.readFile(pageFile("/"), "utf8");
+  const zipDir = path.join(output, "skill/downloads");
+  const zips = async () => Object.fromEntries(await Promise.all((await fs.readdir(zipDir)).map(async (f) => [f, (await fs.readFile(path.join(zipDir, f))).toString("base64")])));
+  const before = await zips();
+  assert.equal(Object.keys(before).length, 4);
+  // ZIP 的时间戳精度是 2 秒：隔开 2 秒再构建，没固定时间戳时字节一定不同
+  await new Promise((r) => setTimeout(r, 2100));
   assert.deepEqual(await buildSite(output), pages);
   assert.equal(await fs.readFile(pageFile("/"), "utf8"), first);
+  assert.deepEqual(await zips(), before);
+});
+
+test("every English page's logo links to the English home page", async () => {
+  const files = (await fs.readdir(path.join(output, "en"), { recursive: true })).filter((f) => f.endsWith("index.html") && !f.startsWith("showcase"));
+  assert.ok(files.length >= 11);
+  for (const f of files) {
+    const brand = (await fs.readFile(path.join(output, "en", f), "utf8")).match(/<a class="brand" href="([^"]*)"/)?.[1];
+    if (brand !== undefined && f !== "index.html") assert.equal(brand, "/en/", f);
+  }
+});
+
+test("Chinese pages send a visitor to the matching English page exactly when they should", async () => {
+  const vm = await import("node:vm");
+  const html = await fs.readFile(pageFile("/schools/bauhaus/"), "utf8");
+  const script = html.match(/<script>(\(function \(\) \{ var k = "tasteux-lang"[\s\S]*?)<\/script>/)[1];
+  const rand = ((seed) => () => (seed = (seed * 1103515245 + 12345) % 2 ** 31) / 2 ** 31)(7);
+  const pick = (xs) => xs[Math.floor(rand() * xs.length)];
+  const TAGS = ["en-US", "en", "zh-CN", "zh-TW", "zh-Hant-HK", "ZH", "ja", "fr-FR", "", "de"];
+  const BROWSERS = ["Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"];
+  const CRAWLERS = ["Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)", "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 (compatible; Google-InspectionTool/1.0;)", "Mediapartners-Google", "Mozilla/5.0 (compatible; GoogleOther)", "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/141.0.0.0 Safari/537.36"];
+  const failures = [];
+  for (let i = 0; i < 2000; i++) {
+    const crawler = rand() < 0.4;
+    const ua = crawler ? pick(CRAWLERS) : pick(BROWSERS);
+    const languages = Array.from({ length: Math.floor(rand() * 4) }, () => pick(TAGS));
+    const pref = pick([null, null, "zh", "en"]);
+    let target = null;
+    vm.runInNewContext(script, {
+      navigator: { userAgent: ua, languages, language: languages[0] ?? "" },
+      localStorage: { getItem: () => pref, setItem() {} },
+      document: { addEventListener() {} },
+      location: { search: "?q=1", hash: "#mix=a+b", replace: (u) => (target = u) },
+    });
+    const expected = pref === "en" || (pref === null && !crawler && Boolean(languages[0]) && !languages.some((l) => /^zh/i.test(l)));
+    if ((target !== null) !== expected || (target && target !== "/en/schools/bauhaus/?q=1#mix=a+b")) failures.push({ ua, languages, pref, target });
+  }
+  assert.deepEqual(failures.slice(0, 5), []);
 });
 
 async function currentAssets() {
