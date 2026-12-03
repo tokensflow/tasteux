@@ -95,6 +95,11 @@ export const SAMPLE_EN = [
   ["周三", "Wed"], ["夜读会", "Night reading"], ["二十个座位，一本书，读到打烊。", "Twenty seats, one book, open until closing."],
   ["¥99", "$15"], ["年度会员", "Membership"], ["全年九折，生日送一本店员推荐。", "10% off all year, plus a staff pick on your birthday."],
   ["上海 · 徐汇区 · 每天 10:00–22:00", "Shanghai · Xuhui · Open daily 10:00–22:00"],
+  ["店员书单", "Staff picks"],
+  ["看不见的城市", "Invisible Cities"], ["卡尔维诺", "Italo Calvino"],
+  ["夜航西飞", "West with the Night"], ["柏瑞尔·马卡姆", "Beryl Markham"],
+  ["海浪", "The Waves"], ["弗吉尼亚·伍尔夫", "Virginia Woolf"],
+  ["关掉一半的灯，书页就亮了。", "Dim half the lights, and the pages light up."], ["周三夜读会", "Wednesday night reading"],
 ];
 
 // 英文页用到的骨架网格，一句话。

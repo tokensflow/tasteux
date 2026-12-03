@@ -567,3 +567,74 @@
 @media (prefers-reduced-motion: reduce) {
   .pv { transition: none; }
 }
+
+/* ---------- 往下读的两块：店员书单、一句引语（每种骨架都有，字体颜色跟着骨架和表皮） ---------- */
+.pv-page > .pv-shelf, .pv-page > .pv-quote { grid-column: 1 / -1; }
+.pv-shelf { display: grid; gap: 14px; padding-top: 20px; border-top: 1px solid var(--line); }
+.pv-books { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
+.pv-books li { display: grid; gap: 4px; align-content: start; }
+.pv-books b { font-family: var(--font-display); font-weight: var(--display-weight); font-size: 44px; line-height: 1; color: var(--accent); }
+.pv-books span { font-weight: 600; }
+.pv-books em { font-style: normal; font-size: 12px; color: var(--muted); }
+.pv-quote { margin: 0; padding: 24px 0 8px; }
+.pv-quote p { font-family: var(--font-display); font-weight: var(--display-weight); text-transform: var(--display-transform); letter-spacing: var(--display-tracking); font-size: clamp(26px, 6cqi, 56px); line-height: 1.08; }
+.pv-quote cite { display: block; margin-top: 12px; font-style: normal; font-size: 12px; letter-spacing: 0.08em; color: var(--muted); }
+
+/* 骨架各自的处理 */
+.pv[data-structure="art-deco"] .pv-shelf, .pv[data-structure="art-deco"] .pv-quote { justify-self: stretch; text-align: center; }
+.pv[data-structure="art-deco"] .pv-books li { justify-items: center; }
+.pv[data-structure="art-deco"] .pv-books b { font-weight: 300; color: var(--ink); }
+.pv[data-structure="de-stijl"] .pv-shelf, .pv[data-structure="de-stijl"] .pv-quote { padding: 18px 20px; background: var(--bg); border: 0; }
+.pv[data-structure="minimalism"] .pv-books b { color: var(--ink); font-size: 28px; }
+.pv[data-structure="minimalism"] .pv-quote p { max-width: 14em; font-size: clamp(22px, 4cqi, 36px); }
+.pv[data-structure="bauhaus"] .pv-shelf { border-top-width: 6px; }
+.pv[data-structure="dunhuang"] .pv-shelf { border-top: 0; border-block: 1px solid var(--line); padding-block: 16px; }
+.pv[data-structure="futurism"] .pv-quote p, .pv[data-structure="constructivism"] .pv-quote p { transform: skewX(-10deg); transform-origin: left bottom; }
+.pv[data-structure="suprematism"] .pv-quote { transform: rotate(-4deg); transform-origin: left center; }
+.pv[data-structure="dada"] .pv-books li:nth-child(odd), .pv[data-structure="memphis"] .pv-books li:nth-child(odd) { transform: rotate(-3deg); }
+.pv[data-structure="dada"] .pv-books li:nth-child(even), .pv[data-structure="memphis"] .pv-books li:nth-child(even) { transform: rotate(2.5deg); }
+.pv[data-structure="dada"] .pv-quote p { display: inline; padding: 0 0.15em; background: var(--accent); color: var(--on-accent); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.pv[data-structure="cubism"] .pv-books li:nth-child(2) { transform: translateY(14px); }
+@container (max-width: 560px) {
+  .pv .pv-books { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .pv .pv-books li { grid-template-columns: auto 1fr; column-gap: 12px; align-items: baseline; }
+  .pv .pv-books em { grid-column: 2; }
+}
+
+/* ---------- 进场：打开示例或换一组搭配时播一次，按骨架的镜头方式（skill 里的 motion.camera）各走各的 ---------- */
+.pv { --pv-enter: pv-pull; --pv-ease: cubic-bezier(0.2, 0, 0, 1); --pv-dur: 640ms; }
+.pv[data-structure="minimalism"] { --pv-enter: pv-fade; --pv-ease: ease-out; }
+.pv[data-structure="futurism"], .pv[data-structure="suprematism"], .pv[data-structure="constructivism"] { --pv-enter: pv-diag; --pv-ease: cubic-bezier(0.2, 0.9, 0.1, 1); }
+.pv[data-structure="art-deco"] { --pv-enter: pv-axis; --pv-dur: 900ms; }
+.pv[data-structure="dunhuang"] { --pv-enter: pv-band; --pv-dur: 800ms; }
+.pv[data-structure="dada"], .pv[data-structure="memphis"] { --pv-enter: pv-stamp; --pv-ease: steps(4, end); --pv-dur: 360ms; }
+.pv[data-structure="cubism"] { --pv-enter: pv-split; --pv-ease: cubic-bezier(0.16, 1, 0.3, 1); }
+@media (prefers-reduced-motion: no-preference) {
+  .pv.pv-in :is(.pv-title span, .pv-lede, .pv-cta, .pv-img, .pv-art > i, .pv-cell) {
+    animation: var(--pv-enter) var(--pv-dur) var(--pv-ease) both;
+    animation-delay: calc(var(--d, 0) * 110ms);
+  }
+  .pv.pv-in .pv-title span + span { --d: 1; --sx: -1; }
+  .pv.pv-in .pv-img { --d: 2; }
+  .pv.pv-in .pv-art > i:nth-child(1) { --d: 2; } .pv.pv-in .pv-art > i:nth-child(2) { --d: 3; --sx: -1; }
+  .pv.pv-in .pv-art > i:nth-child(3) { --d: 4; } .pv.pv-in .pv-art > i:nth-child(4) { --d: 5; --sx: -1; }
+  .pv.pv-in :is(.pv-lede, .pv-cta) { --d: 3; }
+  .pv.pv-in .pv-cell.c1 { --d: 4; } .pv.pv-in .pv-cell.c2 { --d: 5; --sx: -1; } .pv.pv-in .pv-cell.c3 { --d: 6; }
+  /* 下载的示例页：书单和引语滚进视口时再按同一个镜头进场，落定后不动 */
+  @supports (animation-timeline: view()) {
+    .pv.pv-scroll :is(.pv-books li, .pv-quote) { animation: var(--pv-enter) linear both; animation-timeline: view(); animation-range: cover 0% cover 40%; }
+    .pv.pv-scroll .pv-books li:nth-child(2) { --sx: -1; }
+  }
+}
+@keyframes pv-pull { from { opacity: 0; transform: scale(1.12); } }
+@keyframes pv-fade { from { opacity: 0; } }
+@keyframes pv-diag { from { opacity: 0; transform: translate(-16cqi, 7cqi) skewX(-14deg); } }
+@keyframes pv-axis { from { opacity: 0; clip-path: inset(0 50% 0 50%); } to { opacity: 1; clip-path: inset(0 0 0 0); } }
+@keyframes pv-band { from { opacity: 0; transform: translateX(-12cqi); } }
+@keyframes pv-stamp { from { opacity: 0; transform: scale(1.5) rotate(-7deg); } }
+@keyframes pv-split { from { opacity: 0; transform: translate(calc(var(--sx, 1) * 7cqi), calc(var(--sx, 1) * -4cqi)); } }
+/* 敦煌：书单和引语排在页脚上面；构成主义：斜线背景只铺满第一屏，不压住下面的引语 */
+.pv[data-structure="dunhuang"] .pv-shelf { grid-row: 4; }
+.pv[data-structure="dunhuang"] .pv-quote { grid-row: 5; }
+.pv[data-structure="dunhuang"] .pv-foot { grid-row: 6; }
+.pv[data-structure="constructivism"] .pv-art { bottom: auto; height: min(100%, 760px); }

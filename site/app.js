@@ -385,6 +385,10 @@ function apply() {
   const F = byId[state.f];
   loadFonts(S);
   const m = paint(stagePv, S, F);
+  // 每换一次搭配，预览重播一次进场（减弱动态效果时 CSS 里不播）
+  stagePv.classList.remove("pv-in");
+  void stagePv.offsetWidth;
+  stagePv.classList.add("pv-in");
   stagePv.setAttribute("aria-label", L.stageLabel(m, S.name, F.name));
   renderLabel(m);
   renderDuo(m);
@@ -533,6 +537,7 @@ async function sampleHtml(m) {
   const pv = $("pv-tpl").content.firstElementChild.cloneNode(true);
   paint(pv, S, F);
   pv.removeAttribute("aria-hidden");
+  pv.classList.add("pv-in", "pv-scroll");
   const swap = (el, tag, attrs = {}) => {
     const next = Object.assign(document.createElement(tag), attrs);
     for (const a of el.attributes) next.setAttribute(a.name, a.value);
