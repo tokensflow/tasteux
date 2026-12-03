@@ -15,6 +15,7 @@
 }
 
 :where(.pv) :where(h1, h2, p) { margin: 0; }
+.pv a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
 .pv-tex { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 
