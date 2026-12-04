@@ -6,7 +6,6 @@ import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import https from "node:https";
 import { isIP } from "node:net";
-import { FEATURED_IDS } from "../site/catalog.mjs";
 import { INSTALL_TARGETS, installCommand, SKILL_FILES } from "../site/install.mjs";
 
 const origin = process.env.SITE_ORIGIN ?? "https://tasteux.com";
@@ -53,7 +52,8 @@ const runtime = await (await get(`${base}schools.json`)).json();
 assert.equal(runtime.schools.length, 24);
 const sitemap = await (await get("/sitemap.xml")).text();
 const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-const zhUrls = ["/", ...FEATURED_IDS.map((id) => `/schools/${id}/`), "/guides/art-movement-web-design/", "/about/", "/privacy/"];
+const schools = JSON.parse(await fs.readFile(new URL("../skill/schools.json", import.meta.url), "utf8")).schools;
+const zhUrls = ["/", ...schools.map((s) => `/schools/${s.id}/`), "/guides/art-movement-web-design/", "/guides/tasteux-redesign/", "/about/", "/privacy/", "/custom/"];
 assert.deepEqual([...urls].sort(), [...zhUrls, ...zhUrls.map((url) => `/en${url}`)].map((url) => origin + url).sort());
 // sitemap、canonical、hreflang 和站内链接都必须指向直接返回 200 的网址：任何一跳重定向都会被 Search Console 记成“重定向页面”。
 const targets = new Set(urls);
