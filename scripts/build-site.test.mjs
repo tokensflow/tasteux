@@ -3,7 +3,8 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
-import { buildSite, adSlotMarkup } from "./build-site.mjs";
+import { buildSite, adSlotMarkup, lastBuildDates } from "./build-site.mjs";
+import { oklchToHex } from "../site/palette.mjs";
 import { FEATURED_IDS, plateMarkup } from "../site/catalog.mjs";
 import { IMAGE_WIDTHS } from "../site/images.mjs";
 import { buildAssets } from "./assets.mjs";
@@ -79,7 +80,7 @@ test("built homepage exposes all platform downloads and invocation instructions 
 });
 
 test("every landing page has unique metadata and truthful structured data", async () => {
-  assert.equal(pages.length, 24);
+  assert.equal(pages.length, 12 + data.schools.length * 2);
   const titles = new Set();
   const descriptions = new Set();
   for (const url of pages) {
@@ -137,11 +138,12 @@ test("sitemap lists only canonical content pages and robots advertises it", asyn
   const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
   assert.deepEqual(urls, pages.map((url) => origin + url));
   assert.ok(!sitemap.includes("#mix="));
-  // lastmod 是内容源文件最后一次提交的日期，不是构建时间。
+  // lastmod 按页：取自 scripts/lastmod.json，而且那份文件和这次构建出的页面内容对得上（改了页面就要重跑 build-site.mjs 再提交）。
+  const stored = JSON.parse(await fs.readFile(new URL("./lastmod.json", import.meta.url), "utf8"));
   const lastmods = [...sitemap.matchAll(/<lastmod>(.*?)<\/lastmod>/g)].map((m) => m[1]);
-  assert.equal(lastmods.length, urls.length);
-  const committed = execFileSync("git", ["log", "-1", "--format=%cs", "--", "site", "skill/schools.json", "scripts/editorial.mjs", "scripts/build-site.mjs"], { encoding: "utf8" }).trim();
-  assert.ok(lastmods.every((d) => d === committed), `${lastmods} ≠ ${committed}`);
+  assert.deepEqual(lastmods, pages.map((url) => stored[url]?.date));
+  for (const url of pages) assert.equal(stored[url].hash, lastBuildDates[url].hash, `${url} 的内容变了，scripts/lastmod.json 没更新`);
+  assert.ok(new Set(lastmods).size > 1, "所有页面的 lastmod 是同一天");
   const robots = await fs.readFile(path.join(output, "robots.txt"), "utf8");
   assert.ok(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
   assert.ok(!robots.includes("Disallow:"));
@@ -164,7 +166,7 @@ test("internal links and assets resolve in the deployable output", async () => {
 });
 
 test("surface-only schools use a valid skeleton and generated images are labelled", async () => {
-  for (const id of FEATURED_IDS) {
+  for (const { id } of data.schools) {
     const html = await fs.readFile(pageFile(`/schools/${id}/`), "utf8");
     const school = data.schools.find((s) => s.id === id);
     assert.ok(html.includes(school.intro));
@@ -174,14 +176,38 @@ test("surface-only schools use a valid skeleton and generated images are labelle
   }
 });
 
-test("catalog escapes content and does not link to unpublished schools", () => {
+test("catalog escapes content and links every school to its page", () => {
   const school = structuredClone(data.schools[0]);
   school.name = '<img src=x onerror="alert(1)">';
   school.intro = "<script>alert(1)</script>";
   const html = plateMarkup(school, 0);
   assert.ok(html.includes("&lt;script&gt;"));
   assert.ok(!html.includes("<script>"));
-  assert.ok(!html.includes(`href="schools/${school.id}/"`));
+  assert.ok(html.includes(`href="schools/${school.id}/"`));
+});
+
+test("every English movement page answers palette, font and artwork questions for search and AI", async () => {
+  assert.equal(oklchToHex("oklch(0.628 0.2577 29.23)"), "#ff0000");
+  assert.equal(oklchToHex("oklch(1 0 0)"), "#ffffff");
+  for (const school of data.schools) {
+    const url = `/en/schools/${school.id}/`;
+    const html = await fs.readFile(pageFile(url), "utf8");
+    const hex = oklchToHex(school.palette.accent);
+    assert.ok(html.includes(`data-copy="${hex}"`), url);
+    assert.ok(html.match(/class="article-lede">([^<]*)/)[1].includes(hex), `${url} 首段没有主色 hex`);
+    assert.ok(html.includes(`<h1>${school.en} web design</h1>`), url);
+    assert.ok(html.includes("fonts.google.com/specimen/"), url);
+    assert.ok(/<title>[^<]*color palette, fonts and AI prompt \| tasteux<\/title>/.test(html), url);
+    assert.ok(!/[\u4e00-\u9fff]/.test(html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<(a|span)[^>]*lang="zh(-CN)?"[^>]*>[^<]*<\/\1>/g, "").replace(/<head>[\s\S]*?<\/head>/, "")), `${url} 还有中文`);
+    const page = schemas(html).find((n) => n["@type"] === "WebPage");
+    assert.match(page.about.sameAs[0], /^https:\/\/www\.wikidata\.org\/wiki\/Q\d+$/);
+    assert.match(page.dateModified, /^\d{4}-\d{2}-\d{2}$/);
+    const work = school.works?.[0];
+    if (work && (await fs.access(path.join(output, "art", `${school.id}.jpg`)).then(() => true, () => false))) {
+      assert.equal(page.image.acquireLicensePage, work.page);
+      assert.ok(page.image.license.startsWith("https://creativecommons.org/"));
+    } else assert.equal(page.image, undefined);
+  }
 });
 
 test("surface color studies have palette and texture without JavaScript", () => {

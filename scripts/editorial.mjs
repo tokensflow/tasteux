@@ -161,3 +161,18 @@ export function aboutBody(data) {
     </div>
   </article>`;
 }
+
+// 流派页“字体”一节：每副骨架为什么选这两款 Google Fonts（事实以 schools.json 的 structure.type 为准）。
+export const FONT_NOTES = {
+  cubism: "Abril Fatface 是粗细对比强烈的现代体（Didone）标题字，像 19 世纪报纸和海报上的大标题，正好接上毕加索和布拉克贴进静物里的报纸铅字；Libre Franklin 取自 1902 年的 Franklin Gothic，和立体主义同一个年代。",
+  futurism: "Saira Extra Condensed 的字身窄、转角方，全大写排出来像被速度拉长；正文用同家族的 Saira，标题和正文是一套比例。",
+  suprematism: "Unbounded 又宽又方，大写时像一块块压在白底上的几何体；PT Sans 是为俄罗斯公共字体项目做的西里尔 / 拉丁字体，和至上主义同出一个语境。",
+  constructivism: "Oswald 是窄长的粗体无衬线，大写时最像苏联海报上的木刻和模板字；正文的 PT Sans 同样兼顾西里尔字母。",
+  dada: "Alfa Slab One 是厚重的粗衬线，像招贴上的木活字；Courier Prime 是打字机字体。达达的印刷品本来就是木活字和打字稿混排。",
+  "de-stijl": "Archivo Black 全大写，笔画粗而均匀，排出来是一块块黑色方块，和格子里的黑线是同一种重量；正文用同家族的 Archivo。",
+  bauhaus: "Jost 参照 1927 年保罗·伦纳的 Futura，字形由圆和直线构成，和包豪斯的几何课一脉相承；标题和正文都用它，只靠字重和字号拉开层级。",
+  "art-deco": "Poiret One 是细线几何装饰字，只适合大号展示；正文用 Josefin Sans，几何、修长，带一点 1920 年代的味道。",
+  minimalism: "Instrument Sans 是中性的现代无衬线，标题和正文共用一款，只用 500 和常规两种字重，不让字体本身抢戏。",
+  memphis: "Bungee 照着城市竖排招牌画成，方头方脑、全大写最有劲；正文用转角略圆的 Rubik，和孟菲斯的圆点与胶囊形一个脾气。",
+  dunhuang: "Cormorant Garamond 和 EB Garamond 都是古典衬线，字形安静，和宋体中文放在一起不打架，适合长段的展览说明。",
+};

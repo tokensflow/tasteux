@@ -119,7 +119,7 @@ try {
     for (let i = 0; i < HERO_SLIDES.length; i++) {
       await select(i);
       assert.ok(await evaluate('document.documentElement.scrollWidth <= innerWidth'), `Overflow: ${width}, ${i}`);
-      assert.ok(await evaluate('(()=>{const s=document.querySelector(".hero-slide:not([hidden])");return s.querySelector("h2").scrollWidth <= s.querySelector("h2").clientWidth+1})()'), `Title clipped: ${width}, ${i}`);
+      assert.ok(await evaluate('(()=>{const s=document.querySelector(".hero-slide:not([hidden])");return s.querySelector(".hero-slogan").scrollWidth <= s.querySelector(".hero-slogan").clientWidth+1})()'), `Title clipped: ${width}, ${i}`);
       assert.ok(await evaluate('(()=>{const s=document.querySelector(".hero-slide:not([hidden])"),r=s.querySelector(".hero-art").getBoundingClientRect(),walker=document.createTreeWalker(s.querySelector(".hero-wordmark"),NodeFilter.SHOW_TEXT);let node;while(node=walker.nextNode()){const range=document.createRange();range.selectNodeContents(node);for(const w of range.getClientRects())if(Math.min(r.right,w.right)-Math.max(r.left,w.left)>1 && Math.min(r.bottom,w.bottom)-Math.max(r.top,w.top)>1)return false}return true})()'), `Visual under brand text: ${width}, ${i}`);
       assert.ok(await evaluate('(()=>{const s=document.querySelector(".hero-slide:not([hidden])");return s.querySelector(".hero-poster-foot").getBoundingClientRect().bottom <= s.querySelector(".hero-poster-content").getBoundingClientRect().bottom+1})()'), `Poster footer outside frame: ${width}, ${i}`);
       if (width === 390) await screenshot(`carousel-mobile-${i + 1}`);

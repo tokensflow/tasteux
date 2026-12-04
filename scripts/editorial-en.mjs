@@ -288,3 +288,28 @@ export function enCustomBody(inquiry) {
     </div>
   </article>`;
 }
+
+// "Which fonts fit…" section on movement pages: why each structure uses its two Google Fonts (facts from schools.json structure.type).
+export const FONT_NOTES_EN = {
+  cubism: "Abril Fatface is a high-contrast Didone display face in the spirit of 19th-century newspaper and poster headlines, the same kind of type Picasso and Braque glued into their still lifes. Libre Franklin revives Franklin Gothic from 1902, so the body copy comes from the same decade as the movement.",
+  futurism: "Saira Extra Condensed has narrow, squared-off letters that look stretched by speed when set in capitals. Body copy uses Saira from the same family, so headings and text share one set of proportions.",
+  suprematism: "Unbounded is wide and blocky; in capitals it reads like a row of geometric slabs on a white field. PT Sans was drawn for Russia's public type project and covers Cyrillic and Latin, which suits a movement born in Moscow.",
+  constructivism: "Oswald is a condensed bold sans, and in capitals it comes closest to the stencil and woodblock lettering on Soviet posters. PT Sans handles body copy and also covers Cyrillic.",
+  dada: "Alfa Slab One is a heavy slab serif that behaves like poster wood type; Courier Prime is a typewriter face. Dada printed matter mixed exactly those two: wood type and typescript.",
+  "de-stijl": "Archivo Black in capitals sets as solid black blocks, the same visual weight as the black bars of the grid. Body copy uses Archivo from the same family.",
+  bauhaus: "Jost follows Paul Renner's Futura of 1927, letters built from circles and straight lines in the spirit of the Bauhaus workshops. It sets both headings and body; hierarchy comes from weight and size alone.",
+  "art-deco": "Poiret One is a thin geometric display face meant for large sizes only. Josefin Sans carries the body copy: geometric, tall, with a hint of the 1920s.",
+  minimalism: "Instrument Sans is a neutral modern sans used for both headings and body in two weights, 500 and regular, so the type never competes with the content.",
+  memphis: "Bungee is drawn after vertical city signage and is at its loudest in capitals. Rubik's slightly rounded corners match Memphis dots and capsule shapes in the body copy.",
+  dunhuang: "Cormorant Garamond and EB Garamond are classical serifs with a calm texture. They sit comfortably next to Song-style Chinese type and hold up in long exhibition captions.",
+};
+
+// English homepage FAQ (plain visible Q&A, no FAQPage markup). Inserted before the install chapter.
+export const HOME_FAQ_EN = [
+  ["What is Style Mix?", "Style Mix by tasteux is an art movement mixer for web design. You pick two of 24 art movements: one sets the structure (grid, type, and motion), the other the surface (palette, texture, and imagery). It gives you a DESIGN.md, a coding prompt, and an image prompt, and the same pair always produces the same result."],
+  ["How is it different from frontend-design, Impeccable, or Taste Skill?", "Those skills mostly steer a coding agent away from generic AI layouts and review what it built. Style Mix gives the agent a specific look to aim for, taken from art history. They don't overlap, so you can use Style Mix to choose the style and one of them to review the page. Style Mix does ship a browser check against its own DESIGN.md, but it doesn't scan an existing site for generic AI patterns."],
+  ["What is a DESIGN.md?", "A plain Markdown file that describes a design system for coding agents: color tokens, fonts, layout rules, and things to avoid. Our files follow the token format from Google Stitch. Drop one into your project root and Claude Code, Cursor, or Codex will build to it."],
+  ["Is it free? Why are there ads?", "Yes. The web mixer and the agent skill are both free, with no account. A few clearly labeled Google AdSense slots pay for hosting; they never appear in the opening screen or the mixer."],
+  ["Can I use the results in commercial work?", "The DESIGN.md, prompts, and sample HTML you export are yours to use, including for clients. Images you generate from the image prompt follow the terms of the image tool you use. The museum originals shown on this site are public domain or CC0, each credited with its source."],
+  ["Which agents does it work with?", "Claude Code, Codex, and Pi have ready-made packages, and <code>npx skills add tokensflow/tasteux</code> installs it into any agent the skills CLI finds on your machine. Ask in English and you get English output."],
+];

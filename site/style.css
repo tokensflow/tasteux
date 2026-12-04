@@ -137,8 +137,8 @@ picture { display: block; }
 .hero-copy { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; padding: clamp(26px, 3.5vw, 52px); border-right: 1px solid var(--line); }
 .hero-mix { display: flex; align-items: center; gap: 14px; font: 500 12px/1.5 var(--f-sans); }
 .hero-mix > span { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 1px solid var(--ink); font: 12px var(--f-mono); }
-.hero-copy h2 { margin-top: 36px; font-size: clamp(28px, 2.7vw, 40px); line-height: 1.4; font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: -0.045em; }
-.hero-copy h2 span { display: block; }
+.hero-copy .hero-slogan { margin-top: 36px; font-size: clamp(28px, 2.7vw, 40px); line-height: 1.4; font-family: var(--font-display); font-weight: var(--display-weight); letter-spacing: -0.045em; }
+.hero-copy .hero-slogan span { display: block; }
 .hero-description { max-width: 25em; margin-top: 18px; color: var(--muted); font-size: 14px; line-height: 1.85; }
 .hero-cta { display: inline-flex; align-items: center; gap: 32px; min-height: 46px; margin-top: 26px; padding: 8px 18px; background: var(--accent); color: var(--on-accent); text-decoration: none; font-size: 14px; font-weight: 600; }
 /* 内联 SVG 图标：1.25px 细线，跟随文字颜色（v5 的细线风格）；不用 U+2197 这类会被系统渲染成 emoji 的字符 */
@@ -172,7 +172,7 @@ picture { display: block; }
   .hero-pickers button { padding-inline: 12px; }
   .hero-pickers button > span:last-child { display: none; }
   .hero-copy { padding: 28px; }
-  .hero-copy h2 { font-size: 30px; }
+  .hero-copy .hero-slogan { font-size: 30px; }
   .hero-description { font-size: 13px; }
 }
 @media (max-width: 720px) {
@@ -191,7 +191,7 @@ picture { display: block; }
   .hero-mixnote { position: static; margin-top: 26px !important; }
   .hero-slide, .hero[data-enhanced] .hero-slide { grid-template-columns: minmax(0, 1fr); }
   .hero-copy { min-height: 330px; padding: 22px 24px 26px; border-right: 0 !important; }
-  .hero-copy h2 { margin-top: 22px; font-size: clamp(26px, 6.8vw, 36px); }
+  .hero-copy .hero-slogan { margin-top: 22px; font-size: clamp(26px, 6.8vw, 36px); }
   .hero-description { margin-top: 12px; max-width: 30em; }
   .hero-cta { margin-top: 20px; min-height: 44px; font-size: 13px; }
   .hero-roles { display: none; }
@@ -682,6 +682,10 @@ html:not(.js) .quick-install .btn { display: none; }
 .js .reveal { opacity: 1; transform: none; transition: opacity 600ms var(--ease), transform 600ms var(--ease); }
 .js .reveal.is-in { opacity: 1; transform: none; }
 
+.faq-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 48px; max-width: 1040px; margin-inline: auto; }
+.faq-item h3 { font-size: 19px; line-height: 1.45; }
+.faq-item p { margin-top: 10px; color: var(--c-muted); line-height: 1.75; }
+@media (max-width: 760px) { .faq-list { grid-template-columns: minmax(0, 1fr); gap: 24px; } }
 .reading-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 40px; }
 .reading-item { display: block; padding: 18px 0; border-top: 1px solid var(--c-rule); text-decoration: none; }
 .reading-item h3 { font-size: 20px; line-height: 1.5; }
@@ -712,8 +716,17 @@ html:not(.js) .quick-install .btn { display: none; }
 .article-body .palette-list { list-style: none; padding: 0; }
 .palette-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 .palette-list code:last-child { color: var(--c-muted); }
+.copy-hex { appearance: none; min-height: 32px; padding: 0 8px; border: 1px solid var(--c-rule); background: transparent; color: inherit; font: 13px var(--f-mono); cursor: copy; }
+.copy-hex:hover { border-color: currentColor; }
+.article-updated { margin-top: 12px; font-size: 13px; color: var(--c-muted); text-align: center; }
+.article-body .plate-original picture { aspect-ratio: auto; background: none; }
+.article-body .plate-original img { width: auto; max-width: 100%; max-height: 520px; margin-inline: auto; }
+.works-list { font-size: 14px; }
+.article-body .plate-original { margin: 0 0 16px; }
+
 .palette-swatch { width: 28px; height: 28px; border: 1px solid var(--c-rule); flex: none; }
 .mix-recommendations p { margin-top: 6px; color: var(--c-muted); }
+.mix-recommendations a, .article-facts dd a { display: inline-flex; align-items: center; min-width: 32px; min-height: 32px; }
 .related-links { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-block: 20px; }
 .article-provenance { color: var(--c-muted); font-size: 13px; }
 

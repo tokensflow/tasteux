@@ -1,6 +1,7 @@
 // 示例网页（.pv）的配色变量。工作台（app.js）和静态流派页（build-site.mjs）共用，两边颜色一致。
 
-function luminance(color) {
+// OKLCH → 线性 sRGB（超出色域的分量截到 0–1）。
+function linearRgb(color) {
   const [L, C, H] = color.match(/oklch\(([^)]+)\)/)[1].trim().split(/\s+/).map(Number);
   const h = (H * Math.PI) / 180;
   const a = C * Math.cos(h);
@@ -9,10 +10,22 @@ function luminance(color) {
   const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
   const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
   const clamp = (v) => Math.min(1, Math.max(0, v));
-  const r = clamp(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s);
-  const g = clamp(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s);
-  const bl = clamp(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  return [
+    clamp(4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s),
+    clamp(-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s),
+    clamp(-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s),
+  ];
+}
+
+function luminance(color) {
+  const [r, g, b] = linearRgb(color);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+// 流派页给英文搜索者的 hex 色号（与 OKLCH 并排）。
+export function oklchToHex(color) {
+  const gamma = (v) => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
+  return "#" + linearRgb(color).map((v) => Math.round(gamma(v) * 255).toString(16).padStart(2, "0")).join("");
 }
 
 export function contrast(x, y) {

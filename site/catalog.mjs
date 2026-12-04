@@ -48,7 +48,7 @@ export function originalMarkup(s, sizes, lang = "zh") {
 export function plateMarkup(s, i, imageBase, lang = "zh") {
   const L = UI[lang];
   const structure = s.roles.includes("structure");
-  const name = FEATURED_IDS.includes(s.id) ? `<a href="schools/${esc(s.id)}/">${esc(s.name)}</a>` : esc(s.name);
+  const name = `<a href="schools/${esc(s.id)}/">${esc(s.name)}</a>`;
   const title = lang === "en" ? `<h4>${name}</h4>` : `<h4>${name}<span class="en" lang="en">${esc(s.en)}</span></h4>`;
   const meta = `<p class="plate-meta"><span class="plate-no">Pl. ${String(i + 1).padStart(2, "0")}</span><span>${esc(s.era)}</span></p>`;
   const img = imageMarkup(s.id, { imageBase, alt: L.styleSketch(s.name, joinList(s.motifs.slice(0, 2), lang)), sizes: structure ? "auto, (max-width: 900px) 90vw, 45vw" : "auto, (max-width: 640px) 90vw, 30vw" });
@@ -65,6 +65,6 @@ export function plateMarkup(s, i, imageBase, lang = "zh") {
   return `<article class="plate reveal" id="plate-${esc(s.id)}" data-school="${esc(s.id)}">${meta}${visual}${title}
     <p class="essence">${esc(s.essence)}</p><p class="plate-intro">${esc(s.intro)}</p>
     <dl class="traits">${traits}<dt>${L.color}</dt><dd>${esc(clause(s.colorUsage, lang))}</dd><dt>${L.texture}</dt><dd>${esc(s.texture.desc)}</dd></dl>
-    <div class="plate-actions">${structure ? `<button class="btn btn-sm" type="button" data-role="s" data-id="${esc(s.id)}">${L.useAsSkeleton}</button>` : ""}<button class="btn btn-sm" type="button" data-role="f" data-id="${esc(s.id)}">${L.useAsSkin}</button>${FEATURED_IDS.includes(s.id) ? `<a class="plate-more" href="schools/${esc(s.id)}/">${L.webUse}</a>` : ""}</div>
+    <div class="plate-actions">${structure ? `<button class="btn btn-sm" type="button" data-role="s" data-id="${esc(s.id)}">${L.useAsSkeleton}</button>` : ""}<button class="btn btn-sm" type="button" data-role="f" data-id="${esc(s.id)}">${L.useAsSkin}</button><a class="plate-more" href="schools/${esc(s.id)}/">${L.webUse}</a></div>
   </article>`;
 }
