@@ -156,7 +156,7 @@ export function aboutBody(data) {
     <div class="article-body">
       <section><h2>谁在做</h2><p>tasteux 由 <a href="https://github.com/tokensflow">tokensflow</a> 独立制作与维护，官网就是 tasteux.com。Agent Skill 的包名叫 <code>style-mix</code>，网站和技能的全部源码与流派数据都公开在 <a href="${REPO}">GitHub 仓库 tokensflow/tasteux</a>。</p></section>
       <section><h2>规则从哪里来</h2><p>${data.schools.length} 个艺术流派的色板、字体配对、版式规矩和禁忌，全都写在同一份数据文件 <a href="/skill/schools.json">schools.json</a> 里，其中 ${skeletons} 个流派带有独立的版面骨架。两层怎么各司其职、绝不取平均，写在 <a href="/skill/references/mixing.md">mixing.md</a> 里。</p><p>首页和图鉴里展出的馆藏原作均属公有领域，每张图注都标明了作者、年代、收藏机构和许可协议。我们拆解的是流派背后的形式语法，而不是描摹某幅名作的构图；因此生图提示词只写流派和媒介，绝不写具体艺术家的名字。</p><p>这个网站自己也严格按这套规矩做：上一版外壳是“构成主义 × 浮世绘”，现在你看到的是“装饰艺术 × 超现实主义”，每次改版都用 Skill 自带的浏览器检查脚本在 1440px 和 390px 两个宽度验收通过。</p></section>
-      <section><h2>收费吗</h2><p>网页工作台和 Agent Skill 都免费开源。网站通过 Google AdSense 展示少量固定位置的广告来维持运营，哪些数据会经过第三方，详见<a href="/privacy/">隐私政策</a>；如果你想请我们直接替你的产品定一套风格，可以看<a href="/custom/">定制服务</a>。</p></section>
+      <section><h2>收费吗</h2><p>网页工作台和 Agent Skill 都免费开源。网站通过 Google AdSense 展示少量固定位置的广告来维持运营，哪些数据会经过第三方，详见<a href="/privacy/">隐私政策</a>；如果你想请我们直接替你的产品定一套风格，可以看<a href="/custom/">定制服务</a>。</p></section><section><h2>导出的东西能商用吗</h2><p>导出的 DESIGN.md、提示词和示例页都可以自由使用，包括给客户做项目。原作和字体仍按各自的授权，商用前请看每个流派页上的出处和授权说明。</p></section>
       <section id="contact"><h2>联系我们</h2><p>无论是提建议、报 bug、纠正流派数据，还是核实某件原作的出处与许可，都请直接在 <a href="${ISSUES}">GitHub Issues</a> 里提单。我们不设客服邮箱，所有反馈都在仓库里公开跟进。</p></section>
     </div>
   </article>`;
