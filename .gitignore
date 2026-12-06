@@ -6,3 +6,4 @@ deploy/node_modules/
 deploy/.cloudflare/
 .devin/
 .style-mix/
+deploy/.wrangler/

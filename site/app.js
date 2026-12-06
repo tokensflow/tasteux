@@ -422,6 +422,7 @@ function commit(next, kind) {
   state.f = next.f;
   last = { from, to: { s: next.s, f: next.f }, kind };
   apply();
+  trackPair();
 }
 
 function readHash() {
@@ -456,6 +457,8 @@ function loadFonts(school = byId[state.s]) {
 
 async function copy(button) {
   const text = $(button.dataset.copy).textContent;
+  const what = { "code-out": "copy-code", "image-out": "copy-image", "quick-install-cmd": "copy-install", "install-out": "copy-install" }[button.dataset.copy];
+  if (what) track(what, what === "copy-install" ? "" : state.s, what === "copy-install" ? "" : state.f);
   let ok = true;
   try {
     await navigator.clipboard.writeText(text);
@@ -603,12 +606,27 @@ function download(name, text, type) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// ---------- 匿名统计：只发“动作 + 骨架 × 表皮”，不带 Cookie、不带任何访客标识（见隐私页） ----------
+// 同一组搭配停 2 秒才算一次“选定”，来回快速切换只算最后停下的那组。
+let pairTimer, opened = false;
+function track(e, s = "", f = "") {
+  try {
+    navigator.sendBeacon?.("/api/e", new Blob([JSON.stringify({ e, s, f })], { type: "text/plain" }));
+  } catch {}
+}
+function trackPair() {
+  if (!opened) { opened = true; track("open"); }
+  clearTimeout(pairTimer);
+  pairTimer = setTimeout(() => track("pair", state.s, state.f), 2000);
+}
+
 async function exportFile(button, kind) {
   if (button.getAttribute("aria-busy") === "true") return;
   const m = mix(byId[state.s], byId[state.f]);
   const label = button.textContent;
   $("export-msg").textContent = "";
   try {
+    track(kind === "md" ? "download-md" : "download-html", state.s, state.f);
     if (kind === "md") return download(`DESIGN-${state.s}-${state.f}.md`, designDoc(m), "text/markdown;charset=utf-8");
     button.setAttribute("aria-busy", "true");
     button.textContent = L.packing;
