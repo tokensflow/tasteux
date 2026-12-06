@@ -91,7 +91,7 @@ export function guideBody(byId) {
 }
 
 // 隐私政策正文。联系方式和关于页一致：只用 GitHub Issues。
-export const PRIVACY_UPDATED = "2026-12-03";
+export const PRIVACY_UPDATED = "2026-12-06";
 export function privacyBody() {
   return `<article>
     <header class="article-head"><p class="article-kicker">隐私政策 · 更新于 <time datetime="${PRIVACY_UPDATED}">${PRIVACY_UPDATED}</time></p><h1>隐私政策</h1><p class="article-lede">流派混合不需要注册账号，也不记录你在工作台里选了什么。下面用大白话写清楚：当你打开这个网站时，哪些数据会经过谁的手。</p></header>
