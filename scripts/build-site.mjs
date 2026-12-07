@@ -356,7 +356,7 @@ export async function buildSite(output) {
   const guideDir = path.join(output, "guides/art-movement-web-design");
   await fs.mkdir(guideDir, { recursive: true });
   await publish(path.join(guideDir, "index.html"), guide);
-  const privacyDescription = "流派混合不需要注册，工作台在浏览器里计算、不上传选择。本页说明托管、字体、Google AdSense 广告与同意设置，以及安装 Skill 时数据会经过谁。";
+  const privacyDescription = "流派混合不需要注册，预览、提示词和导出文件都在浏览器本地生成、不上传，部分操作只发匿名计数。本页说明托管、字体、Google AdSense 广告与同意设置，以及安装 Skill 时数据会经过谁。";
   const privacy = page(template, { title: "隐私政策｜tasteux Style Mix", description: privacyDescription, url: PRIVACY, alt: { zh: PRIVACY, en: EN_PATHS.privacy }, reading: true, graph: [
     { "@type": "WebPage", name: "隐私政策", description: privacyDescription, inLanguage: "zh-CN", url: ORIGIN + PRIVACY },
     breadcrumbs(PRIVACY, "隐私政策"),
@@ -429,7 +429,7 @@ export async function buildSite(output) {
     { "@type": "AboutPage", name: "About tasteux and Style Mix", description: enAboutDescription, inLanguage: "en", url: ORIGIN + EN_PATHS.about, mainEntity: { "@id": `${ORIGIN}/#org` } },
     breadcrumbs(EN_PATHS.about, "About", true),
   ] }, "About", enAboutBody(data)));
-  const enPrivacyDescription = "Style Mix requires no account and computes everything locally in your browser without uploading your choices. Details on Cloudflare hosting, Google Fonts, Google AdSense consent, and skill installation.";
+  const enPrivacyDescription = "Style Mix requires no account. Previews, prompts and exports are generated in your browser and never uploaded; a few actions send anonymous counts. Details on Cloudflare hosting, Google Fonts, Google AdSense consent, and skill installation.";
   await enPage(EN_PATHS.privacy, page(template, { title: "Privacy policy | tasteux", description: enPrivacyDescription, url: EN_PATHS.privacy, en: true, alt: { zh: PRIVACY, en: EN_PATHS.privacy }, reading: true, graph: [
     { "@type": "WebPage", name: "Privacy policy", description: enPrivacyDescription, inLanguage: "en", url: ORIGIN + EN_PATHS.privacy },
     breadcrumbs(EN_PATHS.privacy, "Privacy policy", true),
@@ -479,7 +479,7 @@ ${data.schools.length} movements in the library, ${data.schools.filter(isStructu
 - [Case study: Redesigning tasteux.com with Style Mix](${ORIGIN}${EN_PATHS.redesign}): how we scrapped our first draft, studied 20 museum originals, built Constructivism × Ukiyo-e and later Art Deco × Surrealism, and audited every round with check.mjs
 ${data.schools.map((x) => `- [${x.en} web design](${ORIGIN}${EN_PATHS.school(x.id)}): ${enSchoolNotes[x.id]?.lede ?? localize(x, "en").essence} Hex palette, Google Fonts and an image prompt.`).join("\n")}
 - [About tasteux and Style Mix](${ORIGIN}${EN_PATHS.about}): who makes it, where the rules and public-domain originals come from, and how to reach us
-- [Privacy policy](${ORIGIN}${EN_PATHS.privacy}): local-only browser mixer, Cloudflare hosting, Google Fonts, and AdSense consent
+- [Privacy policy](${ORIGIN}${EN_PATHS.privacy}): previews and exports generated in the browser, anonymous action counts, Cloudflare hosting, Google Fonts, and AdSense consent
 - [Commissions](${ORIGIN}${EN_PATHS.custom}): a custom style brief ($300) or a finished homepage ($1,200) built from two art movements; inquiries via GitHub Issues
 
 ## Skill
@@ -494,7 +494,7 @@ ${data.schools.map((x) => `- [${x.en} web design](${ORIGIN}${EN_PATHS.school(x.i
 
 ## 关于与服务
 - [关于 tasteux 和流派混合](${ORIGIN}${ABOUT}): 维护者 tokensflow、流派规则与公有领域原作来历、GitHub Issues 联系方式
-- [隐私政策](${ORIGIN}${PRIVACY}): 工作台本地计算不上传、Cloudflare 托管、Google Fonts 字体与 AdSense 广告说明
+- [隐私政策](${ORIGIN}${PRIVACY}): 预览和导出文件本地生成不上传、部分操作发匿名计数、Cloudflare 托管、Google Fonts 字体与 AdSense 广告说明
 - [定制服务](${ORIGIN}${CUSTOM}): 挑两个艺术流派替你的产品定风格，风格方案 ¥1,200、首页落地 ¥4,800，每月两单
 
 ## 流派用法笔记
