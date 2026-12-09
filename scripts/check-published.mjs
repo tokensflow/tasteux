@@ -53,8 +53,14 @@ assert.equal(runtime.schools.length, 24);
 const sitemap = await (await get("/sitemap.xml")).text();
 const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
 const schools = JSON.parse(await fs.readFile(new URL("../skill/schools.json", import.meta.url), "utf8")).schools;
-const zhUrls = ["/", ...schools.map((s) => `/schools/${s.id}/`), "/guides/art-movement-web-design/", "/guides/tasteux-redesign/", "/about/", "/privacy/", "/custom/"];
-assert.deepEqual([...urls].sort(), [...zhUrls, ...zhUrls.map((url) => `/en${url}`)].map((url) => origin + url).sort());
+const enUrls = ["/", ...schools.map((s) => `/schools/${s.id}/`), "/guides/art-movement-web-design/", "/guides/tasteux-redesign/", "/about/", "/privacy/", "/custom/"];
+assert.deepEqual([...urls].sort(), [...enUrls, "/guides/design-skills-compared/", ...enUrls.map((url) => `/zh${url}`)].map((url) => origin + url).sort());
+// 英文从 /en/ 搬到根目录（2026-12-09）：旧英文地址一跳直达新地址，查询参数不丢。
+for (const [oldPath, destination] of [["/en/", "/"], ["/en", "/"], ["/en/schools/bauhaus/?from=old", "/schools/bauhaus/?from=old"], ["/en/guides/design-skills-compared/", "/guides/design-skills-compared/"]]) {
+  const response = await fetch(origin + oldPath, { redirect: "manual" });
+  assert.equal(response.status, 301, oldPath);
+  assert.equal(new URL(response.headers.get("location"), origin).href, origin + destination, oldPath);
+}
 // sitemap、canonical、hreflang 和站内链接都必须指向直接返回 200 的网址：任何一跳重定向都会被 Search Console 记成“重定向页面”。
 const targets = new Set(urls);
 for (const url of urls) {
@@ -69,7 +75,7 @@ for (const url of targets) await get(url, { redirect: "manual" });
 assert.ok((await (await get("/robots.txt")).text()).includes(`Sitemap: ${origin}/sitemap.xml`));
 const llms = await get("/llms.txt");
 assert.ok((await llms.text()).includes("npx skills add tokensflow/tasteux"));
-assert.ok((await (await get("/privacy/")).text()).includes('rel="canonical" href="https://tasteux.com/privacy/"'));
+assert.ok((await (await get("/zh/privacy/")).text()).includes('rel="canonical" href="https://tasteux.com/zh/privacy/"'));
 assert.equal((await fetch(`${origin}/schools/not-a-published-school/`)).status, 404);
 const versions = [];
 const home = await fs.mkdtemp(path.join(os.tmpdir(), "style-mix-published-check-"));

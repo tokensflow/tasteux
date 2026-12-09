@@ -18,13 +18,14 @@ import { localize } from "../skill/scripts/style.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const ORIGIN = "https://tasteux.com";
-const HOME = "/";
-const GUIDE = "/guides/art-movement-web-design/";
-const PRIVACY = "/privacy/";
-const ABOUT = "/about/";
-const CUSTOM = "/custom/";
-const EN = "/en/";
-// 中英页面两两互为 hreflang 备选，x-default 指英文页（英文优先，网址不动）。
+// 英文是主站（viki 2026-12-09）：英文在根目录，中文在 /zh/。旧的 /en/… 地址在 _redirects 里 301 到根目录。
+const HOME = "/zh/";
+const GUIDE = "/zh/guides/art-movement-web-design/";
+const PRIVACY = "/zh/privacy/";
+const ABOUT = "/zh/about/";
+const CUSTOM = "/zh/custom/";
+const EN = "/";
+// 中英页面两两互为 hreflang 备选，x-default 指英文页。
 const hreflangPair = (zh, en) => `${zh ? `<link rel="alternate" hreflang="zh-CN" href="${ORIGIN}${zh}">\n  ` : ""}<link rel="alternate" hreflang="en" href="${ORIGIN}${en}">\n  <link rel="alternate" hreflang="x-default" href="${ORIGIN}${en}">`;
 const hreflang = hreflangPair(HOME, EN);
 const GUIDE_TITLE = "如何把艺术流派变成网页设计与 AI 提示词";
@@ -93,13 +94,13 @@ function page(template, metadata, name, content) {
 <body>
   <div class="pv doc-tex" data-texture="sky" aria-hidden="true"><div class="pv-tex"></div></div>
   <a class="skip" href="#article">${en ? "Skip to content" : "跳到正文"}</a>
-  <header class="bar"><a class="brand" href="${en ? EN : "/"}"><b>tasteux</b><em lang="en">Style Mix</em></a><nav aria-label="${en ? "Pages" : "页面"}">${en ? `<a href="${EN}#workbench">Mix</a><a href="${EN}#plates">Catalog</a><a href="${EN}#install">Install</a><a href="${metadata.alt?.zh ?? HOME}" hreflang="zh-CN" lang="zh-CN">中文</a>` : `<a href="/#workbench">混合</a><a href="/#plates">图鉴</a><a href="/#install">安装</a><a href="${metadata.alt?.en ?? EN}" hreflang="en" lang="en">EN</a>`}</nav></header>
+  <header class="bar"><a class="brand" href="${en ? EN : HOME}"><b>tasteux</b><em lang="en">Style Mix</em></a><nav aria-label="${en ? "Pages" : "页面"}">${en ? `<a href="${EN}#workbench">Mix</a><a href="${EN}#plates">Catalog</a><a href="${EN}#install">Install</a><a href="${metadata.alt?.zh ?? HOME}" hreflang="zh-CN" lang="zh-CN">中文</a>` : `<a href="${HOME}#workbench">混合</a><a href="${HOME}#plates">图鉴</a><a href="${HOME}#install">安装</a><a href="${metadata.alt?.en ?? EN}" hreflang="en" lang="en">EN</a>`}</nav></header>
   <main class="article-page" id="article">
-    ${en ? (metadata.url === EN ? "" : `<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="${EN}">tasteux Style Mix</a><span aria-hidden="true"> / </span><span aria-current="page">${esc(name)}</span></nav>`) : `<nav class="breadcrumbs" aria-label="面包屑"><a href="/">tasteux Style Mix</a><span aria-hidden="true"> / </span><span aria-current="page">${esc(name)}</span></nav>`}
+    ${en ? (metadata.url === EN ? "" : `<nav class="breadcrumbs" aria-label="Breadcrumb"><a href="${EN}">tasteux Style Mix</a><span aria-hidden="true"> / </span><span aria-current="page">${esc(name)}</span></nav>`) : `<nav class="breadcrumbs" aria-label="面包屑"><a href="${HOME}">tasteux Style Mix</a><span aria-hidden="true"> / </span><span aria-current="page">${esc(name)}</span></nav>`}
     ${metadata.updated ? `<p class="article-updated">${en ? "Updated" : "更新于"} <time datetime="@@UPDATED@@">@@UPDATED@@</time></p>` : ""}
     ${content}
   </main>
-  ${en ? `<footer class="colophon"><span>Style Mix by <b>tasteux</b></span><a href="${EN_PATHS.guide}">Guide</a><a href="${EN}#install">Install skill</a><a href="${EN_PATHS.custom}">Commissions</a><a href="${EN_PATHS.about}">About</a><a href="${EN_PATHS.privacy}">Privacy</a><a href="${metadata.alt?.zh ?? HOME}" hreflang="zh-CN" lang="zh-CN">中文版</a></footer>` : `<footer class="colophon"><span><b>tasteux</b> 出品 · 流派混合 <em lang="en">Style Mix</em></span><a href="${GUIDE}">使用教程</a><a href="/#install">安装 Agent 技能</a><a href="/skill/schools.json">流派数据</a><a href="${CUSTOM}">定制</a><a href="${ABOUT}">关于</a><a href="${PRIVACY}">隐私政策</a></footer>`}
+  ${en ? `<footer class="colophon"><span>Style Mix by <b>tasteux</b></span><a href="${EN_PATHS.guide}">Guide</a><a href="${EN}#install">Install skill</a><a href="${EN_PATHS.custom}">Commissions</a><a href="${EN_PATHS.about}">About</a><a href="${EN_PATHS.privacy}">Privacy</a><a href="${metadata.alt?.zh ?? HOME}" hreflang="zh-CN" lang="zh-CN">中文版</a></footer>` : `<footer class="colophon"><span><b>tasteux</b> 出品 · 流派混合 <em lang="en">Style Mix</em></span><a href="${GUIDE}">使用教程</a><a href="${HOME}#install">安装 Agent 技能</a><a href="/skill/schools.json">流派数据</a><a href="${CUSTOM}">定制</a><a href="${ABOUT}">关于</a><a href="${PRIVACY}">隐私政策</a></footer>`}
 </body>
 </html>
 `;
@@ -178,7 +179,7 @@ function schoolPage(template, s, byId, imageBase, art) {
   const subject = note?.subject ?? "一家独立书店";
   const prompt = `请为${subject}设计一个响应式网页。\n骨架使用${S.name}：${S.structure.grid}。\n标题用 ${type.display.family}，正文用 ${type.body.family}。\n表皮使用${s.name}：${s.colorUsage}\n质感只放在背景，强度不超过 ${Math.min(s.texture.level, S.structure.textureCap)}；使用 ${S.structure.accentSlots} 个强调色。\n不要改变骨架布局，不要让质感覆盖正文；保留键盘焦点和足够的文字对比度。`;
   const mixes = note?.mixes ?? defaultMixes(s).map(([sid, fid]) => ({ s: sid, f: fid }));
-  const recommendations = mixes.map(({ s: sid, f: fid, why }) => `<li><a href="/#mix=${sid}+${fid}">${esc(byId[sid].name)} × ${esc(byId[fid].name)}</a>${why ? `<p>${esc(why)}</p>` : ""}</li>`).join("");
+  const recommendations = mixes.map(({ s: sid, f: fid, why }) => `<li><a href="${HOME}#mix=${sid}+${fid}">${esc(byId[sid].name)} × ${esc(byId[fid].name)}</a>${why ? `<p>${esc(why)}</p>` : ""}</li>`).join("");
   const related = (note?.related ?? relatedIds(s, Object.values(byId))).map((id) => `<a href="${schoolPath(id)}">${esc(byId[id].name)}网页设计用法</a>`).join("");
   const layout = structure
     ? `<p>${esc(s.structure.grid)}</p>${list(s.structure.rules)}<dl class="article-facts"><dt>界面形状</dt><dd>圆角 ${esc(s.structure.radius)}；边框 ${esc(s.structure.border)}；阴影 ${esc(s.structure.shadow)}</dd><dt>动效</dt><dd>${esc(s.structure.motion.desc)} · ${esc(s.structure.motion.duration)}</dd></dl>`
@@ -203,7 +204,7 @@ function schoolPage(template, s, byId, imageBase, art) {
       <section><h2>代码提示词示例</h2><p>下面是一段开场写法。要拿带齐 CSS 变量、字体栈、排版规则和禁忌的完整提示词，请在<a href="${mixUrl}">工作台复制“写代码用”提示词</a>，或直接下载 DESIGN.md。</p><pre>${esc(prompt)}</pre></section>
       <section><h2>值得试的几组搭配</h2><ul class="mix-recommendations">${recommendations}</ul></section>
       <section><h2>别踩这些坑</h2>${list([...S.structure.dont, ...s.dont])}<p>版式禁忌归骨架管，用色与画面禁忌归表皮管；两边各司其职，不取平均。</p></section>
-      <section><h2>继续看</h2><p><a href="${GUIDE}">使用教程：怎么把画派拆成网页规则</a>，或者直接<a href="/#install">把整套 Agent 技能装进本地</a>。</p><div class="related-links">${related}</div><p class="article-provenance">流派简介与色值参数取自<a href="/skill/schools.json">流派库 schools.json</a>；各维度的归属、底纹上限与冲突处理见<a href="/skill/references/mixing.md">混合规则 mixing.md</a>。</p></section>
+      <section><h2>继续看</h2><p><a href="${GUIDE}">使用教程：怎么把画派拆成网页规则</a>，或者直接<a href="${HOME}#install">把整套 Agent 技能装进本地</a>。</p><div class="related-links">${related}</div><p class="article-provenance">流派简介与色值参数取自<a href="/skill/schools.json">流派库 schools.json</a>；各维度的归属、底纹上限与冲突处理见<a href="/skill/references/mixing.md">混合规则 mixing.md</a>。</p></section>
     </div>
   </article>${COPY_SCRIPT}`;
   return page(template, { title, description, url, updated: true, alt: { zh: url, en: EN_PATHS.school(s.id) }, image: s.id, imageAlt: `${s.name}风格的 AI 生成示意图`, graph: [
@@ -298,12 +299,12 @@ export async function buildSite(output) {
   await writeShowcase(output, data.schools);
   const assets = await buildAssets(output, data);
   const adsense = ADSENSE_CLIENT ? `  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>\n</head>` : "</head>";
-  // 语言路由（viki 2026-12-01）：地址不变，中文在 /，英文在 /en/。浏览器语言里没有中文的访客第一次打开中文页，在 <head> 里直接 location.replace 到对应英文页；
+  // 语言路由（viki 2026-12-09）：英文在 /，中文在 /zh/。浏览器语言里有中文的访客第一次打开英文页，在 <head> 里直接 location.replace 到对应中文页；
   // 点过语言切换链接（a[hreflang]）就记进 localStorage，以后按这个选择走、不再自动跳。爬虫、无头浏览器和拿不到语言信息的访问不跳。
   // 只在浏览器里跳，服务端照常返回 200，hreflang、canonical 和 sitemap 都不变，不产生服务器重定向。
   const langRoute = (html) => {
-    const en = html.includes('<html lang="zh-CN"') && html.match(/hreflang="en" href="https:\/\/tasteux\.com([^"]+)"/)?.[1];
-    const go = en ? `if (p === "zh") return; if (!p) { if (/bot|crawl|spider|slurp|preview|lighthouse|headless|google|mediapartners|inspection/i.test(navigator.userAgent)) return; var l = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""]; if (!l[0] || l.some(function (x) { return /^zh/i.test(x); })) return; } location.replace(${JSON.stringify(en)} + location.search + location.hash);` : "";
+    const zh = html.includes('<html lang="en"') && html.match(/hreflang="zh-CN" href="https:\/\/tasteux\.com([^"]+)"/)?.[1];
+    const go = zh ? `if (p === "en") return; if (!p) { if (/bot|crawl|spider|slurp|preview|lighthouse|headless|google|mediapartners|inspection/i.test(navigator.userAgent)) return; var l = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""]; if (!l.some(function (x) { return /^zh/i.test(x); })) return; } location.replace(${JSON.stringify(zh)} + location.search + location.hash);` : "";
     return html.replace(/<meta charset="utf-8">/, (m) => `${m}
   <script>(function () { var k = "tasteux-lang", p; try { p = localStorage.getItem(k); } catch (e) {} document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("a[hreflang]"); if (a) try { localStorage.setItem(k, /^zh/i.test(a.hreflang) ? "zh" : "en"); } catch (x) {} }); ${go} })();</script>`);
   };
@@ -322,7 +323,7 @@ export async function buildSite(output) {
   const template = await fs.readFile(path.join(root, "site/index.html"), "utf8");
   let home = template;
   home = replaceOnce(home, /<!-- ad:plates -->/, adSlotMarkup(ADSENSE_CLIENT, AD_SLOTS.plates));
-  home = replaceOnce(home, /<link rel="canonical" href="https:\/\/tasteux\.com\/">/, `<link rel="canonical" href="${ORIGIN}${HOME}">\n  ${hreflang}`);
+  home = replaceOnce(home, /<link rel="canonical" href="https:\/\/tasteux\.com\/zh\/">/, `<link rel="canonical" href="${ORIGIN}${HOME}">\n  ${hreflang}`);
   home = replaceOnce(home, /<div class="skill-versions" id="skill-versions"><\/div>/, `<div class="skill-versions" id="skill-versions">${skillVersionsMarkup()}</div>`);
   home = replaceOnce(home, /<div id="hero-carousel"><\/div>/, `<div id="hero-carousel">${heroMarkup(data.schools, assets.imageBase)}</div>`);
   home = replaceOnce(home, /<div class="skels" id="pick-structure"><\/div>/, `<div class="skels" id="pick-structure">${structurePickerMarkup(data.schools)}</div>`);
@@ -342,18 +343,21 @@ export async function buildSite(output) {
   const thumb = (id) => `<span class="reading-thumb" aria-hidden="true">${art.has(id) ? `<picture><source type="image/webp" srcset="/art/${id}.800.webp"><img src="/art/${id}.jpg" alt="" width="1200" height="900" loading="lazy" decoding="async"></picture>` : imageMarkup(id, { imageBase: assets.imageBase, sizes: "220px" })}</span>`;
   const withThumbs = (html) => { let i = 0; return html.replace(/<a class="reading-item" href="([^"]+)">(.*?)<\/a>/g, (_, href, inner) => `<a class="reading-item" href="${href}">${thumb(READING_ART[i++])}<span class="reading-text">${inner}</span></a>`); };
   home = replaceOnce(home, /<div class="reading-list" id="reading-list"><\/div>/, `<div class="reading-list" id="reading-list">${withThumbs(reading)}</div>`);
-  await publish(path.join(output, "index.html"), home);
+  // 中文首页在 /zh/：模板里的相对路径（art/、style.css）要改成从站点根取；schools/、guides/ 等相对链接正好落到 /zh/ 下。
+  home = home.replace(/(src|srcset)="art\//g, '$1="/art/').replace(/, art\//g, ", /art/");
+  await fs.mkdir(path.join(output, "zh"), { recursive: true });
+  await publish(path.join(output, "zh/index.html"), home);
   for (const s of data.schools) {
-    const dir = path.join(output, "schools", s.id);
+    const dir = path.join(output, "zh/schools", s.id);
     await fs.mkdir(dir, { recursive: true });
     await publish(path.join(dir, "index.html"), schoolPage(template, s, byId, assets.imageBase, art));
   }
   const description = "用流派混合选择网页布局和配色，生成代码提示词、生图提示词与 DESIGN.md，再交给 Claude Code、Cursor 或 v0。包含包豪斯 × 野兽派示例和检查清单。";
   const guide = page(template, { title: `${GUIDE_TITLE}｜tasteux Style Mix`, description, updated: true, url: GUIDE, alt: { zh: GUIDE, en: EN_PATHS.guide }, article: true, reading: true, graph: [
-    { "@type": "Article", headline: GUIDE_TITLE, description, inLanguage: "zh-CN", mainEntityOfPage: ORIGIN + GUIDE, datePublished: "2026-11-27", dateModified: "@@UPDATED@@", image: `${ORIGIN}/img/fauvism.jpg`, author: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + HOME } },
+    { "@type": "Article", headline: GUIDE_TITLE, description, inLanguage: "zh-CN", mainEntityOfPage: ORIGIN + GUIDE, datePublished: "2026-11-27", dateModified: "@@UPDATED@@", image: `${ORIGIN}/img/fauvism.jpg`, author: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + "/" } },
     breadcrumbs(GUIDE, "使用教程"),
   ] }, "使用教程", guideBody(byId));
-  const guideDir = path.join(output, "guides/art-movement-web-design");
+  const guideDir = path.join(output, "zh/guides/art-movement-web-design");
   await fs.mkdir(guideDir, { recursive: true });
   await publish(path.join(guideDir, "index.html"), guide);
   const privacyDescription = "流派混合不需要注册，预览、提示词和导出文件都在浏览器本地生成、不上传，部分操作只发匿名计数。本页说明托管、字体、Google AdSense 广告与同意设置，以及安装 Skill 时数据会经过谁。";
@@ -361,8 +365,8 @@ export async function buildSite(output) {
     { "@type": "WebPage", name: "隐私政策", description: privacyDescription, inLanguage: "zh-CN", url: ORIGIN + PRIVACY },
     breadcrumbs(PRIVACY, "隐私政策"),
   ] }, "隐私政策", privacyBody());
-  await fs.mkdir(path.join(output, "privacy"), { recursive: true });
-  await publish(path.join(output, "privacy/index.html"), privacy);
+  await fs.mkdir(path.join(output, "zh/privacy"), { recursive: true });
+  await publish(path.join(output, "zh/privacy/index.html"), privacy);
   // 英文首页：同一个首页模板，换英文文案，工作台跑英文界面（app.js 按 <html lang> 选语言）。
   const enSchools = data.schools.map((x) => localize(x, "en"));
   const enGroups = { ...data.groups, ...data.i18n?.en?.groups };
@@ -370,9 +374,9 @@ export async function buildSite(output) {
   const enDescription = "Pair two art movements: one sets the layout, the other the color. Export a DESIGN.md, a coding prompt and an image prompt, or install the free agent skill.";
   let enHome = replaceOnce(template, /<title>[\s\S]*?<\/script>/, seo({ title: enTitle, description: enDescription, url: EN, en: true, alt: { zh: HOME, en: EN }, image: "ukiyo-e", imageAlt: "AI-generated style study inspired by Ukiyo-e", graph: [
     { "@type": "WebPage", "@id": `${ORIGIN}${EN}#page`, url: ORIGIN + EN, name: enTitle, description: enDescription, inLanguage: "en", mainEntity: { "@id": `${ORIGIN}${EN}#app` } },
-    { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + HOME, founder: { "@type": "Person", name: "Mia" }, sameAs: [REPO, "https://github.com/tokensflow", "https://www.skills.sh/tokensflow/tasteux/style-mix"] },
+    { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + "/", founder: { "@type": "Person", name: "Mia" }, sameAs: [REPO, "https://github.com/tokensflow", "https://www.skills.sh/tokensflow/tasteux/style-mix"] },
     { "@type": "SoftwareSourceCode", "@id": `${ORIGIN}${EN}#skill`, name: "style-mix agent skill", description: "Agent skill that mixes two art movements into a web design system: DESIGN.md, coding prompt and image prompt.", codeRepository: REPO, programmingLanguage: "JavaScript", license: "https://opensource.org/licenses/MIT", author: { "@id": `${ORIGIN}/#org` } },
-    { "@type": "WebApplication", "@id": `${ORIGIN}${EN}#app`, name: "Style Mix", url: ORIGIN + EN, publisher: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + HOME }, applicationCategory: "DesignApplication", isBasedOn: { "@id": `${ORIGIN}${EN}#skill` }, operatingSystem: "Web", inLanguage: "en", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } },
+    { "@type": "WebApplication", "@id": `${ORIGIN}${EN}#app`, name: "Style Mix", url: ORIGIN + EN, publisher: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + "/" }, applicationCategory: "DesignApplication", isBasedOn: { "@id": `${ORIGIN}${EN}#skill` }, operatingSystem: "Web", inLanguage: "en", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } },
     { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Style Mix", item: ORIGIN + EN }] },
   ] }));
   enHome = replaceOnce(enHome, /<html lang="zh-CN"/, '<html lang="en"');
@@ -398,20 +402,18 @@ export async function buildSite(output) {
   enHome = replaceOnce(enHome, /<span id="colophon-count"><\/span>/, `<span id="colophon-count">${data.schools.length} movements · every palette passes WCAG AA contrast</span>`);
   const enReading = `<a class="reading-item" href="${EN_PATHS.guide}"><h3>Guide: turning art movements into web rules</h3><p>Pick a structure, pair a surface, check the diff in the preview, and hand the spec to your coding or image tool.</p></a>` + `<a class="reading-item" href="${EN_PATHS.redesign}"><h3>Case study: redesigning tasteux.com with Style Mix</h3><p>Why we threw out our safe first draft, studied twenty museum originals, and rebuilt the site round by round.</p></a>` + FEATURED_IDS.map((id) => `<a class="reading-item" href="${EN_PATHS.school(id)}"><h3>${esc(byId[id].en)} web design</h3><p>${esc(enSchoolNotes[id].lede)}</p></a>`).join("") + `<a class="reading-item" href="${EN_PATHS.compared}"><h3>Design skills for coding agents, compared</h3><p>What Style Mix, Impeccable, Taste Skill, Hallmark and frontend-design each do, where Style Mix is weaker, and which ones work together.</p></a>`;
   enHome = replaceOnce(enHome, /<div class="reading-list" id="reading-list"><\/div>/, `<div class="reading-list" id="reading-list">${withThumbs(enReading)}</div>`);
-  // 模板里的相对路径按 / 写的，放到 /en/ 下要改成绝对路径（../skill/ 从 /en/ 解析也是 /skill/，不用改）。
   enHome = enHome.replace(/(src|srcset)="art\//g, '$1="/art/').replace(/, art\//g, ", /art/");
   const leftover = enHome.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<(a|span)[^>]*lang="zh(-CN)?"[^>]*>[^<]*<\/\1>/g, "").match(/[\u4e00-\u9fff][^<"]*/g);
   if (leftover) throw new Error(`英文首页还有中文：${leftover.slice(0, 5).join(" | ")}`);
-  await fs.mkdir(path.join(output, "en"), { recursive: true });
-  await publish(path.join(output, "en/index.html"), enHome);
+  await publish(path.join(output, "index.html"), enHome);
   const aboutDescription = "流派混合（Style Mix）是 tasteux 出品的工具，由 tokensflow 制作，源码公开在 GitHub。本页说明规则和原作从哪里来、是否收费，以及怎样通过 GitHub Issues 联系我们。";
   const about = page(template, { title: "关于｜tasteux Style Mix", description: aboutDescription, url: ABOUT, alt: { zh: ABOUT, en: EN_PATHS.about }, reading: true, graph: [
     { "@type": "AboutPage", name: "关于 tasteux 和流派混合", description: aboutDescription, inLanguage: "zh-CN", url: ORIGIN + ABOUT, mainEntity: { "@id": `${ORIGIN}/#org` } },
-    { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + HOME, founder: { "@type": "Person", name: "Mia" }, sameAs: [REPO, "https://github.com/tokensflow"], contactPoint: { "@type": "ContactPoint", contactType: "customer support", url: ISSUES } },
+    { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + "/", founder: { "@type": "Person", name: "Mia" }, sameAs: [REPO, "https://github.com/tokensflow"], contactPoint: { "@type": "ContactPoint", contactType: "customer support", url: ISSUES } },
     breadcrumbs(ABOUT, "关于"),
   ] }, "关于", aboutBody(data));
-  await fs.mkdir(path.join(output, "about"), { recursive: true });
-  await publish(path.join(output, "about/index.html"), about);
+  await fs.mkdir(path.join(output, "zh/about"), { recursive: true });
+  await publish(path.join(output, "zh/about/index.html"), about);
   // 英文内容页：教程、流派、关于、隐私，各自和中文页互为 hreflang。
   const enPage = async (url, html) => {
     await fs.mkdir(path.join(output, url), { recursive: true });
@@ -421,7 +423,7 @@ export async function buildSite(output) {
   const enGuideTitle = "How to turn art movements into web design systems and AI prompts";
   const enGuideDescription = "Pick a structure for layout and a surface for color, verify layer ownership in a comparison preview, then hand DESIGN.md and prompts to Claude Code, Cursor, or v0. Includes a Bauhaus × Fauvism walkthrough and pre-ship checklist.";
   await enPage(EN_PATHS.guide, page(template, { title: `${enGuideTitle} | tasteux`, description: enGuideDescription, updated: true, url: EN_PATHS.guide, en: true, alt: { zh: GUIDE, en: EN_PATHS.guide }, article: true, reading: true, imageAlt: "AI-generated style study inspired by Fauvism", graph: [
-    { "@type": "Article", headline: enGuideTitle, description: enGuideDescription, inLanguage: "en", mainEntityOfPage: ORIGIN + EN_PATHS.guide, datePublished: "2026-11-28", dateModified: "@@UPDATED@@", image: `${ORIGIN}/img/fauvism.jpg`, author: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + HOME } },
+    { "@type": "Article", headline: enGuideTitle, description: enGuideDescription, inLanguage: "en", mainEntityOfPage: ORIGIN + EN_PATHS.guide, datePublished: "2026-11-28", dateModified: "@@UPDATED@@", image: `${ORIGIN}/img/fauvism.jpg`, author: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + "/" } },
     breadcrumbs(EN_PATHS.guide, "Guide", true),
   ] }, "Guide", enGuideBody(byId)));
   const enAboutDescription = "Style Mix is a tasteux tool created by tokensflow, with full source code on GitHub. Learn how the rules and public-domain originals work, why it's free, and how to reach us on GitHub Issues.";
@@ -436,10 +438,10 @@ export async function buildSite(output) {
   ] }, "Privacy policy", enPrivacyBody()));
   // 定制服务页（阅读页）：中英两页互为 hreflang，询价走 GitHub Issue 模板 commission.yml。
   const offers = (currency, [a, b]) => [{ "@type": "Offer", name: currency === "CNY" ? "风格方案" : "Style brief", price: a, priceCurrency: currency }, { "@type": "Offer", name: currency === "CNY" ? "首页落地" : "Homepage build", price: b, priceCurrency: currency }];
-  const service = (url, name, description, lang, offerList) => ({ "@type": "Service", name, description, inLanguage: lang, url: ORIGIN + url, serviceType: "Web design", provider: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + HOME }, offers: offerList });
+  const service = (url, name, description, lang, offerList) => ({ "@type": "Service", name, description, inLanguage: lang, url: ORIGIN + url, serviceType: "Web design", provider: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + "/" }, offers: offerList });
   const customDescription = "我们按两个艺术流派给你的网站定风格，交付 DESIGN.md、提示词和可上线的首页。每月接两单。";
-  await fs.mkdir(path.join(output, "custom"), { recursive: true });
-  await publish(path.join(output, "custom/index.html"), page(template, { title: "定制：给你的品牌混一套流派风格｜Style Mix", description: customDescription, url: CUSTOM, alt: { zh: CUSTOM, en: EN_PATHS.custom }, reading: true, graph: [
+  await fs.mkdir(path.join(output, "zh/custom"), { recursive: true });
+  await publish(path.join(output, "zh/custom/index.html"), page(template, { title: "定制：给你的品牌混一套流派风格｜Style Mix", description: customDescription, url: CUSTOM, alt: { zh: CUSTOM, en: EN_PATHS.custom }, reading: true, graph: [
     service(CUSTOM, "定制：给你的品牌混一套流派风格", customDescription, "zh-CN", offers("CNY", ["1200", "4800"])),
     breadcrumbs(CUSTOM, "定制"),
   ] }, "定制", customBody()));
@@ -453,30 +455,30 @@ export async function buildSite(output) {
   const redesignDescription = "tasteux.com 从被否掉的极简 × 水墨换成构成主义 × 浮世绘：先看公有领域原作，三个方向里选一个做减法，骨架和表皮分工，每轮用 check.mjs 在 1440 和 390 验收，两轮用户视角评审挑出的问题怎么改。";
   await fs.mkdir(path.join(output, REDESIGN), { recursive: true });
   await publish(path.join(output, REDESIGN, "index.html"), page(template, { title: `${redesignTitle}｜tasteux Style Mix`, description: redesignDescription, updated: true, url: REDESIGN, alt: { zh: REDESIGN, en: EN_PATHS.redesign }, article: true, reading: true, image: "ukiyo-e", imageAlt: "浮世绘风格的 AI 生成示意图", graph: [
-    { "@type": "Article", headline: redesignTitle, description: redesignDescription, inLanguage: "zh-CN", mainEntityOfPage: ORIGIN + REDESIGN, datePublished: "2026-11-29", dateModified: "@@UPDATED@@", image: `${ORIGIN}/redesign/after-zh-1440.webp`, author: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + HOME } },
+    { "@type": "Article", headline: redesignTitle, description: redesignDescription, inLanguage: "zh-CN", mainEntityOfPage: ORIGIN + REDESIGN, datePublished: "2026-11-29", dateModified: "@@UPDATED@@", image: `${ORIGIN}/redesign/after-zh-1440.webp`, author: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + "/" } },
     breadcrumbs(REDESIGN, "改版实录"),
   ] }, "改版实录", redesignBody()));
   const enRedesignTitle = "Redesigning tasteux.com with Style Mix";
   const enRedesignDescription = "How tasteux.com went from a rejected Minimalism × Ink Wash to Constructivism × Ukiyo-e: public-domain originals first, three directions cut down to one, structure and surface split, check.mjs at 1440 and 390 every round, and two visitor reviews.";
   await enPage(EN_PATHS.redesign, page(template, { title: `${enRedesignTitle} | tasteux`, description: enRedesignDescription, updated: true, url: EN_PATHS.redesign, en: true, alt: { zh: REDESIGN, en: EN_PATHS.redesign }, article: true, reading: true, image: "ukiyo-e", imageAlt: "AI-generated illustration in the Ukiyo-e style", graph: [
-    { "@type": "Article", headline: enRedesignTitle, description: enRedesignDescription, inLanguage: "en", mainEntityOfPage: ORIGIN + EN_PATHS.redesign, datePublished: "2026-11-29", dateModified: "@@UPDATED@@", image: `${ORIGIN}/redesign/after-en-1440.webp`, author: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + HOME } },
+    { "@type": "Article", headline: enRedesignTitle, description: enRedesignDescription, inLanguage: "en", mainEntityOfPage: ORIGIN + EN_PATHS.redesign, datePublished: "2026-11-29", dateModified: "@@UPDATED@@", image: `${ORIGIN}/redesign/after-en-1440.webp`, author: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + "/" } },
     breadcrumbs(EN_PATHS.redesign, "Case study", true),
   ] }, "Case study", enRedesignBody()));
   // 英文对比页（只有英文版：hreflang 只写 en 和 x-default，不进中文导航；viki 同意按草稿上线）。
   const comparedTitle = "Design skills for Claude Code, compared: where Style Mix fits | tasteux";
   const comparedDescription = "What Style Mix, Impeccable, Taste Skill, Hallmark and frontend-design each do for Claude Code and Codex, where they overlap, and which ones work together.";
   await enPage(EN_PATHS.compared, page(template, { title: comparedTitle, description: comparedDescription, url: EN_PATHS.compared, en: true, alt: { zh: null, en: EN_PATHS.compared }, article: true, reading: true, imageAlt: "AI-generated style study inspired by Fauvism", graph: [
-    { "@type": "Article", headline: "Design skills for coding agents, compared: where Style Mix fits", description: comparedDescription, inLanguage: "en", mainEntityOfPage: ORIGIN + EN_PATHS.compared, datePublished: COMPARED_PUBLISHED, dateModified: "@@UPDATED@@", image: `${ORIGIN}/img/fauvism.jpg`, author: { "@type": "Person", name: "Mia" }, publisher: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + HOME } },
+    { "@type": "Article", headline: "Design skills for coding agents, compared: where Style Mix fits", description: comparedDescription, inLanguage: "en", mainEntityOfPage: ORIGIN + EN_PATHS.compared, datePublished: COMPARED_PUBLISHED, dateModified: "@@UPDATED@@", image: `${ORIGIN}/img/fauvism.jpg`, author: { "@type": "Person", name: "Mia" }, publisher: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + "/" } },
     breadcrumbs(EN_PATHS.compared, "Design skills compared", true),
   ] }, "Design skills compared", enComparedBody()));
   const ids = data.schools.map((s) => s.id);
-  const pages = [HOME, EN, ...ids.map(schoolPath), GUIDE, REDESIGN, ABOUT, PRIVACY, CUSTOM, ...ids.map(EN_PATHS.school), EN_PATHS.guide, EN_PATHS.redesign, EN_PATHS.compared, EN_PATHS.about, EN_PATHS.privacy, EN_PATHS.custom];
+  const pages = [EN, HOME, ...ids.map(schoolPath), GUIDE, REDESIGN, ABOUT, PRIVACY, CUSTOM, ...ids.map(EN_PATHS.school), EN_PATHS.guide, EN_PATHS.redesign, EN_PATHS.compared, EN_PATHS.about, EN_PATHS.privacy, EN_PATHS.custom];
   await fs.writeFile(path.join(output, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((url) => `  <url><loc>${ORIGIN}${url}</loc><lastmod>${dates[url].date}</lastmod></url>`).join("\n")}\n</urlset>\n`);
   await fs.writeFile(path.join(output, "llms.txt"), `# Style Mix by tasteux（流派混合）
 
 > Pair two art movements into one web design system: one movement builds the structure (layout, type, motion), the other dresses the surface (color, texture, motifs). Neither side gets watered down, and the same pair yields the exact same design system every time, complete with DESIGN.md, a coding prompt, and an image prompt for illustrations. Also available as an agent skill: \`npx skills add tokensflow/tasteux\`.
 >
-> 把两个艺术流派混成一套网页设计系统：一副骨架管版式、字体与动效，一层表皮给色彩、肌理与母题。两边各管各的，不折中、不拼凑，同一组搭配每次结果都一样。中文版在网站根目录。
+> 把两个艺术流派混成一套网页设计系统：一副骨架管版式、字体与动效，一层表皮给色彩、肌理与母题。两边各管各的，不折中、不拼凑，同一组搭配每次结果都一样。中文版在 /zh/。
 
 ${data.schools.length} movements in the library, ${data.schools.filter(isStructure).length} with their own layout structure. English site: ${ORIGIN}${EN} · 中文：${ORIGIN}${HOME}
 
@@ -497,6 +499,7 @@ ${data.schools.map((x) => `- [${x.en} web design](${ORIGIN}${EN_PATHS.school(x.i
 - [schools.json](${ORIGIN}/skill/schools.json): palettes, typography, layout rules, and public-domain originals for all 24 movements (bilingual)
 
 ## 中文 · 教程与实录
+- [流派混合中文版](${ORIGIN}${HOME}): 中文工作台、24 个流派图鉴和 Agent 技能安装
 - [${GUIDE_TITLE}](${ORIGIN}${GUIDE})
 - [tasteux.com 改版实录](${ORIGIN}${REDESIGN}): 推翻最初的“极简 × 水墨”，先看二十件馆藏原作，落地“构成主义 × 浮世绘”与“装饰艺术 × 超现实主义”的全过程
 
@@ -511,7 +514,8 @@ ${data.schools.map((x) => `- [${x.name}网页设计](${ORIGIN}${schoolPath(x.id)
   await fs.writeFile(path.join(output, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${ORIGIN}/sitemap.xml\n`);
   if (ADSENSE_CLIENT) await fs.writeFile(path.join(output, "ads.txt"), `google.com, ${ADSENSE_CLIENT.replace(/^ca-/, "")}, DIRECT, f08c47fec0942fa0\n`);
   // 旧的 /site/ 路径一跳直达最终网址（不经过 /index.html 再 307），Search Console 不会看到重定向链。
-  await fs.writeFile(path.join(output, "_redirects"), "/site / 301\n/site/ / 301\n/site/index.html / 301\n/site/* /:splat 301\n");
+  // 英文从 /en/ 搬到根目录（2026-12-09）：旧英文地址一跳到新地址。旧中文地址现在就是对应的英文页，没法再跳；中文页的 hreflang 指向 /zh/。
+  await fs.writeFile(path.join(output, "_redirects"), "/site / 301\n/site/ / 301\n/site/index.html / 301\n/site/* /:splat 301\n/en / 301\n/en/ / 301\n/en/index.html / 301\n/en/* /:splat 301\n");
   return pages;
 }
 

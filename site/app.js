@@ -17,11 +17,11 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const behavior = reduceMotion ? "auto" : "smooth";
 
-// 页面语言：/en/ 的 <html lang="en"> 让工作台界面和导出都用英文
+// 页面语言：英文首页（/）的 <html lang="en"> 让工作台界面和导出都用英文
 const LANG = document.documentElement.lang === "en" ? "en" : "zh";
 const L = UI[LANG];
-// 原图兜底路径相对页面：英文首页在 /en/ 下，要回到站点根的 img/
-const IMG_ROOT = LANG === "en" ? "../img/" : "img/";
+// 原图兜底路径：中文首页在 /zh/ 下，所以一律从站点根取 /img/
+const IMG_ROOT = "/img/";
 let style = null;
 let schools = [];
 let structures = [];
@@ -577,7 +577,7 @@ async function sampleHtml(m) {
   ];
   const name = m.pure ? (LANG === "en" ? L.pureName(S.name) : `${S.name} 原样`) : `${S.name} × ${F.name}`;
   return `<!doctype html>
-<!-- ${L.exportComment(S.name, F.name, `https://tasteux.com/${LANG === "en" ? "en/" : ""}#mix=${S.id}+${F.id}`)} -->
+<!-- ${L.exportComment(S.name, F.name, `https://tasteux.com/${LANG === "en" ? "" : "zh/"}#mix=${S.id}+${F.id}`)} -->
 <html lang="${LANG === "en" ? "en" : "zh-CN"}">
 <head>
 <meta charset="utf-8">

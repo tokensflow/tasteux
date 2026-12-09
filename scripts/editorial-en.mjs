@@ -1,17 +1,17 @@
-// 英文版内容页（/en/…）的正文。每页对应一个中文页，事实以 skill/schools.json 为准；
+// 英文版内容页（网站根目录，中文在 /zh/）的正文。每页对应一个中文页，事实以 skill/schools.json 为准；
 // 工作台界面与导出的代码提示词、DESIGN.md 均提供英文版。
 import { esc } from "../site/catalog.mjs";
 import { ISSUES, REPO, PRIVACY_UPDATED, ABOUT_UPDATED } from "./editorial.mjs";
 
 export const EN_PATHS = {
-  home: "/en/",
-  guide: "/en/guides/art-movement-web-design/",
-  about: "/en/about/",
-  privacy: "/en/privacy/",
-  custom: "/en/custom/",
-  redesign: "/en/guides/tasteux-redesign/",
-  compared: "/en/guides/design-skills-compared/",
-  school: (id) => `/en/schools/${id}/`,
+  home: "/",
+  guide: "/guides/art-movement-web-design/",
+  about: "/about/",
+  privacy: "/privacy/",
+  custom: "/custom/",
+  redesign: "/guides/tasteux-redesign/",
+  compared: "/guides/design-skills-compared/",
+  school: (id) => `/schools/${id}/`,
 };
 
 // 首页模板（site/index.html）的英文文案：[中文原文, 英文]，构建英文首页时逐段替换。
@@ -21,7 +21,7 @@ export const HOME_EN = [
   ['<a href="#workbench">混合</a>', '<a href="#workbench">Mix</a>'],
   ['<a href="#plates">图鉴</a>', '<a href="#plates">Catalog</a>'],
   ['<a href="#install">安装</a>', '<a href="#install">Install</a>'],
-  ['<a href="en/" hreflang="en" lang="en">EN</a>', '<a href="/" hreflang="zh-CN" lang="zh-CN">中文</a>'],
+  ['<a href="/" hreflang="en" lang="en">EN</a>', '<a href="/zh/" hreflang="zh-CN" lang="zh-CN">中文</a>'],
   ["<p>24 个艺术流派 · 网页设计系统与 Agent 技能</p>", "<p>24 art movements · Web design systems &amp; agent skill</p>"],
   ["<span>把两个艺术流派，</span><span>混成一套网页风格。</span>", "<span>Two art movements,</span><span>one web design system.</span>"],
   ["一副骨架管版式、字体与动效；一层表皮给色彩、肌理与母题。两边各管各的，不折中、不拼凑，同一组搭配每次结果都一样。", "One movement builds the structure: layout, type, and motion. The other dresses the surface: color, texture, and motifs. Neither gets watered down, and the same pair always yields the same design system."],

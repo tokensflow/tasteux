@@ -1,245 +1,245 @@
 {
  "/": {
-  "hash": "b3ee3cbf0cb1b35a",
-  "date": "2026-12-05"
- },
- "/en/": {
   "hash": "f2b0b32bc3542ed7",
   "date": "2026-12-09"
  },
- "/schools/cubism/": {
+ "/zh/": {
+  "hash": "b3ee3cbf0cb1b35a",
+  "date": "2026-12-05"
+ },
+ "/zh/schools/cubism/": {
   "hash": "4f82e6ab07654e3c",
   "date": "2026-12-05"
  },
- "/schools/futurism/": {
+ "/zh/schools/futurism/": {
   "hash": "5b522e9f51858f83",
   "date": "2026-12-05"
  },
- "/schools/suprematism/": {
+ "/zh/schools/suprematism/": {
   "hash": "aa4b1f8fba1d097c",
   "date": "2026-12-05"
  },
- "/schools/constructivism/": {
+ "/zh/schools/constructivism/": {
   "hash": "b071294bd0b85f7d",
   "date": "2026-12-05"
  },
- "/schools/dada/": {
+ "/zh/schools/dada/": {
   "hash": "f4f85e29584386b7",
   "date": "2026-12-05"
  },
- "/schools/de-stijl/": {
+ "/zh/schools/de-stijl/": {
   "hash": "ccb0c33d5e997025",
   "date": "2026-12-05"
  },
- "/schools/bauhaus/": {
+ "/zh/schools/bauhaus/": {
   "hash": "4a09976c9987e139",
   "date": "2026-12-05"
  },
- "/schools/art-deco/": {
+ "/zh/schools/art-deco/": {
   "hash": "cd561a8be43980de",
   "date": "2026-12-05"
  },
- "/schools/minimalism/": {
+ "/zh/schools/minimalism/": {
   "hash": "c5b8e8ffa6084508",
   "date": "2026-12-05"
  },
- "/schools/memphis/": {
+ "/zh/schools/memphis/": {
   "hash": "a8b21e8487d30e8a",
   "date": "2026-12-05"
  },
- "/schools/dunhuang/": {
+ "/zh/schools/dunhuang/": {
   "hash": "c796e0c99892634f",
   "date": "2026-12-05"
  },
- "/schools/blue-green/": {
+ "/zh/schools/blue-green/": {
   "hash": "7911e6d864b3098d",
   "date": "2026-12-05"
  },
- "/schools/ink/": {
+ "/zh/schools/ink/": {
   "hash": "e738b5887fda9e7a",
   "date": "2026-12-05"
  },
- "/schools/gongbi/": {
+ "/zh/schools/gongbi/": {
   "hash": "38819e923997279d",
   "date": "2026-12-05"
  },
- "/schools/ukiyo-e/": {
+ "/zh/schools/ukiyo-e/": {
   "hash": "8e96c90a2f042480",
   "date": "2026-12-05"
  },
- "/schools/baroque/": {
+ "/zh/schools/baroque/": {
   "hash": "abd06649ed707b39",
   "date": "2026-12-05"
  },
- "/schools/rococo/": {
+ "/zh/schools/rococo/": {
   "hash": "02eb522240866ada",
   "date": "2026-12-05"
  },
- "/schools/impressionism/": {
+ "/zh/schools/impressionism/": {
   "hash": "8d0848438b53f931",
   "date": "2026-12-05"
  },
- "/schools/pointillism/": {
+ "/zh/schools/pointillism/": {
   "hash": "07736adca584591e",
   "date": "2026-12-05"
  },
- "/schools/art-nouveau/": {
+ "/zh/schools/art-nouveau/": {
   "hash": "0710d20e352d79a6",
   "date": "2026-12-05"
  },
- "/schools/fauvism/": {
+ "/zh/schools/fauvism/": {
   "hash": "05b464f0fef5fe53",
   "date": "2026-12-05"
  },
- "/schools/expressionism/": {
+ "/zh/schools/expressionism/": {
   "hash": "0be7e1c23b47de7a",
   "date": "2026-12-05"
  },
- "/schools/surrealism/": {
+ "/zh/schools/surrealism/": {
   "hash": "285d18703092590b",
   "date": "2026-12-05"
  },
- "/schools/pop/": {
+ "/zh/schools/pop/": {
   "hash": "8a2b83c8083ebcda",
   "date": "2026-12-05"
  },
- "/guides/art-movement-web-design/": {
+ "/zh/guides/art-movement-web-design/": {
   "hash": "e23fac722fd0f131",
   "date": "2026-12-03"
  },
- "/guides/tasteux-redesign/": {
+ "/zh/guides/tasteux-redesign/": {
   "hash": "013d294abbe65047",
   "date": "2026-12-03"
  },
- "/about/": {
+ "/zh/about/": {
   "hash": "6060dcc64502f84e",
   "date": "2026-12-09"
  },
- "/privacy/": {
+ "/zh/privacy/": {
   "hash": "b6b8e7af5e70f80d",
   "date": "2026-12-07"
  },
- "/custom/": {
+ "/zh/custom/": {
   "hash": "7b154b9c3006aee4",
   "date": "2026-12-03"
  },
- "/en/schools/cubism/": {
+ "/schools/cubism/": {
   "hash": "1b08eb53574a9d71",
   "date": "2026-12-05"
  },
- "/en/schools/futurism/": {
+ "/schools/futurism/": {
   "hash": "66cf64ddca2f5047",
   "date": "2026-12-05"
  },
- "/en/schools/suprematism/": {
+ "/schools/suprematism/": {
   "hash": "e7a7647f28bd53fd",
   "date": "2026-12-05"
  },
- "/en/schools/constructivism/": {
+ "/schools/constructivism/": {
   "hash": "ce6f94755ca0856d",
   "date": "2026-12-05"
  },
- "/en/schools/dada/": {
+ "/schools/dada/": {
   "hash": "258e2c98cb24681c",
   "date": "2026-12-05"
  },
- "/en/schools/de-stijl/": {
+ "/schools/de-stijl/": {
   "hash": "15b401f3baf2bfe4",
   "date": "2026-12-05"
  },
- "/en/schools/bauhaus/": {
+ "/schools/bauhaus/": {
   "hash": "dc1437db3e69dba8",
   "date": "2026-12-05"
  },
- "/en/schools/art-deco/": {
+ "/schools/art-deco/": {
   "hash": "5a3b36901bd5a8c9",
   "date": "2026-12-05"
  },
- "/en/schools/minimalism/": {
+ "/schools/minimalism/": {
   "hash": "942e453b9c93243b",
   "date": "2026-12-05"
  },
- "/en/schools/memphis/": {
+ "/schools/memphis/": {
   "hash": "777f1869e8cd0d55",
   "date": "2026-12-05"
  },
- "/en/schools/dunhuang/": {
+ "/schools/dunhuang/": {
   "hash": "d54b1a1c89b5330a",
   "date": "2026-12-05"
  },
- "/en/schools/blue-green/": {
+ "/schools/blue-green/": {
   "hash": "cecc6f6d3c17b8a7",
   "date": "2026-12-05"
  },
- "/en/schools/ink/": {
+ "/schools/ink/": {
   "hash": "7a1de766164e705e",
   "date": "2026-12-05"
  },
- "/en/schools/gongbi/": {
+ "/schools/gongbi/": {
   "hash": "957dd16dd6c6e3f7",
   "date": "2026-12-05"
  },
- "/en/schools/ukiyo-e/": {
+ "/schools/ukiyo-e/": {
   "hash": "aff54614647f8817",
   "date": "2026-12-05"
  },
- "/en/schools/baroque/": {
+ "/schools/baroque/": {
   "hash": "1141d56d5b700e55",
   "date": "2026-12-05"
  },
- "/en/schools/rococo/": {
+ "/schools/rococo/": {
   "hash": "18c46db182e69d24",
   "date": "2026-12-05"
  },
- "/en/schools/impressionism/": {
+ "/schools/impressionism/": {
   "hash": "4a397bce13cf48ca",
   "date": "2026-12-05"
  },
- "/en/schools/pointillism/": {
+ "/schools/pointillism/": {
   "hash": "6b65012fe60183fa",
   "date": "2026-12-05"
  },
- "/en/schools/art-nouveau/": {
+ "/schools/art-nouveau/": {
   "hash": "8ab82a9bf43c0d9e",
   "date": "2026-12-05"
  },
- "/en/schools/fauvism/": {
+ "/schools/fauvism/": {
   "hash": "c60acab81e8e407a",
   "date": "2026-12-05"
  },
- "/en/schools/expressionism/": {
+ "/schools/expressionism/": {
   "hash": "790ee82b8ac23c6c",
   "date": "2026-12-05"
  },
- "/en/schools/surrealism/": {
+ "/schools/surrealism/": {
   "hash": "31a1361bffa201dd",
   "date": "2026-12-05"
  },
- "/en/schools/pop/": {
+ "/schools/pop/": {
   "hash": "d2dad19b40ca7772",
   "date": "2026-12-05"
  },
- "/en/guides/art-movement-web-design/": {
+ "/guides/art-movement-web-design/": {
   "hash": "7163cee3bfe0f30c",
   "date": "2026-12-04"
  },
- "/en/guides/tasteux-redesign/": {
+ "/guides/tasteux-redesign/": {
   "hash": "cfb11679c6adb0cc",
   "date": "2026-12-04"
  },
- "/en/guides/design-skills-compared/": {
+ "/guides/design-skills-compared/": {
   "hash": "1a227feee1928c22",
   "date": "2026-12-09"
  },
- "/en/about/": {
+ "/about/": {
   "hash": "526b095e93fdca6d",
   "date": "2026-12-09"
  },
- "/en/privacy/": {
+ "/privacy/": {
   "hash": "4d600c04d7fabe5f",
   "date": "2026-12-07"
  },
- "/en/custom/": {
+ "/custom/": {
   "hash": "e83aede26ebaf350",
   "date": "2026-12-03"
  }

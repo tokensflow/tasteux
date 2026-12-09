@@ -35,7 +35,7 @@ test("local preview survives a burst of concurrent asset requests", async (t) =>
   });
   const page = await fetch(url);
   assert.equal(page.status, 200);
-  assert.ok((await page.text()).includes("网页设计风格与 AI 提示词生成器"));
+  assert.ok((await page.text()).includes("Art movement web design: DESIGN.md and AI prompts"));
   const results = await Promise.all(Array.from({ length: 90 }, async () => {
     const response = await fetch(new URL("../skill/schools.json", url), { signal: AbortSignal.timeout(5000) });
     assert.equal(response.status, 200);

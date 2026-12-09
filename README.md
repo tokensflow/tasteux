@@ -2,7 +2,7 @@
 
 Pair two art movements into a single web design system. One movement builds the structure (layout, type, motion); the other dresses the surface (color, texture, motifs). Neither gets watered down, and the same pair yields the exact same design system every time, complete with `DESIGN.md`, a coding prompt, and an image prompt for illustrations.
 
-- Website: https://tasteux.com/en/ (中文：https://tasteux.com)
+- Website: https://tasteux.com/ (中文：https://tasteux.com/zh/)
 - 24 movements in the library: Bauhaus, Ukiyo-e, Constructivism, De Stijl, Dunhuang Murals, Blue-Green Landscape, Fauvism, Memphis, Art Deco, Surrealism, and more.
 
 ## Install

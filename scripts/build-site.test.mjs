@@ -32,7 +32,7 @@ const schemas = (html) => [...html.matchAll(/<script[^>]*type="application\/ld\+
 });
 
 test("homepage contains all school content without JavaScript", async () => {
-  const html = await fs.readFile(pageFile("/"), "utf8");
+  const html = await fs.readFile(pageFile("/zh/"), "utf8");
   assert.equal((html.match(/class="plate reveal"/g) ?? []).length, 24);
   for (const school of data.schools) {
     assert.ok(html.includes(`id="plate-${school.id}"`));
@@ -55,7 +55,7 @@ test("built homepage has a static hero and fingerprinted carousel module", async
 test("carousel sample pages are built, kept out of search, and use the shared art", async () => {
   const sitemap = await fs.readFile(path.join(output, "sitemap.xml"), "utf8");
   for (const v of ["v1", "v2", "v3", "v4"]) {
-    for (const [dir, lang] of [[["showcase", v], "zh-CN"], [["en", "showcase", v], "en"]]) {
+    for (const [dir, lang] of [[["zh", "showcase", v], "zh-CN"], [["showcase", v], "en"]]) {
       const html = await fs.readFile(path.join(output, ...dir, "index.html"), "utf8");
       assert.ok(html.includes(`<html lang="${lang}">`));
       assert.ok(html.includes('<meta name="robots" content="noindex">'));
@@ -101,14 +101,14 @@ test("every landing page has unique metadata and truthful structured data", asyn
     assert.ok(graph.length);
     assert.ok(!html.includes('"aggregateRating"'));
     assert.ok(!html.includes('"LocalBusiness"'));
-    if (url !== "/") assert.ok(graph.some((node) => node["@type"] === "BreadcrumbList"));
+    if (url !== "/zh/") assert.ok(graph.some((node) => node["@type"] === "BreadcrumbList"));
   }
 });
 
 test("every Chinese page and its English page declare each other with hreflang and the right language", async () => {
-  const zhPages = pages.filter((url) => !url.startsWith("/en/"));
+  const zhPages = pages.filter((url) => url.startsWith("/zh/"));
   // 对比页只有英文版（viki 同意）：只写 en 和 x-default，没有 zh-CN。
-  const enOnly = ["/en/guides/design-skills-compared/"];
+  const enOnly = ["/guides/design-skills-compared/"];
   assert.equal(zhPages.length * 2 + enOnly.length, pages.length);
   for (const url of enOnly) {
     const html = await fs.readFile(pageFile(url), "utf8");
@@ -116,7 +116,7 @@ test("every Chinese page and its English page declare each other with hreflang a
     assert.ok(schemas(html).some((n) => n["@type"] === "Article" && n.author?.["@type"] === "Person" && n.author.name === "Mia"));
   }
   for (const zh of zhPages) {
-    const en = `/en${zh}`;
+    const en = zh.slice(3);
     assert.ok(pages.includes(en), `${zh} 没有英文页 ${en}`);
     const expected = [`hreflang="zh-CN" href="${origin}${zh}"`, `hreflang="en" href="${origin}${en}"`, `hreflang="x-default" href="${origin}${en}"`];
     for (const [url, lang, locale] of [[zh, "zh-CN", "zh_CN"], [en, "en", "en_US"]]) {
@@ -154,7 +154,8 @@ test("sitemap lists only canonical content pages and robots advertises it", asyn
   const robots = await fs.readFile(path.join(output, "robots.txt"), "utf8");
   assert.ok(robots.includes(`Sitemap: ${origin}/sitemap.xml`));
   assert.ok(!robots.includes("Disallow:"));
-  assert.equal(await fs.readFile(path.join(output, "_redirects"), "utf8"), "/site / 301\n/site/ / 301\n/site/index.html / 301\n/site/* /:splat 301\n");
+  assert.equal(await fs.readFile(path.join(output, "_redirects"), "utf8"), "/site / 301\n/site/ / 301\n/site/index.html / 301\n/site/* /:splat 301\n/en / 301\n/en/ / 301\n/en/index.html / 301\n/en/* /:splat 301\n");
+  assert.ok(!sitemap.includes("/en/"));
 });
 
 test("internal links and assets resolve in the deployable output", async () => {
@@ -174,7 +175,7 @@ test("internal links and assets resolve in the deployable output", async () => {
 
 test("surface-only schools use a valid skeleton and generated images are labelled", async () => {
   for (const { id } of data.schools) {
-    const html = await fs.readFile(pageFile(`/schools/${id}/`), "utf8");
+    const html = await fs.readFile(pageFile(`/zh/schools/${id}/`), "utf8");
     const school = data.schools.find((s) => s.id === id);
     assert.ok(html.includes(school.intro));
     assert.ok(html.includes("AI 生成的风格示意"));
@@ -197,7 +198,7 @@ test("every English movement page answers palette, font and artwork questions fo
   assert.equal(oklchToHex("oklch(0.628 0.2577 29.23)"), "#ff0000");
   assert.equal(oklchToHex("oklch(1 0 0)"), "#ffffff");
   for (const school of data.schools) {
-    const url = `/en/schools/${school.id}/`;
+    const url = `/schools/${school.id}/`;
     const html = await fs.readFile(pageFile(url), "utf8");
     const hex = oklchToHex(school.palette.accent);
     assert.ok(html.includes(`data-copy="${hex}"`), url);
@@ -246,16 +247,14 @@ test("rebuilding does not duplicate static cards or metadata, and skill ZIPs are
   assert.deepEqual(await zips(), before);
 });
 
-test("every English page's logo links to the English home page", async () => {
-  const files = (await fs.readdir(path.join(output, "en"), { recursive: true })).filter((f) => f.endsWith("index.html") && !f.startsWith("showcase"));
-  assert.ok(files.length >= 11);
-  for (const f of files) {
-    const brand = (await fs.readFile(path.join(output, "en", f), "utf8")).match(/<a class="brand" href="([^"]*)"/)?.[1];
-    if (brand !== undefined && f !== "index.html") assert.equal(brand, "/en/", f);
+test("every page's logo links to the home page in its own language", async () => {
+  for (const url of pages.filter((u) => u !== "/" && u !== "/zh/")) {
+    const brand = (await fs.readFile(pageFile(url), "utf8")).match(/<a class="brand" href="([^"]*)"/)?.[1];
+    assert.equal(brand, url.startsWith("/zh/") ? "/zh/" : "/", url);
   }
 });
 
-test("Chinese pages send a visitor to the matching English page exactly when they should", async () => {
+test("English pages send a Chinese-language visitor to the matching Chinese page exactly when they should", async () => {
   const vm = await import("node:vm");
   const html = await fs.readFile(pageFile("/schools/bauhaus/"), "utf8");
   const script = html.match(/<script>(\(function \(\) \{ var k = "tasteux-lang"[\s\S]*?)<\/script>/)[1];
@@ -277,8 +276,8 @@ test("Chinese pages send a visitor to the matching English page exactly when the
       document: { addEventListener() {} },
       location: { search: "?q=1", hash: "#mix=a+b", replace: (u) => (target = u) },
     });
-    const expected = pref === "en" || (pref === null && !crawler && Boolean(languages[0]) && !languages.some((l) => /^zh/i.test(l)));
-    if ((target !== null) !== expected || (target && target !== "/en/schools/bauhaus/?q=1#mix=a+b")) failures.push({ ua, languages, pref, target });
+    const expected = pref === "zh" || (pref === null && !crawler && languages.some((l) => /^zh/i.test(l)));
+    if ((target !== null) !== expected || (target && target !== "/zh/schools/bauhaus/?q=1#mix=a+b")) failures.push({ ua, languages, pref, target });
   }
   assert.deepEqual(failures.slice(0, 5), []);
 });
@@ -376,7 +375,7 @@ test("ad slots are fixed, labelled, off until a slot ID exists, and never enable
   const zh = adSlotMarkup("ca-pub-1", "42");
   assert.ok(zh.includes('<p class="ad-label">广告</p>') && zh.includes('data-ad-slot="42"') && zh.includes('class="adsbygoogle"'));
   assert.ok(adSlotMarkup("ca-pub-1", "42", true).includes(">Advertisement<"));
-  for (const url of ["/", "/en/", "/privacy/"]) {
+  for (const url of ["/", "/zh/", "/zh/privacy/"]) {
     const html = await fs.readFile(pageFile(url), "utf8");
     assert.ok(!html.includes("enable_page_level_ads") && !html.includes("<!-- ad:"));
   }

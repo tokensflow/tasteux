@@ -1,4 +1,4 @@
-// 首屏轮播的四版样板页：每版是一对流派混出来的一个虚构网站（拍卖行、音乐节、杂志、餐厅），中文在 /showcase/vN/，英文在 /en/showcase/vN/。
+// 首屏轮播的四版样板页：每版是一对流派混出来的一个虚构网站（拍卖行、音乐节、杂志、餐厅），中文在 /zh/showcase/vN/，英文在 /showcase/vN/。
 // 打开就先播一段进场动画（不靠滚动，html.intro 时播），然后各版自己的滚动动效接手；减弱动态效果时停在定格画面，右下角给“播放动效”按钮。
 // 页面 noindex，不进 sitemap；画作都是公有领域原作。来源：v1–v4 大胆预览（viki 确认放进轮播，改进方案第 2 条改成四个网站）。
 import fs from "node:fs/promises";
@@ -41,8 +41,8 @@ const COMMON = {
 };
 const footer = (v, t, lang) => {
   const C = COMMON[lang];
-  const home = lang === "en" ? "/en/" : "/";
-  const other = lang === "en" ? `/showcase/${v.slug}/` : `/en/showcase/${v.slug}/`;
+  const home = lang === "en" ? "/" : "/zh/";
+  const other = lang === "en" ? `/zh/showcase/${v.slug}/` : `/showcase/${v.slug}/`;
   return `<footer><p>${esc(C.note(t.sName, t.fName))}</p><p><a href="${home}#mix=${v.pair}">${C.openMix}</a> · <a href="${other}" hreflang="${lang === "en" ? "zh-CN" : "en"}">${C.other}</a></p></footer>`;
 };
 
@@ -753,7 +753,7 @@ export async function writeShowcase(output, allSchools) {
   by = Object.fromEntries(schools.map((s) => [s.id, s]));
   for (const v of SITES) {
     for (const lang of ["zh", "en"]) {
-      const dir = path.join(output, ...(lang === "en" ? ["en"] : []), "showcase", v.slug);
+      const dir = path.join(output, ...(lang === "en" ? [] : ["zh"]), "showcase", v.slug);
       await fs.mkdir(dir, { recursive: true });
       await fs.writeFile(path.join(dir, "index.html"), page({ v, t: v.t[lang], lang, body: v.body(v.t[lang]) }));
     }

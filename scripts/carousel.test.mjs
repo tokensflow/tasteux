@@ -21,7 +21,7 @@ test("hero emits four self-playing trailers; only the first loads its painting u
     assert.ok(F);
     assert.ok(html.includes(`href="#mix=${S.id}+${F.id}"`));
     assert.ok(html.includes(`src="/art/${slide.art ?? F.id}.jpg"`));
-    assert.ok(html.includes(`href="/showcase/${slide.v}/"`));
+    assert.ok(html.includes(`href="/zh/showcase/${slide.v}/"`));
     assert.ok(html.includes(`--ink:${F.palette.ink}`));
     assert.ok(html.includes(`${S.name} × ${F.name}`));
   }

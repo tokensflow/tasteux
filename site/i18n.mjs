@@ -1,4 +1,4 @@
-// 界面字符串：中文首页（/）和英文首页（/en/）共用同一套模板和脚本，只换这里的文字。
+// 界面字符串：中文首页（/zh/）和英文首页（/）共用同一套模板和脚本，只换这里的文字。
 // 流派自己的文字（名字、简介、配色用法……）不在这里，来自 schools.json，英文由 style.mjs 的 localize 换成 i18n.en。
 export const langOf = (doc) => (doc?.documentElement?.lang === "en" ? "en" : "zh");
 
