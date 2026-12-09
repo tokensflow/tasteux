@@ -27,6 +27,10 @@ Your agent returns an exhibition-style label card, a `DESIGN.md`, a coding promp
 - `site/`: the tasteux.com website source
 - `scripts/`: static site build, test suite, and deployment scripts
 
+## License
+
+Code is released under the [MIT License](LICENSE). Museum artworks shown on the site keep their own public-domain or CC0 status, and fonts keep their own licenses.
+
 ---
 
 ## 中文说明
@@ -42,3 +46,5 @@ Your agent returns an exhibition-style label card, a `DESIGN.md`, a coding promp
 ```
 
 Agent 会按你的提问语言输出展签、完整的 `DESIGN.md`、写代码用的提示词，以及生图提示词。
+
+代码按 [MIT 许可证](LICENSE) 发布；网站上展示的馆藏原作按各自的公有领域或 CC0 状态，字体按各自的授权。
