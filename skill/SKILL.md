@@ -1,6 +1,7 @@
 ---
 name: style-mix
 description: "Mixes two art movements (Bauhaus, Ukiyo-e, Fauvism, Dunhuang murals, ...) into a web design system: one movement sets the structure (layout, type, motion), the other the surface (color, texture, motifs). Outputs DESIGN.md, a coding-agent prompt, an image-generation prompt, and optionally builds a page, or restyles and iterates an existing site against its DESIGN.md. Use when the user names a painting school or art movement for a web page or image, says X × Y, X structure with Y colors, restyle my site as an art movement, keep iterating the site from DESIGN.md, or in Chinese 流派混合, 画派风格, 包豪斯风格, 浮世绘风格, 敦煌壁画风格, 水墨风格, X 的骨架配 Y 的颜色, 用艺术流派改版网站, 按 DESIGN.md 继续迭代官网."
+license: MIT. LICENSE has the full terms; artworks and fonts keep their own licenses.
 metadata:
   keywords: "style mix, art movement style, art movement web design, Bauhaus page, Ukiyo-e website, Constructivism, De Stijl, Mondrian, Art Deco, Memphis, Minimalism, Fauvism, Pop art, Art Nouveau, Baroque, Rococo, Impressionism, Pointillism, Expressionism, Surrealism, Dada, Cubism, Futurism, Suprematism, Dunhuang murals, blue-green landscape, Chinese ink wash, gongbi, X × Y, restyle website, iterate website, 流派混合, 画派风格, 艺术流派, 立体主义, 未来主义, 至上主义, 构成主义, 达达, 风格派, 蒙德里安, 包豪斯, 装饰艺术, 极简主义, 孟菲斯, 敦煌壁画, 青绿山水, 水墨, 宋画, 工笔花鸟, 浮世绘, 巴洛克, 洛可可, 印象派, 点彩派, 新艺术运动, 野兽派, 表现主义, 超现实主义, 波普, X 风格的网页, 网站改版, 迭代官网"
 ---
@@ -104,3 +105,7 @@ Whenever a page is built or changed, actually open it. Do not call it done from 
 - One scroll per page: nothing inside main scrolls on its own (no overflow-y: auto with a max-height); only horizontal code lines and modal dialogs are exempt.
 - Mix at most two movements at once. When the user gives three, the first two become structure and surface, the third contributes motifs only; say why.
 - Image prompts are English; page UI copy and every other output follow the user's language (see "Output language").
+
+## License
+
+The skill (instructions, data and scripts) is MIT-licensed; see `LICENSE`. The original artworks it points to keep their own public-domain or CC0 status (each entry in `schools.json` records it), and fonts keep their own licenses.
