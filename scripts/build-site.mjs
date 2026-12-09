@@ -370,7 +370,7 @@ export async function buildSite(output) {
   const enDescription = "Pair two art movements: one sets the layout, the other the color. Export a DESIGN.md, a coding prompt and an image prompt, or install the free agent skill.";
   let enHome = replaceOnce(template, /<title>[\s\S]*?<\/script>/, seo({ title: enTitle, description: enDescription, url: EN, en: true, alt: { zh: HOME, en: EN }, image: "ukiyo-e", imageAlt: "AI-generated style study inspired by Ukiyo-e", graph: [
     { "@type": "WebPage", "@id": `${ORIGIN}${EN}#page`, url: ORIGIN + EN, name: enTitle, description: enDescription, inLanguage: "en", mainEntity: { "@id": `${ORIGIN}${EN}#app` } },
-    { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + HOME, sameAs: [REPO, "https://github.com/tokensflow", "https://www.skills.sh/tokensflow/tasteux/style-mix"] },
+    { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + HOME, founder: { "@type": "Person", name: "Mia" }, sameAs: [REPO, "https://github.com/tokensflow", "https://www.skills.sh/tokensflow/tasteux/style-mix"] },
     { "@type": "SoftwareSourceCode", "@id": `${ORIGIN}${EN}#skill`, name: "style-mix agent skill", description: "Agent skill that mixes two art movements into a web design system: DESIGN.md, coding prompt and image prompt.", codeRepository: REPO, programmingLanguage: "JavaScript", license: "https://opensource.org/licenses/MIT", author: { "@id": `${ORIGIN}/#org` } },
     { "@type": "WebApplication", "@id": `${ORIGIN}${EN}#app`, name: "Style Mix", url: ORIGIN + EN, publisher: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + HOME }, applicationCategory: "DesignApplication", isBasedOn: { "@id": `${ORIGIN}${EN}#skill` }, operatingSystem: "Web", inLanguage: "en", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } },
     { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Style Mix", item: ORIGIN + EN }] },
@@ -407,7 +407,7 @@ export async function buildSite(output) {
   const aboutDescription = "流派混合（Style Mix）是 tasteux 出品的工具，由 tokensflow 制作，源码公开在 GitHub。本页说明规则和原作从哪里来、是否收费，以及怎样通过 GitHub Issues 联系我们。";
   const about = page(template, { title: "关于｜tasteux Style Mix", description: aboutDescription, url: ABOUT, alt: { zh: ABOUT, en: EN_PATHS.about }, reading: true, graph: [
     { "@type": "AboutPage", name: "关于 tasteux 和流派混合", description: aboutDescription, inLanguage: "zh-CN", url: ORIGIN + ABOUT, mainEntity: { "@id": `${ORIGIN}/#org` } },
-    { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + HOME, sameAs: [REPO, "https://github.com/tokensflow"], contactPoint: { "@type": "ContactPoint", contactType: "customer support", url: ISSUES } },
+    { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + HOME, founder: { "@type": "Person", name: "Mia" }, sameAs: [REPO, "https://github.com/tokensflow"], contactPoint: { "@type": "ContactPoint", contactType: "customer support", url: ISSUES } },
     breadcrumbs(ABOUT, "关于"),
   ] }, "关于", aboutBody(data));
   await fs.mkdir(path.join(output, "about"), { recursive: true });
