@@ -13,7 +13,7 @@ import { paletteVars, oklchToHex } from "../site/palette.mjs";
 import { fontsHref } from "../site/fonts.mjs";
 import { skillVersionsMarkup } from "../site/install.mjs";
 import { buildSkillPackages } from "./skill-packages.mjs";
-import { EN_PATHS, SAMPLE_EN, GRID_EN, HOME_EN, HOME_FAQ_EN, FONT_NOTES_EN, enSchoolNotes, enGuideBody, enAboutBody, enPrivacyBody, enCustomBody, enRedesignBody } from "./editorial-en.mjs";
+import { EN_PATHS, SAMPLE_EN, GRID_EN, HOME_EN, HOME_FAQ_EN, FONT_NOTES_EN, enSchoolNotes, enGuideBody, enAboutBody, enPrivacyBody, enCustomBody, enRedesignBody, enComparedBody, COMPARED_PUBLISHED } from "./editorial-en.mjs";
 import { localize } from "../skill/scripts/style.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -25,7 +25,7 @@ const ABOUT = "/about/";
 const CUSTOM = "/custom/";
 const EN = "/en/";
 // 中英页面两两互为 hreflang 备选，x-default 指英文页（英文优先，网址不动）。
-const hreflangPair = (zh, en) => `<link rel="alternate" hreflang="zh-CN" href="${ORIGIN}${zh}">\n  <link rel="alternate" hreflang="en" href="${ORIGIN}${en}">\n  <link rel="alternate" hreflang="x-default" href="${ORIGIN}${en}">`;
+const hreflangPair = (zh, en) => `${zh ? `<link rel="alternate" hreflang="zh-CN" href="${ORIGIN}${zh}">\n  ` : ""}<link rel="alternate" hreflang="en" href="${ORIGIN}${en}">\n  <link rel="alternate" hreflang="x-default" href="${ORIGIN}${en}">`;
 const hreflang = hreflangPair(HOME, EN);
 const GUIDE_TITLE = "如何把艺术流派变成网页设计与 AI 提示词";
 // Google AdSense 发布商 ID（ca-pub-…）。留空则不输出广告代码和 ads.txt。
@@ -338,7 +338,7 @@ export async function buildSite(output) {
   const reading = `<a class="reading-item" href="guides/art-movement-web-design/"><h3>使用教程：怎么把画派拆成网页规则</h3><p>选骨架、换表皮、对照预览，再把 DESIGN.md 和提示词交给代码或生图工具。</p></a><a class="reading-item" href="guides/tasteux-redesign/"><h3>改版实录：拿 Style Mix 改我们自己的官网</h3><p>推翻最初温吞的“极简 × 水墨”，先看二十件馆藏原作，再一轮轮跑检查、过盲评。</p></a>` + FEATURED_IDS.map((id) => `<a class="reading-item" href="schools/${id}/"><h3>${esc(byId[id].name)}网页设计</h3><p>${esc(schoolNotes[id].lede)}</p></a>`).join("");
   // 阅读区（改进方案第 5 条）：每条前面放对应流派的原作小图；孟菲斯的原作还在版权期，用站里的流派示意图
   const art = new Set((await fs.readdir(path.join(root, "site/art"))).map((f) => f.split(".")[0]));
-  const READING_ART = ["de-stijl", "ink", ...FEATURED_IDS];
+  const READING_ART = ["de-stijl", "ink", ...FEATURED_IDS, "constructivism"];
   const thumb = (id) => `<span class="reading-thumb" aria-hidden="true">${art.has(id) ? `<picture><source type="image/webp" srcset="/art/${id}.800.webp"><img src="/art/${id}.jpg" alt="" width="1200" height="900" loading="lazy" decoding="async"></picture>` : imageMarkup(id, { imageBase: assets.imageBase, sizes: "220px" })}</span>`;
   const withThumbs = (html) => { let i = 0; return html.replace(/<a class="reading-item" href="([^"]+)">(.*?)<\/a>/g, (_, href, inner) => `<a class="reading-item" href="${href}">${thumb(READING_ART[i++])}<span class="reading-text">${inner}</span></a>`); };
   home = replaceOnce(home, /<div class="reading-list" id="reading-list"><\/div>/, `<div class="reading-list" id="reading-list">${withThumbs(reading)}</div>`);
@@ -396,7 +396,7 @@ export async function buildSite(output) {
   enHome = replaceOnce(enHome, /<h3 id="structure-title">[^<]*<\/h3>/, `<h3 id="structure-title">${nSkel} movements with their own layout structure</h3>`);
   enHome = replaceOnce(enHome, /<h3 id="surface-title">[^<]*<\/h3>/, `<h3 id="surface-title">${data.schools.length - nSkel} movements for color &amp; imagery</h3>`);
   enHome = replaceOnce(enHome, /<span id="colophon-count"><\/span>/, `<span id="colophon-count">${data.schools.length} movements · every palette passes WCAG AA contrast</span>`);
-  const enReading = `<a class="reading-item" href="${EN_PATHS.guide}"><h3>Guide: turning art movements into web rules</h3><p>Pick a structure, pair a surface, check the diff in the preview, and hand the spec to your coding or image tool.</p></a>` + `<a class="reading-item" href="${EN_PATHS.redesign}"><h3>Case study: redesigning tasteux.com with Style Mix</h3><p>Why we threw out our safe first draft, studied twenty museum originals, and rebuilt the site round by round.</p></a>` + FEATURED_IDS.map((id) => `<a class="reading-item" href="${EN_PATHS.school(id)}"><h3>${esc(byId[id].en)} web design</h3><p>${esc(enSchoolNotes[id].lede)}</p></a>`).join("");
+  const enReading = `<a class="reading-item" href="${EN_PATHS.guide}"><h3>Guide: turning art movements into web rules</h3><p>Pick a structure, pair a surface, check the diff in the preview, and hand the spec to your coding or image tool.</p></a>` + `<a class="reading-item" href="${EN_PATHS.redesign}"><h3>Case study: redesigning tasteux.com with Style Mix</h3><p>Why we threw out our safe first draft, studied twenty museum originals, and rebuilt the site round by round.</p></a>` + FEATURED_IDS.map((id) => `<a class="reading-item" href="${EN_PATHS.school(id)}"><h3>${esc(byId[id].en)} web design</h3><p>${esc(enSchoolNotes[id].lede)}</p></a>`).join("") + `<a class="reading-item" href="${EN_PATHS.compared}"><h3>Design skills for coding agents, compared</h3><p>What Style Mix, Impeccable, Taste Skill, Hallmark and frontend-design each do, where Style Mix is weaker, and which ones work together.</p></a>`;
   enHome = replaceOnce(enHome, /<div class="reading-list" id="reading-list"><\/div>/, `<div class="reading-list" id="reading-list">${withThumbs(enReading)}</div>`);
   // 模板里的相对路径按 / 写的，放到 /en/ 下要改成绝对路径（../skill/ 从 /en/ 解析也是 /skill/，不用改）。
   enHome = enHome.replace(/(src|srcset)="art\//g, '$1="/art/').replace(/, art\//g, ", /art/");
@@ -462,8 +462,15 @@ export async function buildSite(output) {
     { "@type": "Article", headline: enRedesignTitle, description: enRedesignDescription, inLanguage: "en", mainEntityOfPage: ORIGIN + EN_PATHS.redesign, datePublished: "2026-11-29", dateModified: "@@UPDATED@@", image: `${ORIGIN}/redesign/after-en-1440.webp`, author: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + HOME } },
     breadcrumbs(EN_PATHS.redesign, "Case study", true),
   ] }, "Case study", enRedesignBody()));
+  // 英文对比页（只有英文版：hreflang 只写 en 和 x-default，不进中文导航；viki 同意按草稿上线）。
+  const comparedTitle = "Design skills for Claude Code, compared: where Style Mix fits | tasteux";
+  const comparedDescription = "What Style Mix, Impeccable, Taste Skill, Hallmark and frontend-design each do for Claude Code and Codex, where they overlap, and which ones work together.";
+  await enPage(EN_PATHS.compared, page(template, { title: comparedTitle, description: comparedDescription, url: EN_PATHS.compared, en: true, alt: { zh: null, en: EN_PATHS.compared }, article: true, reading: true, imageAlt: "AI-generated style study inspired by Fauvism", graph: [
+    { "@type": "Article", headline: "Design skills for coding agents, compared: where Style Mix fits", description: comparedDescription, inLanguage: "en", mainEntityOfPage: ORIGIN + EN_PATHS.compared, datePublished: COMPARED_PUBLISHED, dateModified: "@@UPDATED@@", image: `${ORIGIN}/img/fauvism.jpg`, author: { "@type": "Person", name: "Mia" }, publisher: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + HOME } },
+    breadcrumbs(EN_PATHS.compared, "Design skills compared", true),
+  ] }, "Design skills compared", enComparedBody()));
   const ids = data.schools.map((s) => s.id);
-  const pages = [HOME, EN, ...ids.map(schoolPath), GUIDE, REDESIGN, ABOUT, PRIVACY, CUSTOM, ...ids.map(EN_PATHS.school), EN_PATHS.guide, EN_PATHS.redesign, EN_PATHS.about, EN_PATHS.privacy, EN_PATHS.custom];
+  const pages = [HOME, EN, ...ids.map(schoolPath), GUIDE, REDESIGN, ABOUT, PRIVACY, CUSTOM, ...ids.map(EN_PATHS.school), EN_PATHS.guide, EN_PATHS.redesign, EN_PATHS.compared, EN_PATHS.about, EN_PATHS.privacy, EN_PATHS.custom];
   await fs.writeFile(path.join(output, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((url) => `  <url><loc>${ORIGIN}${url}</loc><lastmod>${dates[url].date}</lastmod></url>`).join("\n")}\n</urlset>\n`);
   await fs.writeFile(path.join(output, "llms.txt"), `# Style Mix by tasteux（流派混合）
 
@@ -477,6 +484,7 @@ ${data.schools.length} movements in the library, ${data.schools.filter(isStructu
 - [Style Mix in English](${ORIGIN}${EN}): interactive mixer for pairing movement structure and surface, 24-movement catalog, and agent skill setup
 - [Guide: How to turn art movements into web design systems and AI prompts](${ORIGIN}${EN_PATHS.guide})
 - [Case study: Redesigning tasteux.com with Style Mix](${ORIGIN}${EN_PATHS.redesign}): how we scrapped our first draft, studied 20 museum originals, built Constructivism × Ukiyo-e and later Art Deco × Surrealism, and audited every round with check.mjs
+- [Design skills for coding agents, compared](${ORIGIN}${EN_PATHS.compared}): what Style Mix, Impeccable, Taste Skill, Hallmark and frontend-design each do, where Style Mix is weaker, and which ones work together
 ${data.schools.map((x) => `- [${x.en} web design](${ORIGIN}${EN_PATHS.school(x.id)}): ${enSchoolNotes[x.id]?.lede ?? localize(x, "en").essence} Hex palette, Google Fonts and an image prompt.`).join("\n")}
 - [About tasteux and Style Mix](${ORIGIN}${EN_PATHS.about}): who makes it, where the rules and public-domain originals come from, and how to reach us
 - [Privacy policy](${ORIGIN}${EN_PATHS.privacy}): previews and exports generated in the browser, anonymous action counts, Cloudflare hosting, Google Fonts, and AdSense consent

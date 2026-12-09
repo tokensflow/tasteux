@@ -80,7 +80,7 @@ test("built homepage exposes all platform downloads and invocation instructions 
 });
 
 test("every landing page has unique metadata and truthful structured data", async () => {
-  assert.equal(pages.length, 12 + data.schools.length * 2);
+  assert.equal(pages.length, 13 + data.schools.length * 2);
   const titles = new Set();
   const descriptions = new Set();
   for (const url of pages) {
@@ -107,7 +107,14 @@ test("every landing page has unique metadata and truthful structured data", asyn
 
 test("every Chinese page and its English page declare each other with hreflang and the right language", async () => {
   const zhPages = pages.filter((url) => !url.startsWith("/en/"));
-  assert.equal(zhPages.length * 2, pages.length);
+  // 对比页只有英文版（viki 同意）：只写 en 和 x-default，没有 zh-CN。
+  const enOnly = ["/en/guides/design-skills-compared/"];
+  assert.equal(zhPages.length * 2 + enOnly.length, pages.length);
+  for (const url of enOnly) {
+    const html = await fs.readFile(pageFile(url), "utf8");
+    assert.deepEqual([...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)].map((m) => [m[1], m[2]]), [["en", origin + url], ["x-default", origin + url]]);
+    assert.ok(schemas(html).some((n) => n["@type"] === "Article" && n.author?.["@type"] === "Person" && n.author.name === "Mia"));
+  }
   for (const zh of zhPages) {
     const en = `/en${zh}`;
     assert.ok(pages.includes(en), `${zh} 没有英文页 ${en}`);

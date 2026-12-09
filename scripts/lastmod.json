@@ -4,8 +4,8 @@
   "date": "2026-12-05"
  },
  "/en/": {
-  "hash": "79e98382837e9e5e",
-  "date": "2026-12-05"
+  "hash": "f2b0b32bc3542ed7",
+  "date": "2026-12-09"
  },
  "/schools/cubism/": {
   "hash": "4f82e6ab07654e3c",
@@ -226,6 +226,10 @@
  "/en/guides/tasteux-redesign/": {
   "hash": "cfb11679c6adb0cc",
   "date": "2026-12-04"
+ },
+ "/en/guides/design-skills-compared/": {
+  "hash": "1a227feee1928c22",
+  "date": "2026-12-09"
  },
  "/en/about/": {
   "hash": "526b095e93fdca6d",
