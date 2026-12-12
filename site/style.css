@@ -929,6 +929,7 @@ html:not(.js) .quick-install .btn { display: none; }
 .brief-form input, .brief-form select { font: inherit; padding: 8px 10px; border: 1px solid var(--accent2); background: var(--surface); color: inherit; }
 .brief-form .form-alt { margin: 0; font-size: 13px; color: var(--muted); }
 .brief-form .form-alt a { display: inline-block; padding: 10px 2px; }
+.school-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .install-watch { margin-top: 28px; font-size: 14px; color: var(--c-muted); }
 .install-watch a { color: inherit; text-underline-offset: 4px; }
 /* 改版实录：截图带图注；手机截图两张并排 */

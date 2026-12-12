@@ -32,7 +32,7 @@ export const HOME_EN = [
   ['乔治·巴比耶《科莫湖》，1924 年，时装插画。<a href="https://commons.wikimedia.org/wiki/File:George_Barbier_-_Gazette_du_bon_ton_-_Lac_de_Come.jpg">维基共享资源</a>，公有领域。', 'George Barbier, <cite>Lac de Côme</cite>, 1924, fashion plate. <a href="https://commons.wikimedia.org/wiki/File:George_Barbier_-_Gazette_du_bon_ton_-_Lac_de_Come.jpg">Wikimedia Commons</a>, public domain.'],
   ["去工作台试搭一组", "Try a pairing in the mixer"],
   ["挑一副骨架，配一层表皮", "Choose a structure, then dress the surface"],
-  ["<b>骨架</b>定下网格、字号和动势，<b>表皮</b>换上色板、底纹和插图。单换其中一层，就能看出它们怎么分工。", "<b>Structure</b> locks in the grid, typography, and motion; <b>surface</b> swaps the palette, texture, and artwork. Change one layer at a time to see where the boundary lies."],
+  ["<b>骨架</b>定下网格、字号和动势，<b>表皮</b>换上色板、底纹和插图。单换其中一层，就能看出它们怎么分工。", "<b>Structure</b> locks in the grid, typography, and motion; <b>surface</b> swaps the palette, texture, and artwork. Change one layer at a time to see where the boundary lies — the basis of <a href=\"/guides/art-movement-web-design/\">art movement web design</a>."],
   ['右边实时看书店样稿的变化，满意了就能复制代码提示词、生图提示词，或带走 DESIGN.md 与示例 HTML。<a href="guides/art-movement-web-design/">第一次用？先看教程 →</a>', `Watch the sample bookstore update live, then grab the coding prompt, image prompt, DESIGN.md, or standalone HTML. <a href="${EN_PATHS.guide}">First time here? Read the guide →</a>`],
   ["交互工作台需要开启 JavaScript；下面的流派图鉴、用法笔记和教程可以直接读。", "The interactive mixer needs JavaScript enabled, though you can read the full catalog, movement notes, and guide below without it."],
   ["<h2>预览 <span>一家独立书店的首页</span></h2>", "<h2>Preview <span>an independent bookstore homepage</span></h2>"],

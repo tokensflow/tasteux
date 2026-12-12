@@ -208,6 +208,7 @@ function schoolPage(template, s, byId, imageBase, art) {
       <section><h2>值得试的几组搭配</h2><ul class="mix-recommendations">${recommendations}</ul></section>
       <section><h2>别踩这些坑</h2>${list([...S.structure.dont, ...s.dont])}<p>版式禁忌归骨架管，用色与画面禁忌归表皮管；两边各司其职，不取平均。</p></section>
       <section><h2>继续看</h2><p><a href="${GUIDE}">使用教程：怎么把画派拆成网页规则</a>，或者直接<a href="${HOME}#install">把整套 Agent 技能装进本地</a>。</p><div class="related-links">${related}</div><p class="article-provenance">流派简介与色值参数取自<a href="/skill/schools.json">流派库 schools.json</a>；各维度的归属、底纹上限与冲突处理见<a href="/skill/references/mixing.md">混合规则 mixing.md</a>。</p></section>
+      <p class="school-cta"><a class="btn" href="${HOME}#install">免费安装 skill</a> <a class="btn btn-sm" href="/zh/showcase/v1/">看一个完整示例</a></p>
     </div>
   </article>${COPY_SCRIPT}`;
   return page(template, { title, description, url, updated: true, alt: { zh: url, en: EN_PATHS.school(s.id) }, image: s.id, imageAlt: `${s.name}风格的 AI 生成示意图`, graph: [
@@ -265,6 +266,7 @@ function enSchoolPage(template, s, byId, imageBase, art) {
       <section><h2>Pairings worth trying</h2><ul class="mix-recommendations">${recommendations}</ul></section>
       <section><h2>What should I avoid with ${esc(s.en)}?</h2>${list([...enS.structure.dont, ...enF.dont])}<p>Layout taboos belong to the structure, color and imagery taboos to the surface. Each side keeps its own rules instead of meeting in the middle.</p></section>
       <section><h2>Keep reading</h2><p><a href="${EN_PATHS.guide}">Guide: turning art movements into web rules</a>, or <a href="${EN}#install">install the Agent Skill</a>.</p><div class="related-links">${related}</div><p class="article-provenance">Movement data lives in <a href="/skill/schools.json">schools.json</a>; layer rules and conflict resolution are in <a href="/skill/references/mixing.md">mixing.md</a>.</p></section>
+      <p class="school-cta"><a class="btn" href="${EN}#install">Install the free skill</a> <a class="btn btn-sm" href="/showcase/v1/">See a finished example</a></p>
     </div>
   </article>${COPY_SCRIPT}`;
   return page(template, { title, description, url, en: true, updated: true, alt: { zh: schoolPath(s.id), en: url }, image: s.id, imageAlt: `AI-generated style study inspired by ${s.en}`, graph: [
