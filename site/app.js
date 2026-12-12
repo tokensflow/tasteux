@@ -669,6 +669,8 @@ function reveal() {
 
 function bind() {
   document.addEventListener("click", (e) => {
+    // 技能包 .zip 是普通下载链接（无 JS 也能点），这里额外发一次匿名下载计数，不拦截下载。
+    if (e.target.closest?.('a[download][href*="/skill/downloads/"]')) track("download-zip");
     const el = e.target.closest("button");
     if (!el) return;
     if (el.dataset.copy) return copy(el);

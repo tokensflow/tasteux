@@ -370,12 +370,12 @@ export async function buildSite(output) {
   // 英文首页：同一个首页模板，换英文文案，工作台跑英文界面（app.js 按 <html lang> 选语言）。
   const enSchools = data.schools.map((x) => localize(x, "en"));
   const enGroups = { ...data.groups, ...data.i18n?.en?.groups };
-  const enTitle = "Art movement web design: DESIGN.md and AI prompts | tasteux";
-  const enDescription = "Pair two art movements: one sets the layout, the other the color. Export a DESIGN.md, a coding prompt and an image prompt, or install the free agent skill.";
+  const enTitle = "Frontend design skill: 24 art movements to DESIGN.md | tasteux";
+  const enDescription = "Install a free frontend design skill for Claude Code, Cursor and Codex: pick two of 24 art movements and export DESIGN.md, a coding prompt and image prompts.";
   let enHome = replaceOnce(template, /<title>[\s\S]*?<\/script>/, seo({ title: enTitle, description: enDescription, url: EN, en: true, alt: { zh: HOME, en: EN }, image: "ukiyo-e", imageAlt: "AI-generated style study inspired by Ukiyo-e", graph: [
     { "@type": "WebPage", "@id": `${ORIGIN}${EN}#page`, url: ORIGIN + EN, name: enTitle, description: enDescription, inLanguage: "en", mainEntity: { "@id": `${ORIGIN}${EN}#app` } },
     { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + "/", founder: { "@type": "Person", name: "Mia" }, sameAs: [REPO, "https://github.com/tokensflow", "https://www.skills.sh/tokensflow/tasteux/style-mix"] },
-    { "@type": "SoftwareSourceCode", "@id": `${ORIGIN}${EN}#skill`, name: "style-mix agent skill", description: "Agent skill that mixes two art movements into a web design system: DESIGN.md, coding prompt and image prompt.", codeRepository: REPO, programmingLanguage: "JavaScript", license: "https://opensource.org/licenses/MIT", author: { "@id": `${ORIGIN}/#org` } },
+    { "@type": "SoftwareSourceCode", "@id": `${ORIGIN}${EN}#skill`, name: "Style Mix — frontend design skill for Claude Code, Cursor and Codex", description: "Agent skill that mixes two art movements into a web design system: DESIGN.md, coding prompt and image prompt.", codeRepository: REPO, programmingLanguage: "JavaScript", license: "https://opensource.org/licenses/MIT", author: { "@id": `${ORIGIN}/#org` } },
     { "@type": "WebApplication", "@id": `${ORIGIN}${EN}#app`, name: "Style Mix", url: ORIGIN + EN, publisher: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + "/" }, applicationCategory: "DesignApplication", isBasedOn: { "@id": `${ORIGIN}${EN}#skill` }, operatingSystem: "Web", inLanguage: "en", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } },
     { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: "Style Mix", item: ORIGIN + EN }] },
   ] }));

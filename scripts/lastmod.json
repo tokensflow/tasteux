@@ -1,7 +1,7 @@
 {
  "/": {
-  "hash": "f2b0b32bc3542ed7",
-  "date": "2026-12-09"
+  "hash": "a73e5cdae7c5a4c9",
+  "date": "2026-12-12"
  },
  "/zh/": {
   "hash": "b3ee3cbf0cb1b35a",
@@ -116,8 +116,8 @@
   "date": "2026-12-09"
  },
  "/zh/privacy/": {
-  "hash": "b6b8e7af5e70f80d",
-  "date": "2026-12-07"
+  "hash": "88cd07b866f8ea3d",
+  "date": "2026-12-12"
  },
  "/zh/custom/": {
   "hash": "7b154b9c3006aee4",
@@ -236,8 +236,8 @@
   "date": "2026-12-09"
  },
  "/privacy/": {
-  "hash": "4d600c04d7fabe5f",
-  "date": "2026-12-07"
+  "hash": "bfe78c632d74471b",
+  "date": "2026-12-12"
  },
  "/custom/": {
   "hash": "e83aede26ebaf350",

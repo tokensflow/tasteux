@@ -5,8 +5,9 @@ import data from "../../skill/schools.json" with { type: "json" };
 
 // /stats/?key=… 的密钥只存 SHA-256，仓库里没有明文。
 const STATS_KEY_SHA256 = "b80f873872cbbc36a1ffd74cb251409382956ad1b3bd665cdef3f0257b02dab8";
-const EVENTS = new Set(["open", "pair", "copy-code", "copy-image", "copy-install", "download-md", "download-html"]);
-const PAIRLESS = new Set(["open", "copy-install"]);
+const EVENTS = new Set(["open", "pair", "copy-code", "copy-image", "copy-install", "download-md", "download-html", "download-zip"]);
+// 这些动作和具体搭配无关（打开工作台、复制安装命令、下载技能包 .zip），只记次数，不记骨架/表皮。
+const PAIRLESS = new Set(["open", "copy-install", "download-zip"]);
 // Map 而不是普通对象：constructor、__proto__ 这类原型链上的名字不能被当成流派
 const byId = new Map(data.schools.map((s) => [s.id, s]));
 const isStructure = (s) => Boolean(s?.structure);
@@ -46,7 +47,7 @@ async function sha256(text) {
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const name = (id) => (byId.has(id) ? `${byId.get(id).name} <small>${esc(byId.get(id).en ?? id)}</small>` : esc(id));
-const LABELS = { open: "打开工作台", pair: "选定一组搭配（停留 2 秒）", "copy-code": "复制代码提示词", "copy-image": "复制生图提示词", "copy-install": "复制安装命令", "download-md": "下载 DESIGN.md", "download-html": "下载示例 HTML" };
+const LABELS = { open: "打开工作台", pair: "选定一组搭配（停留 2 秒）", "copy-code": "复制代码提示词", "copy-image": "复制生图提示词", "copy-install": "复制安装命令", "download-md": "下载 DESIGN.md", "download-html": "下载示例 HTML", "download-zip": "下载技能包 .zip" };
 
 async function stats(request, env) {
   const key = new URL(request.url).searchParams.get("key") ?? "";
@@ -58,7 +59,7 @@ async function stats(request, env) {
   const [d7, d30, all, events, daily] = await Promise.all([
     top(since(7)), top(since(30)), top("0000"),
     q("SELECT e, SUM(CASE WHEN day >= ?1 THEN n ELSE 0 END) AS w, SUM(CASE WHEN day >= ?2 THEN n ELSE 0 END) AS m, SUM(n) AS t FROM hits GROUP BY e", since(7), since(30)),
-    q("SELECT day, SUM(CASE WHEN e = 'open' THEN n ELSE 0 END) AS o, SUM(CASE WHEN e = 'pair' THEN n ELSE 0 END) AS p, SUM(CASE WHEN e IN ('copy-code', 'copy-image', 'download-md', 'download-html') THEN n ELSE 0 END) AS x FROM hits WHERE day >= ?1 GROUP BY day ORDER BY day DESC", since(14)),
+    q("SELECT day, SUM(CASE WHEN e = 'open' THEN n ELSE 0 END) AS o, SUM(CASE WHEN e = 'pair' THEN n ELSE 0 END) AS p, SUM(CASE WHEN e IN ('copy-code', 'copy-image', 'download-md', 'download-html', 'download-zip') THEN n ELSE 0 END) AS x FROM hits WHERE day >= ?1 GROUP BY day ORDER BY day DESC", since(14)),
   ]);
   const ranking = (title, rows) => `<section><h2>${title}</h2>${rows.length ? `<table><thead><tr><th>#</th><th>骨架</th><th>表皮</th><th>次数</th></tr></thead><tbody>${rows.map((r, i) => `<tr><td>${i + 1}</td><td>${name(r.s)}</td><td>${name(r.f)}</td><td>${r.n}</td></tr>`).join("")}</tbody></table>` : "<p>还没有数据。</p>"}</section>`;
   const ev = Object.fromEntries(events.map((r) => [r.e, r]));
