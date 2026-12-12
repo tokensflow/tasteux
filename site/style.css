@@ -923,6 +923,12 @@ html:not(.js) .quick-install .btn { display: none; }
 .doc .article-body section > .article-kicker { margin-bottom: 8px; }
 .doc .article-body .btn { margin-top: 22px; text-decoration: none; }
 .price-note { margin-top: 14px; padding-left: 12px; border-left: 4px solid var(--accent2); font-size: 14px; color: var(--muted); }
+.brief-form { max-width: 40em; margin: 8px auto 32px; display: grid; gap: 14px; padding: 20px 22px; border: 1px solid var(--accent2); }
+.brief-form h2 { margin: 0; }
+.brief-form label { display: grid; gap: 4px; font-size: 14px; }
+.brief-form input, .brief-form select { font: inherit; padding: 8px 10px; border: 1px solid var(--accent2); background: var(--surface); color: inherit; }
+.brief-form .form-alt { margin: 0; font-size: 13px; color: var(--muted); }
+.brief-form .form-alt a { display: inline-block; padding: 10px 2px; }
 .install-watch { margin-top: 28px; font-size: 14px; color: var(--c-muted); }
 .install-watch a { color: inherit; text-underline-offset: 4px; }
 /* 改版实录：截图带图注；手机截图两张并排 */

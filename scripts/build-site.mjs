@@ -321,7 +321,9 @@ export async function buildSite(output) {
     dates[url] = stored[url]?.hash === hash ? stored[url] : { hash, date: today };
     html = langRoute(html.replace(/@@UPDATED@@/g, dates[url].date));
     const footerAd = adSlotMarkup(ADSENSE_CLIENT, AD_SLOTS.footer, html.includes('<html lang="en"'));
-    return fs.writeFile(file, versionPage(html, assets).replace("</head>", adsense).replace('<footer class="colophon">', `${footerAd}<footer class="colophon">`));
+    // 定制页是销售页，不放广告（viki 2026-12-12）：中英两个 /custom/ 页不注入 AdSense 加载脚本。
+    const head = url === CUSTOM || url === EN_PATHS.custom ? "</head>" : adsense;
+    return fs.writeFile(file, versionPage(html, assets).replace("</head>", head).replace('<footer class="colophon">', `${footerAd}<footer class="colophon">`));
   };
   const template = await fs.readFile(path.join(root, "site/index.html"), "utf8");
   let home = template;

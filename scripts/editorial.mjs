@@ -131,16 +131,18 @@ export function redesignBody() {
 // 定制服务页。价格、折扣和联系方式按 viki 2026-11-30 的决定（变现调研第 7、8 节）；满 3 单后删掉 LAUNCH 那一行。
 export const INQUIRY = "https://github.com/tokensflow/tasteux/issues/new?template=commission.yml";
 export function customBody() {
-  const book = (label) => `<p><a class="btn" href="${INQUIRY}">${label}</a></p>`;
+  const form = `<form class="brief-form" id="inquire" action="mailto:hello@tasteux.com" method="post" enctype="text/plain"><h2>发送需求</h2><label>你的产品 / 网站网址<input type="text" name="产品或网址"></label><label>想要的氛围<input type="text" name="氛围"></label><label>参考站<input type="text" name="参考站"></label><label>预算档<select name="预算档"><option>风格方案 ¥1,200</option><option>首页落地 ¥4,800</option></select></label><label>联系邮箱<input type="email" name="联系邮箱"></label><p><button class="btn" type="submit">发送需求</button></p><p class="form-alt">想公开需求？<a href="${INQUIRY}">去 GitHub 开 Issue</a>。</p></form>`;
+  const send = (label) => `<p><a class="btn" href="#inquire">${label}</a></p>`;
   return `<article>
-    <header class="article-head"><p class="article-kicker" lang="en">COMMISSIONS</p><h1>喜欢这套方法，也可以请我们替你做。</h1><p class="article-lede">聊聊你的产品和想要的气质，我们从流派库里挑两个画派分担骨架与表皮，交给你一份能直接落地的 DESIGN.md 和全套提示词；要是想省事，首页代码我们也一并写好交付。</p><a class="btn" href="#brief">看两档价格</a></header>
+    <header class="article-head"><p class="article-kicker" lang="en">COMMISSIONS</p><h1>定制风格方案：用两个艺术流派给你的网站做一套设计系统</h1><p class="article-lede">给用 Claude Code、Cursor、Codex 的团队。聊聊你的产品和想要的气质，我们从流派库里挑两个画派分担骨架与表皮，交给你一份能直接落地的 DESIGN.md 和全套提示词；要是想省事，首页代码我们也一并写好交付。</p><a class="btn" href="#inquire">发送需求</a></header>
     <div class="article-body">
-      <section id="brief"><p class="article-kicker" lang="en">01 BRIEF</p><h2>风格方案　¥1,200</h2><p>先出两组不同走向的流派搭配供你挑，选定后三个工作日交齐整套设计规则。</p><ul><li>DESIGN.md</li><li>代码提示词</li><li>3 条插图提示词</li><li>1 张效果示意图</li><li>换 1 次组合，2 轮修改</li></ul><p class="price-note">首批案例价 ¥960，限前 3 单，需同意把作品放到官网当案例。全款预付。</p>${book("预约风格方案")}</section>
-      <section id="build"><p class="article-kicker" lang="en">02 BUILD</p><h2>首页落地　¥4,800</h2><p>在风格方案之上，直接把响应式首页写出来，桌面和手机两个宽度都过自动检查。</p><ul><li>风格方案的全部</li><li>首页源码</li><li>1440 和 390 截图</li><li>检查报告</li><li>2 轮修改</li><li>10 个工作日</li></ul><p class="price-note">首批案例价 ¥3,840，限前 3 单，需同意把作品放到官网当案例。先付 50% 定金，验收后付尾款。</p>${book("预约首页落地")}</section>
-      <section id="process"><p class="article-kicker" lang="en">03 PROCESS</p><h2>四步走完，没有隐藏环节</h2><p>在 GitHub 提一个询价 Issue 讲讲产品 → 在评论里把范围和排期聊透 → 付款开工 → 按约定轮次修改并交付。</p>${book("开一个询价 Issue")}</section>
+      ${form}
+      <section id="brief"><p class="article-kicker" lang="en">01 BRIEF</p><h2>风格方案　¥1,200</h2><p>先出两组不同走向的流派搭配供你挑，选定后三个工作日交齐整套设计规则。</p><ul><li>DESIGN.md</li><li>代码提示词</li><li>3 条插图提示词</li><li>1 张效果示意图</li><li>换 1 次组合，2 轮修改</li></ul><p class="price-note">首批案例价 ¥960，限前 3 单，需同意把作品放到官网当案例。全款预付。</p>${send("发送需求")}</section>
+      <section id="build"><p class="article-kicker" lang="en">02 BUILD</p><h2>首页落地　¥4,800</h2><p>在风格方案之上，直接把响应式首页写出来，桌面和手机两个宽度都过自动检查。</p><ul><li>风格方案的全部</li><li>首页源码</li><li>1440 和 390 截图</li><li>检查报告</li><li>2 轮修改</li><li>10 个工作日</li></ul><p class="price-note">首批案例价 ¥3,840，限前 3 单，需同意把作品放到官网当案例。先付 50% 定金，验收后付尾款。</p>${send("预约首页落地")}</section>
+      <section id="process"><p class="article-kicker" lang="en">03 PROCESS</p><h2>四步走完，没有隐藏环节</h2><p>发送需求讲讲产品 → 把范围和排期聊透 → 付款开工 → 按约定轮次修改并交付。</p>${send("发送需求")}</section>
       <section id="case"><p class="article-kicker" lang="en">04 CASE</p><h2>样本：tasteux.com 自己的两次改版</h2><p>这个网站就是活生生的例子：第一版改版用“构成主义 × 浮世绘”跑通了看原作、做减法、自动验收和外部盲评的全流程；现在你看到的站点外壳，则是按同一套规矩换上的“装饰艺术 × 超现实主义”。</p><p><a class="btn" href="${REDESIGN}">看改版实录</a></p></section>
       <section id="terms"><p class="article-kicker" lang="en">05 TERMS</p><h2>先把规矩说在前面</h2><p>我们只提炼艺术流派的形式法则，不帮人像素级照搬某个品牌或某幅名作；页面配图只用公有领域馆藏原作或生成插图，并老老实实写明来源；交付后的设计和代码归你所有，可自由商用。当然，Style Mix 技能包一直免费，不买服务也完全可以自己动手。</p><p><a class="btn" href="/zh/#install">免费安装 skill</a></p></section>
-      <section id="contact"><p class="article-kicker" lang="en">06 CONTACT</p><h2>每月只接两单</h2><p>在 GitHub 开一个询价 Issue，写明你的产品、现有链接和想要的感觉，我们会在两个工作日内回复。注意 Issue 是公开的，涉及商业机密的资料请等确认合作后再私下发。国内可开普通发票；海外支持 PayPal 付款。</p>${book("在 GitHub 开询价 Issue")}</section>
+      <section id="contact"><p class="article-kicker" lang="en">06 CONTACT</p><h2>每月只接两单</h2><p>用上面的表单把你的产品、现有链接和想要的感觉发给我们，我们会在两个工作日内回复。国内可开普通发票；海外支持 PayPal 付款。</p>${send("发送需求")}</section>
     </div>
   </article>`;
 }
