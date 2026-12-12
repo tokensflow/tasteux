@@ -444,12 +444,12 @@ export async function buildSite(output) {
     breadcrumbs(EN_PATHS.privacy, "Privacy policy", true),
   ] }, "Privacy policy", enPrivacyBody()));
   // 定制服务页（阅读页）：中英两页互为 hreflang，询价走 GitHub Issue 模板 commission.yml。
-  const offers = (currency, [a, b]) => [{ "@type": "Offer", name: currency === "CNY" ? "风格方案" : "Style brief", price: a, priceCurrency: currency }, { "@type": "Offer", name: currency === "CNY" ? "首页落地" : "Homepage build", price: b, priceCurrency: currency }];
+  const offers = (currency, [a, b], zh = false) => [{ "@type": "Offer", name: zh ? "风格方案" : "Style brief", price: a, priceCurrency: currency }, { "@type": "Offer", name: zh ? "首页落地" : "Homepage build", price: b, priceCurrency: currency }];
   const service = (url, name, description, lang, offerList) => ({ "@type": "Service", name, description, inLanguage: lang, url: ORIGIN + url, serviceType: "Web design", provider: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + "/" }, offers: offerList });
   const customDescription = "我们按两个艺术流派给你的网站定风格，交付 DESIGN.md、提示词和可上线的首页。每月接两单。";
   await fs.mkdir(path.join(output, "zh/custom"), { recursive: true });
   await publish(path.join(output, "zh/custom/index.html"), page(template, { title: "定制：给你的品牌混一套流派风格｜Style Mix", description: customDescription, url: CUSTOM, alt: { zh: CUSTOM, en: EN_PATHS.custom }, reading: true, graph: [
-    service(CUSTOM, "定制：给你的品牌混一套流派风格", customDescription, "zh-CN", offers("CNY", ["1200", "4800"])),
+    service(CUSTOM, "定制：给你的品牌混一套流派风格", customDescription, "zh-CN", offers("USD", ["300", "1200"], true)),
     breadcrumbs(CUSTOM, "定制"),
   ] }, "定制", customBody()));
   const enCustomDescription = "We set your site's style from two art movements and deliver a DESIGN.md, prompts and a homepage ready to ship. Two projects a month.";
@@ -545,7 +545,7 @@ ${data.schools.map((x) => `- [${x.en} web design](${ORIGIN}${EN_PATHS.school(x.i
 ## 关于与服务
 - [关于 tasteux 和流派混合](${ORIGIN}${ABOUT}): 维护者 tokensflow、流派规则与公有领域原作来历、GitHub Issues 联系方式
 - [隐私政策](${ORIGIN}${PRIVACY}): 预览和导出文件本地生成不上传、部分操作发匿名计数、Cloudflare 托管、Google Fonts 字体与 AdSense 广告说明
-- [定制服务](${ORIGIN}${CUSTOM}): 挑两个艺术流派替你的产品定风格，风格方案 ¥1,200、首页落地 ¥4,800，每月两单
+- [定制服务](${ORIGIN}${CUSTOM}): 挑两个艺术流派替你的产品定风格，风格方案 $300、首页落地 $1,200，每月两单
 - [联系我们](${ORIGIN}${CONTACT}): 私下的事发邮件到 ${EMAIL}，公开反馈在 GitHub Issues 提单
 - [使用条款](${ORIGIN}${TERMS}): 免费工具与 MIT 源码、导出文件、原作与字体授权、广告与定制服务规则
 

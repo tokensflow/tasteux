@@ -73,11 +73,75 @@ async function stats(request, env) {
   return new Response(html, { headers: { "content-type": "text/html;charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" } });
 }
 
+// 定制询单表单（/custom/）：表单内容邮件发到我们在 Email Routing 里验证过的收件地址，回信地址设为访客填的邮箱。
+// 不存 IP/UA/Cookie；只用蜜罐字段 + 字段长度上限 + 同源校验 + 当天全站提交数上限做基本防刷。
+const JSON_HEADERS = { "content-type": "application/json;charset=utf-8", "cache-control": "no-store" };
+const jsonRes = (value, status = 200) => new Response(JSON.stringify(value), { status, headers: JSON_HEADERS });
+let briefReady;
+const briefSchema = (db) => (briefReady ??= db.exec("CREATE TABLE IF NOT EXISTS briefs (day TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0)").catch((err) => { briefReady = undefined; throw err; }));
+
+function b64(text) {
+  const bytes = new TextEncoder().encode(text);
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/.{76}/g, "$&\r\n");
+}
+
+function briefMime({ from, to, replyTo, subject, text }) {
+  return [
+    `From: tasteux briefs <${from}>`,
+    `To: <${to}>`,
+    `Reply-To: <${replyTo}>`,
+    `Subject: ${subject}`,
+    `Message-ID: <${crypto.randomUUID()}@tasteux.com>`,
+    `Date: ${new Date().toUTCString()}`,
+    "MIME-Version: 1.0",
+    "Content-Type: text/plain; charset=utf-8",
+    "Content-Transfer-Encoding: base64",
+    "",
+    b64(text),
+  ].join("\r\n");
+}
+
+async function brief(request, env) {
+  if (request.method !== "POST") return jsonRes({ ok: false }, 405);
+  const origin = request.headers.get("Origin");
+  if (origin && URL.parse(origin)?.host !== new URL(request.url).host) return jsonRes({ ok: false }, 403);
+  const raw = await request.text();
+  if (raw.length > 4000) return jsonRes({ ok: false, error: "size" }, 413);
+  let v;
+  try { v = JSON.parse(raw); } catch { return jsonRes({ ok: false, error: "json" }, 400); }
+  if (!v || typeof v !== "object") return jsonRes({ ok: false, error: "json" }, 400);
+  // 蜜罐：真人看不到 company 字段，机器人填了就当成功丢弃，不回报真实原因
+  if (typeof v.company === "string" && v.company.trim() !== "") return jsonRes({ ok: true });
+  const str = (x, max) => { const s = typeof x === "string" ? x.trim() : ""; return s.length > max ? null : s; };
+  const email = str(v.email, 200), product = str(v.product, 500), mood = str(v.mood, 1000), reference = str(v.reference, 500), budget = str(v.budget, 120);
+  if (email === null || product === null || mood === null || reference === null || budget === null) return jsonRes({ ok: false, error: "length" }, 400);
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return jsonRes({ ok: false, error: "email" }, 400);
+  if (!product) return jsonRes({ ok: false, error: "product" }, 400);
+  await briefSchema(env.DB);
+  const day = new Date().toISOString().slice(0, 10);
+  const row = await env.DB.prepare("SELECT n FROM briefs WHERE day = ?1").bind(day).first();
+  if (row && row.n >= 50) return jsonRes({ ok: false, error: "rate" }, 429);
+  await env.DB.prepare("INSERT INTO briefs (day, n) VALUES (?1, 1) ON CONFLICT (day) DO UPDATE SET n = n + 1").bind(day).run();
+  const text = `New brief from tasteux.com\n\nEmail: ${email}\nProduct / URL: ${product}\nMood: ${mood || "-"}\nReference sites: ${reference || "-"}\nBudget: ${budget || "-"}\n`;
+  try {
+    // cloudflare:email 只在 Worker 运行时存在，动态引入以免 Node 测试加载本文件时报错。
+    const { EmailMessage } = await import("cloudflare:email");
+    await env.SEB.send(new EmailMessage("briefs@tasteux.com", "miaiuy549@gmail.com", briefMime({ from: "briefs@tasteux.com", to: "miaiuy549@gmail.com", replyTo: email, subject: "New Style Mix brief", text })));
+  } catch (err) {
+    console.error(err);
+    return jsonRes({ ok: false, error: "send" }, 502);
+  }
+  return jsonRes({ ok: true });
+}
+
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
     try {
       if (pathname === "/api/e") return await record(request, env);
+      if (pathname === "/api/brief") return await brief(request, env);
       if (pathname === "/stats" || pathname === "/stats/") return await stats(request, env);
     } catch (err) {
       console.error(err);

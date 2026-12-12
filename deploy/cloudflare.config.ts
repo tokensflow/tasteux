@@ -12,6 +12,8 @@ export default defineConfig({
     env: {
       ASSETS: bindings.assets(),
       DB: bindings.d1({ name: "tasteux-stats" }),
+      // 定制询单表单经 /api/brief 发邮件到 Email Routing 里验证过的收件地址。
+      SEB: bindings.sendEmail({ destinationAddress: "miaiuy549@gmail.com" }),
     },
   },
 });

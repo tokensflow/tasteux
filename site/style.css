@@ -927,6 +927,11 @@ html:not(.js) .quick-install .btn { display: none; }
 .brief-form h2 { margin: 0; }
 .brief-form label { display: grid; gap: 4px; font-size: 14px; }
 .brief-form input, .brief-form select { font: inherit; padding: 8px 10px; border: 1px solid var(--accent2); background: var(--surface); color: inherit; }
+.brief-form .form-lead { margin: 0; font-size: 14px; color: var(--muted); }
+.brief-form .hp { display: none; }
+.brief-form .form-status { margin: 0; font-size: 14px; }
+.brief-form .form-status.ok { font-weight: 600; }
+.brief-form .form-status.err { color: #c0392b; }
 .brief-form .form-alt { margin: 0; font-size: 13px; color: var(--muted); }
 .brief-form .form-alt a { display: inline-block; padding: 10px 2px; }
 .school-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
