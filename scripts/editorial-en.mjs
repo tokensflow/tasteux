@@ -1,7 +1,7 @@
 // 英文版内容页（网站根目录，中文在 /zh/）的正文。每页对应一个中文页，事实以 skill/schools.json 为准；
 // 工作台界面与导出的代码提示词、DESIGN.md 均提供英文版。
 import { esc } from "../site/catalog.mjs";
-import { ISSUES, REPO, PRIVACY_UPDATED, ABOUT_UPDATED } from "./editorial.mjs";
+import { ISSUES, REPO, PRIVACY_UPDATED, ABOUT_UPDATED, EMAIL } from "./editorial.mjs";
 
 export const EN_PATHS = {
   home: "/",
@@ -11,6 +11,9 @@ export const EN_PATHS = {
   custom: "/custom/",
   redesign: "/guides/tasteux-redesign/",
   compared: "/guides/design-skills-compared/",
+  contact: "/contact/",
+  terms: "/terms/",
+  credits: "/credits/",
   school: (id) => `/schools/${id}/`,
 };
 
@@ -84,6 +87,9 @@ export const HOME_EN = [
   ['<a href="custom/">定制</a>', `<a href="${EN_PATHS.custom}">Commissions</a>`],
   ['<a href="about/">关于</a>', `<a href="${EN_PATHS.about}">About</a>`],
   ['<a href="privacy/">隐私政策</a>', `<a href="${EN_PATHS.privacy}">Privacy</a>`],
+  ['<a href="contact/">联系</a>', `<a href="${EN_PATHS.contact}">Contact</a>`],
+  ['<a href="terms/">使用条款</a>', `<a href="${EN_PATHS.terms}">Terms</a>`],
+  ['<a href="/credits/">图片来源</a>', '<a href="/credits/">Image credits</a>'],
 ];
 
 // 示例书店页（#pv-tpl）的英文文案，用在英文流派页的网页预览里。
@@ -239,7 +245,7 @@ export function enAboutBody(data) {
       <section><h2>Who makes it</h2><p>tasteux is built and maintained by Mia (on GitHub as <a href="https://github.com/tokensflow">tokensflow</a>) at tasteux.com. The agent skill package is called <code>style-mix</code>, and all source code and movement data for both the site and the skill are open in the <a href="${REPO}">tokensflow/tasteux repository</a>.</p></section>
       <section><h2>Where the rules come from</h2><p>Color palettes, font pairings, layout rules, and taboos for all ${data.schools.length} movements live in one file, <a href="/skill/schools.json">schools.json</a>; ${skeletons} of those movements carry full page structures. How the two layers divide the work without averaging is spelled out in <a href="/skill/references/mixing.md">mixing.md</a>.</p><p>The museum originals shown on the homepage and in the catalog are in the public domain, each credited with artist, date, institution, and license. We study a movement's formal grammar rather than copying famous paintings, so our image prompts name only the movement and medium, never individual artists.</p><p>This website is built with its own tool: an earlier edition wore Constructivism × Ukiyo-e, and the current shell wears Art Deco × Surrealism, verified at 1440px and 390px with the skill's built-in browser check on every round.</p></section>
       <section><h2>Does it cost anything?</h2><p>Both the web mixer and the Agent Skill are free and open source, released under the <a href="${REPO}/blob/main/LICENSE">MIT License</a>. The site runs a small number of fixed Google AdSense placements to cover hosting and maintenance; our <a href="${EN_PATHS.privacy}">privacy policy</a> explains what data third parties see. If you want us to put together a custom style system or homepage for your product, see <a href="${EN_PATHS.custom}">Commissions</a>.</p></section><section><h2>Can I use what I export commercially?</h2><p>Everything you export (DESIGN.md, prompts, sample HTML) is yours to use, including for client work. Artworks and fonts keep their own licenses. Check the credit and license note on each movement page before using them commercially.</p></section>
-      <section id="contact"><h2>Contact</h2><p>For bug reports, suggestions, corrections to the movement data, or questions about an artwork's source or license, open an issue on <a href="${ISSUES}">GitHub Issues</a>. We don't run a support inbox; everything is tracked in the open repository.</p></section>
+      <section id="contact"><h2>Contact</h2><p>For bug reports, suggestions, corrections to the movement data, or questions about an artwork's source or license, open an issue on <a href="${ISSUES}">GitHub Issues</a>; everything is tracked in the open repository. For anything you would rather not post in public, email <a href="mailto:hello@tasteux.com">hello@tasteux.com</a>; the <a href="${EN_PATHS.contact}">contact page</a> lists every way to reach us.</p></section>
     </div>
   </article>`;
 }
@@ -254,7 +260,7 @@ export function enPrivacyBody() {
       <section id="ads"><h2>Ads: Google AdSense</h2><p>To keep the web tool and skill free, the site displays Google AdSense ads in fixed slots (mid-catalog on the homepage and above the footer), each clearly labeled “Advertisement.” The opening hero and interactive mixer never carry ads. Pages load Google's ad script (<code>adsbygoogle.js</code>). Google and its partners may use cookies and similar technologies to serve ads based on your visits to this and other websites and to measure impressions and clicks. Google processes this data directly; we have no access to individual visitor records.</p><p>You can turn off personalized ads at any time in <a href="https://adssettings.google.com/">Google Ad Settings</a>, or opt out of third-party personalized advertising cookies at <a href="https://www.aboutads.info/choices/">aboutads.info</a>. Read how Google uses information from sites that use its services on <a href="https://policies.google.com/technologies/partner-sites">this page</a>.</p><p>Visitors from the European Economic Area, the UK, and Switzerland are shown a Google-certified consent prompt on their first visit to choose whether to allow personalized ads; declining leaves only non-personalized or limited ads. To change your choice later, click the “Change ad consent” button below once the consent script has loaded, or clear cookies for tasteux.com in your browser to be asked again next time.</p><p><button class="btn" type="button" id="ad-consent" hidden>Change ad consent</button></p><script>(function () { var b = document.getElementById("ad-consent"); window.googlefc = window.googlefc || {}; window.googlefc.callbackQueue = window.googlefc.callbackQueue || []; window.googlefc.callbackQueue.push({ CONSENT_API_READY: function () { b.hidden = false; b.onclick = function () { window.googlefc.showRevocationMessage(); }; } }); })();</script></section>
       <section><h2>Installing the skill</h2><p>Installing with <code>npx skills add</code> fetches files from GitHub; installing via curl or the ZIP archive downloads them from this site, leaving only the standard Cloudflare request logs noted above. Once installed, the skill runs entirely on your own machine and never sends your code or chats back to us.</p></section>
       <section><h2>Museum images</h2><p>Public-domain artworks shown on the homepage and in the catalog are hosted directly on our own domain rather than hotlinked from museum servers. External collection links in captions open only when you click them.</p></section>
-      <section id="contact"><h2>Contact</h2><p>Questions about this policy or your data? Open an issue on <a href="${ISSUES}">GitHub Issues</a>. This site is maintained by <a href="${EN_PATHS.about}">tokensflow</a>, and we do not handle inquiries by email.</p></section>
+      <section id="contact"><h2>Contact</h2><p>Questions about this policy or your data? Open an issue on <a href="${ISSUES}">GitHub Issues</a>. This site is maintained by <a href="${EN_PATHS.about}">tokensflow</a>. For anything you would rather not post in public, email <a href="mailto:hello@tasteux.com">hello@tasteux.com</a>.</p></section>
       <section><h2>Updates to this policy</h2><p>If this policy changes, we will update the revision date at the top of the page.</p></section>
     </div>
   </article>`;
@@ -291,6 +297,12 @@ export function enCustomBody(inquiry) {
       <section id="case"><p class="article-kicker">04 CASE</p><h2>Work sample: two editions of tasteux.com</h2><p>This site is our own proving ground: we first rebuilt it in Constructivism × Ukiyo-e (documented step by step in our case study), and later used the exact same workflow to dress it in its current Art Deco × Surrealism shell.</p><p><a class="btn" href="${EN_PATHS.redesign}">Read the redesign case study</a></p></section>
       <section id="terms"><p class="article-kicker">05 TERMS</p><h2>Ground rules</h2><p>We translate the formal grammar of art movements; we never clone a competitor's brand or copy a copyrighted painting. Illustrations use either credited public-domain originals or custom generated artwork. Once delivered, the design and code are yours for commercial use. And the Style Mix skill itself stays free, so you can always do the whole thing on your own.</p><p><a class="btn" href="${EN_PATHS.home}#install">Install the free skill</a></p></section>
       <section id="contact"><p class="article-kicker">06 CONTACT</p><h2>Two projects a month</h2><p>Open an inquiry issue on GitHub with your product, a link if one exists, and the atmosphere you have in mind; we reply within two working days. Keep in mind that GitHub issues are public, so hold back confidential details until we kick off. International billing runs through PayPal, and Chinese VAT invoices are available for domestic clients.</p>${book("Open an inquiry on GitHub")}</section>
+      <section id="faq"><p class="article-kicker">07 FAQ</p><h2>Commission questions</h2>
+        <h3>How long does delivery take?</h3><p>For a style brief, we first send two candidate pairings. Once you pick one, the full design system arrives within three working days. A homepage build takes ten working days from kick-off. We confirm the exact schedule in the inquiry thread before you pay, and we take on only two projects a month so those dates hold.</p>
+        <h3>What file formats do I get?</h3><p>The style brief is a set of plain files: DESIGN.md in Markdown, the coding prompt and three image prompts as text you can paste into Claude Code, Cursor, v0 or any image tool, and one preview image. The homepage build adds the homepage source code, screenshots at 1440 and 390 pixels wide, and the report from our browser check. We agree on the code stack, plain HTML and CSS or the framework your site already uses, before work starts.</p>
+        <h3>How many rounds of revisions are included?</h3><p>The style brief includes one change of pairing and two rounds of edits. The homepage build includes two rounds of edits. If you need more than that, we agree on it in the thread before doing the work, so nothing shows up on an invoice unannounced.</p>
+        <h3>Is source code included?</h3><p>With a homepage build, yes: you get the full homepage source, and once delivered the design and code are yours for commercial use. A style brief contains no code; it is the DESIGN.md and prompts your coding agent uses to write the code itself. Payment, cancellation and the other rules are on our <a href="${EN_PATHS.terms}">terms page</a>, and you can also email <a href="mailto:${EMAIL}">${EMAIL}</a> with questions before opening an issue.</p>
+      </section>
     </div>
   </article>`;
 }
@@ -340,6 +352,54 @@ export function enComparedBody() {
       <section><h2>Using them together</h2><ul><li><b>Style Mix, then Impeccable.</b> Let Style Mix write the DESIGN.md and build the page, then run Impeccable's <code>critique</code> or <code>audit</code> on the result.</li><li><b>Pick one direction-setter.</b> Style Mix, Taste Skill, Hallmark and frontend-design all decide palette and type. Loaded together, they argue. Choose one per project.</li><li><b>Motion polish is optional.</b> Emil Kowalski's skills tune interaction timing well. Style Mix structures also define how a page moves, so if the two disagree, keep one source for motion.</li></ul></section>
       <section><h2>FAQ</h2><p><b>Is tasteux related to Taste Skill?</b> No. Taste Skill (tasteskill.dev) is a separate project by Leon Lin. tasteux is the site that makes Style Mix, and the two are not affiliated.</p><p><b>Does Style Mix work outside Claude Code?</b> Yes. It installs into Codex, Pi and other agents that read SKILL.md. You can also try any pair in the browser at tasteux.com without installing anything.</p><p><b>Can I use it on a site I already have?</b> Yes. Ask your agent to restyle the site as a pair, for example "Use style-mix to restyle this site as Constructivism × Ukiyo-e". It writes a DESIGN.md and keeps iterating against it.</p><p><b>Is it free?</b> Yes, the skill and the web mixer are both free. The website shows a few ads to cover hosting.</p></section>
       <section><h2>Try it</h2><pre><code>npx skills add tokensflow/tasteux</code></pre><p><a href="${EN_PATHS.home}#install">Install Style Mix</a> free, pick a pair in the <a href="${EN_PATHS.home}">mixer</a>, or <a href="${EN_PATHS.custom}">commission a custom build</a>.</p></section>
+    </div>
+  </article>`;
+}
+
+// Contact, terms and image credits (trust pages added after the 2026-12-12 AdSense pre-check). Email is hello@tasteux.com; public feedback stays on GitHub Issues.
+export function enContactBody(inquiry) {
+  return `<article lang="en">
+    <header class="article-head"><h1>Contact tasteux</h1><p class="article-lede">tasteux is built and maintained by Mia (on GitHub as tokensflow). Here is every way to reach us: email for anything private, GitHub Issues for public suggestions and bug reports.</p><a class="btn" href="mailto:${EMAIL}">Email ${EMAIL}</a></header>
+    <div class="article-body">
+      <section><h2>Email</h2><p><a href="mailto:${EMAIL}">${EMAIL}</a> is for things you would rather not post in public: business details for a commission, partnerships and licensing, privacy questions, or a quick question before you open an issue. We reply within two working days.</p></section>
+      <section><h2>GitHub Issues</h2><p>For bug reports, feature ideas, corrections to the movement data, or questions about an artwork's source or license, open an issue on <a href="${ISSUES}">GitHub Issues</a>. Issues are public, so the next person with the same question finds the answer, and you can follow the fix in the repository.</p></section>
+      <section><h2>Commission inquiries</h2><p>If you want us to set a two-movement style for your product or build the homepage, start with the tiers and process on the <a href="${EN_PATHS.custom}">Commissions</a> page, then use the <a href="${inquiry}">inquiry issue template</a> or email us. We take on two projects a month.</p></section>
+      <section><h2>Who we are and what we offer</h2><p>tasteux makes small design tools built around visual taste. Our first release is Style Mix: the web mixer and the agent skill are free and open source, the site runs a few Google AdSense ads to cover costs, and we offer paid commissions. Read <a href="${EN_PATHS.about}">About</a> for the background, the <a href="${EN_PATHS.privacy}">privacy policy</a> for how data is handled, and the <a href="${EN_PATHS.terms}">terms</a> for the rules on using the tools and commissions.</p></section>
+    </div>
+  </article>`;
+}
+
+export function enTermsBody() {
+  return `<article lang="en">
+    <header class="article-head"><h1>Terms of use</h1><p class="article-lede">How you can use tasteux.com, the Style Mix mixer and the agent skill, and how delivery, payment and revisions work for paid commissions.</p></header>
+    <div class="article-body">
+      <section><h2>Who provides the service</h2><p>tasteux.com and Style Mix are built and maintained by Mia (on GitHub as <a href="https://github.com/tokensflow">tokensflow</a>). See the <a href="${EN_PATHS.contact}">contact page</a> for how to reach us.</p></section>
+      <section><h2>Free tools and source code</h2><p>The web mixer and the agent skill are free to use and need no account. The source code and movement data for the site and the skill are public on <a href="${REPO}">GitHub</a> under the <a href="${REPO}/blob/main/LICENSE">MIT License</a>: copy, modify and use them commercially, keeping the license notice.</p></section>
+      <section><h2>What you export</h2><p>DESIGN.md files, coding prompts, image prompts and sample pages you generate with the mixer or the skill are yours to use, including for client work. They are design guidance assembled from fixed rules, so check the result, its contrast and its accessibility before you ship it.</p></section>
+      <section><h2>Artworks, fonts and illustrations</h2><p>The museum originals shown on the site are marked public domain or CC0 at their source, and every work's artist, source and license is listed on the <a href="${EN_PATHS.credits}">image credits</a> page. Copyright terms differ between countries, so check the source page before you print or sell anything. Fonts come from Google Fonts under their own open-source licenses. The style studies are AI-generated and are not historical works.</p></section>
+      <section><h2>Ads</h2><p>The site shows Google AdSense ads to cover hosting and maintenance. Google serves them, and they are not our endorsement of any product. The <a href="${EN_PATHS.privacy}">privacy policy</a> explains how Google uses cookies and how to turn off personalized ads.</p></section>
+      <section><h2>Commissions</h2><p>The scope and prices of both tiers are as listed on the <a href="${EN_PATHS.custom}">Commissions</a> page, and we confirm scope and schedule in the inquiry thread or by email before work starts.</p><ul><li>Style brief: two candidate pairings first; once you choose, DESIGN.md, a coding prompt, three image prompts and one preview image within three working days. Includes one change of pairing and two rounds of edits. Paid in full up front.</li><li>Homepage build: everything in the brief plus the homepage source, 1440 and 390 screenshots and the check report, in ten working days with two rounds of edits. 50% up front, the rest on approval.</li><li>Changes beyond the agreed rounds or scope are agreed in writing before we do them.</li><li>You can cancel for a full refund before work starts. After that, we agree on a refund based on what has been delivered.</li><li>Once delivered, the design and code are yours for commercial use. Launch pricing requires your consent to feature the work as a case study on our site.</li><li>We translate the formal grammar of art movements; we do not clone a brand or copy a copyrighted work.</li></ul></section>
+      <section><h2>Disclaimer</h2><p>The tools, the skill and exported files are provided as is. We work to keep the data and rules accurate but are not liable for losses from using them. For commissions, our liability is limited to the agreed scope and the fees paid.</p></section>
+      <section><h2>Changes to these terms</h2><p>When these terms change, we update the date at the top of this page. Continuing to use the site means you accept the updated terms.</p></section>
+    </div>
+  </article>`;
+}
+
+const LICENSE_LINKS = { CC0: "https://creativecommons.org/publicdomain/zero/1.0/", "Public domain": "https://creativecommons.org/publicdomain/mark/1.0/" };
+// schools: English-localized movements (localize(s, "en")); shown: ids that have a local original under site/art; fonts: [family, ...].
+export function enCreditsBody(schools, shown, fonts) {
+  const withWorks = schools.filter((s) => s.works?.length);
+  const total = withWorks.reduce((n, s) => n + s.works.length, 0);
+  const rows = withWorks.map((s) => `<section id="${esc(s.id)}"><h3><a href="${EN_PATHS.school(s.id)}">${esc(s.en)}</a></h3><ul class="works-list">${s.works.map((w, i) => `<li>${esc(w.artist)}, <cite>${esc(w.en ?? w.title)}</cite>, ${esc(w.year)}. <a href="${esc(w.page)}">${esc(w.source)}</a> · <a href="${LICENSE_LINKS[w.license] ?? LICENSE_LINKS["Public domain"]}">${esc(w.license)}</a>${i === 0 && shown.has(s.id) ? " · shown on this site" : ""}</li>`).join("")}</ul></section>`).join("");
+  const noWorks = schools.filter((s) => !s.works?.length).map((s) => esc(s.en)).join(", ");
+  return `<article lang="en">
+    <header class="article-head"><h1>Image credits and licenses</h1><p class="article-lede">Every artwork, illustration and font on tasteux.com, with its creator, source and license in one place. The ${total} museum works below are public domain or CC0 at their source.</p></header>
+    <div class="article-body">
+      <section><h2>Museum originals</h2><p>Each movement in the library lists public-domain works that represent it. The first work of a movement marked “shown on this site” appears as an image on the homepage catalog and on that movement's page, hosted on our own domain; the captions there carry the same credit. Sources are <a href="https://commons.wikimedia.org/">Wikimedia Commons</a> and the open-access collections of the <a href="https://www.artic.edu/open-access">Art Institute of Chicago</a> and the <a href="https://www.clevelandart.org/open-access">Cleveland Museum of Art</a>. Copyright terms differ between countries, so check the source page before you print or sell anything.</p>${rows}<p>${noWorks}: the key works are still under copyright, so the site shows only AI-generated style studies for these movements.</p></section>
+      <section><h2>AI-generated style studies</h2><p>The main illustration on each movement page, the illustrations inside the mixer previews, and the catalog pictures of movements with no original shown are AI-generated studies of a movement's palette, texture and motifs. They are not historical works and do not reproduce any specific painting; their captions say so. Our image prompts name only the movement and the medium, never an individual artist.</p></section>
+      <section><h2>Fonts</h2><p>All typefaces load from <a href="https://fonts.google.com/">Google Fonts</a> and are used under their open-source licenses; each font's license is on its specimen page.</p><p>${fonts.map((f) => `<a href="https://fonts.google.com/specimen/${f.replace(/ /g, "+")}">${esc(f)}</a>`).join(", ")}.</p></section>
+      <section><h2>Screenshots and site design</h2><p>Screenshots in the <a href="${EN_PATHS.redesign}">redesign case study</a> are of our own site. The site's code and the movement data are released under the <a href="${REPO}/blob/main/LICENSE">MIT License</a>.</p></section>
+      <section><h2>Spotted a wrong credit?</h2><p>If a credit, date or license looks wrong, open an issue on <a href="${ISSUES}">GitHub Issues</a> or email <a href="mailto:${EMAIL}">${EMAIL}</a>, and we will correct it.</p></section>
     </div>
   </article>`;
 }

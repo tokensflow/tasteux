@@ -82,7 +82,7 @@ export const UI = {
     pickExample: "Choose an example", showSlide: (i, name) => `Show example ${i}: ${name}`,
     prevExample: "Previous example", nextExample: "Next example",
     featured: "Featured pairings", featuredShort: "Featured",
-    heroDisclaimer: "All four clips follow the same mixing rules; open the full sample page to see the whole site. The paintings are public-domain originals.",
+    heroDisclaimer: "All four clips follow the same mixing rules; press “See the full page” to view the whole site. The paintings are public-domain originals.",
     version: (label) => `${label}`, downloadZip: "Download .zip",
     unzipTo: "Unzip and drop the <code>style-mix</code> folder into:",
     platesTitle: (n) => `Catalog: ${n} movements`,

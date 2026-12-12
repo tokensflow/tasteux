@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { FEATURED_IDS, esc, originalMarkup, plateMarkup, structurePickerMarkup, surfacePickerMarkup, groupPickerMarkup } from "../site/catalog.mjs";
-import { schoolNotes, FONT_NOTES, guideBody, privacyBody, aboutBody, customBody, redesignBody, REDESIGN, INQUIRY, ISSUES, REPO } from "./editorial.mjs";
+import { schoolNotes, FONT_NOTES, guideBody, privacyBody, aboutBody, customBody, redesignBody, contactBody, termsBody, REDESIGN, INQUIRY, ISSUES, REPO, EMAIL } from "./editorial.mjs";
 import { imageMarkup } from "../site/images.mjs";
 import { buildAssets, versionPage } from "./assets.mjs";
 import { heroMarkup } from "../site/hero.mjs";
@@ -13,7 +13,7 @@ import { paletteVars, oklchToHex } from "../site/palette.mjs";
 import { fontsHref } from "../site/fonts.mjs";
 import { skillVersionsMarkup } from "../site/install.mjs";
 import { buildSkillPackages } from "./skill-packages.mjs";
-import { EN_PATHS, SAMPLE_EN, GRID_EN, HOME_EN, HOME_FAQ_EN, FONT_NOTES_EN, enSchoolNotes, enGuideBody, enAboutBody, enPrivacyBody, enCustomBody, enRedesignBody, enComparedBody, COMPARED_PUBLISHED } from "./editorial-en.mjs";
+import { EN_PATHS, SAMPLE_EN, GRID_EN, HOME_EN, HOME_FAQ_EN, FONT_NOTES_EN, enSchoolNotes, enGuideBody, enAboutBody, enPrivacyBody, enCustomBody, enRedesignBody, enComparedBody, enContactBody, enTermsBody, enCreditsBody, COMPARED_PUBLISHED } from "./editorial-en.mjs";
 import { localize } from "../skill/scripts/style.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -24,6 +24,8 @@ const GUIDE = "/zh/guides/art-movement-web-design/";
 const PRIVACY = "/zh/privacy/";
 const ABOUT = "/zh/about/";
 const CUSTOM = "/zh/custom/";
+const CONTACT = "/zh/contact/";
+const TERMS = "/zh/terms/";
 const EN = "/";
 // 中英页面两两互为 hreflang 备选，x-default 指英文页。
 const hreflangPair = (zh, en) => `${zh ? `<link rel="alternate" hreflang="zh-CN" href="${ORIGIN}${zh}">\n  ` : ""}<link rel="alternate" hreflang="en" href="${ORIGIN}${en}">\n  <link rel="alternate" hreflang="x-default" href="${ORIGIN}${en}">`;
@@ -44,7 +46,8 @@ const list = (items) => `<ul>${items.map((item) => `<li>${esc(item)}</li>`).join
 // sitemap lastmod、dateModified 和页面上的“更新于”：每页按可见文字算指纹，指纹变了才换日期（记在 scripts/lastmod.json）。
 // 共用的 schools.json、模板改动不会把所有页刷成同一天。直接运行本脚本会把新指纹和今天的日期写回 lastmod.json，提交时一起提交。
 const LASTMOD_FILE = path.join(root, "scripts/lastmod.json");
-export const visibleText = (html) => html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, "").replace(/@@UPDATED@@/g, "").replace(/.*<body[^>]*>/s, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+// 页脚导航不算页面内容：全站页脚加一个链接不该把每页的日期刷成同一天。
+export const visibleText = (html) => html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<style[\s\S]*?<\/style>/g, "").replace(/<footer class="colophon">[\s\S]*?<\/footer>/g, "").replace(/@@UPDATED@@/g, "").replace(/.*<body[^>]*>/s, "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 export const pageHash = (html) => createHash("sha256").update(visibleText(html)).digest("hex").slice(0, 16);
 const json = (value) => JSON.stringify(value).replace(/</g, "\\u003c");
 
@@ -100,7 +103,7 @@ function page(template, metadata, name, content) {
     ${metadata.updated ? `<p class="article-updated">${en ? "Updated" : "更新于"} <time datetime="@@UPDATED@@">@@UPDATED@@</time></p>` : ""}
     ${content}
   </main>
-  ${en ? `<footer class="colophon"><span>Style Mix by <b>tasteux</b></span><a href="${EN_PATHS.guide}">Guide</a><a href="${EN}#install">Install skill</a><a href="${EN_PATHS.custom}">Commissions</a><a href="${EN_PATHS.about}">About</a><a href="${EN_PATHS.privacy}">Privacy</a><a href="${metadata.alt?.zh ?? HOME}" hreflang="zh-CN" lang="zh-CN">中文版</a></footer>` : `<footer class="colophon"><span><b>tasteux</b> 出品 · 流派混合 <em lang="en">Style Mix</em></span><a href="${GUIDE}">使用教程</a><a href="${HOME}#install">安装 Agent 技能</a><a href="/skill/schools.json">流派数据</a><a href="${CUSTOM}">定制</a><a href="${ABOUT}">关于</a><a href="${PRIVACY}">隐私政策</a></footer>`}
+  ${en ? `<footer class="colophon"><span>Style Mix by <b>tasteux</b></span><a href="${EN_PATHS.guide}">Guide</a><a href="${EN}#install">Install skill</a><a href="${EN_PATHS.custom}">Commissions</a><a href="${EN_PATHS.about}">About</a><a href="${EN_PATHS.privacy}">Privacy</a><a href="${EN_PATHS.contact}">Contact</a><a href="${EN_PATHS.terms}">Terms</a><a href="${EN_PATHS.credits}">Image credits</a><a href="${metadata.alt?.zh ?? HOME}" hreflang="zh-CN" lang="zh-CN">中文版</a></footer>` : `<footer class="colophon"><span><b>tasteux</b> 出品 · 流派混合 <em lang="en">Style Mix</em></span><a href="${GUIDE}">使用教程</a><a href="${HOME}#install">安装 Agent 技能</a><a href="/skill/schools.json">流派数据</a><a href="${CUSTOM}">定制</a><a href="${ABOUT}">关于</a><a href="${PRIVACY}">隐私政策</a><a href="${CONTACT}">联系</a><a href="${TERMS}">使用条款</a><a href="${EN_PATHS.credits}">图片来源</a></footer>`}
 </body>
 </html>
 `;
@@ -409,7 +412,7 @@ export async function buildSite(output) {
   const aboutDescription = "流派混合（Style Mix）是 tasteux 出品的工具，由 tokensflow 制作，源码公开在 GitHub。本页说明规则和原作从哪里来、是否收费，以及怎样通过 GitHub Issues 联系我们。";
   const about = page(template, { title: "关于｜tasteux Style Mix", description: aboutDescription, url: ABOUT, alt: { zh: ABOUT, en: EN_PATHS.about }, reading: true, graph: [
     { "@type": "AboutPage", name: "关于 tasteux 和流派混合", description: aboutDescription, inLanguage: "zh-CN", url: ORIGIN + ABOUT, mainEntity: { "@id": `${ORIGIN}/#org` } },
-    { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + "/", founder: { "@type": "Person", name: "Mia" }, sameAs: [REPO, "https://github.com/tokensflow"], contactPoint: { "@type": "ContactPoint", contactType: "customer support", url: ISSUES } },
+    { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + "/", founder: { "@type": "Person", name: "Mia" }, sameAs: [REPO, "https://github.com/tokensflow"], contactPoint: { "@type": "ContactPoint", contactType: "customer support", url: ISSUES, email: EMAIL } },
     breadcrumbs(ABOUT, "关于"),
   ] }, "关于", aboutBody(data));
   await fs.mkdir(path.join(output, "zh/about"), { recursive: true });
@@ -471,8 +474,37 @@ export async function buildSite(output) {
     { "@type": "Article", headline: "Which Claude design skill should you install?", description: comparedDescription, inLanguage: "en", mainEntityOfPage: ORIGIN + EN_PATHS.compared, datePublished: COMPARED_PUBLISHED, dateModified: "@@UPDATED@@", image: `${ORIGIN}/img/fauvism.jpg`, author: { "@type": "Person", name: "Mia" }, publisher: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + "/" } },
     breadcrumbs(EN_PATHS.compared, "Design skills compared", true),
   ] }, "Design skills compared", enComparedBody()));
+  // 信任页（AdSense 预检 2026-12-12）：联系、条款中英两版互为 hreflang；图片来源只有英文版（同对比页，hreflang 只写 en 和 x-default）。
+  const contactDescription = "怎样联系 tasteux：私下的事发邮件到 hello@tasteux.com，公开的建议、bug 和流派数据纠错在 GitHub Issues 提单，定制询价看定制页。两个工作日内回复。";
+  await fs.mkdir(path.join(output, "zh/contact"), { recursive: true });
+  await publish(path.join(output, "zh/contact/index.html"), page(template, { title: "联系我们｜tasteux Style Mix", description: contactDescription, url: CONTACT, alt: { zh: CONTACT, en: EN_PATHS.contact }, reading: true, graph: [
+    { "@type": "ContactPage", name: "联系 tasteux", description: contactDescription, inLanguage: "zh-CN", url: ORIGIN + CONTACT, mainEntity: { "@id": `${ORIGIN}/#org` } },
+    breadcrumbs(CONTACT, "联系"),
+  ] }, "联系", contactBody()));
+  const enContactDescription = "How to reach tasteux: email hello@tasteux.com for anything private, open a GitHub issue for suggestions, bugs and data corrections, and see Commissions for paid work. We reply within two working days.";
+  await enPage(EN_PATHS.contact, page(template, { title: "Contact tasteux | tasteux", description: enContactDescription, url: EN_PATHS.contact, en: true, alt: { zh: CONTACT, en: EN_PATHS.contact }, reading: true, graph: [
+    { "@type": "ContactPage", name: "Contact tasteux", description: enContactDescription, inLanguage: "en", url: ORIGIN + EN_PATHS.contact, mainEntity: { "@id": `${ORIGIN}/#org` } },
+    breadcrumbs(EN_PATHS.contact, "Contact", true),
+  ] }, "Contact", enContactBody(INQUIRY)));
+  const termsDescription = "tasteux.com 和流派混合的使用条款：免费工具与 MIT 源码、导出文件归你使用、原作与字体的授权、广告，以及定制服务的交付、付款、修改和退款规则。";
+  await fs.mkdir(path.join(output, "zh/terms"), { recursive: true });
+  await publish(path.join(output, "zh/terms/index.html"), page(template, { title: "使用条款｜tasteux Style Mix", description: termsDescription, updated: true, url: TERMS, alt: { zh: TERMS, en: EN_PATHS.terms }, reading: true, graph: [
+    { "@type": "WebPage", name: "使用条款", description: termsDescription, inLanguage: "zh-CN", url: ORIGIN + TERMS, dateModified: UPDATED },
+    breadcrumbs(TERMS, "使用条款"),
+  ] }, "使用条款", termsBody()));
+  const enTermsDescription = "Terms of use for tasteux.com and Style Mix: free tools and MIT source, what you can do with exports, artwork and font licenses, ads, and delivery, payment, revision and refund rules for commissions.";
+  await enPage(EN_PATHS.terms, page(template, { title: "Terms of use | tasteux", description: enTermsDescription, updated: true, url: EN_PATHS.terms, en: true, alt: { zh: TERMS, en: EN_PATHS.terms }, reading: true, graph: [
+    { "@type": "WebPage", name: "Terms of use", description: enTermsDescription, inLanguage: "en", url: ORIGIN + EN_PATHS.terms, dateModified: UPDATED },
+    breadcrumbs(EN_PATHS.terms, "Terms of use", true),
+  ] }, "Terms of use", enTermsBody()));
+  const fontFamilies = [...new Set([...template.matchAll(/fonts\.googleapis\.com\/css2\?([^"]+)"/g)].flatMap((m) => [...m[1].matchAll(/family=([^:&]+)/g)].map((f) => decodeURIComponent(f[1]).replace(/\+/g, " "))).concat(data.schools.filter(isStructure).flatMap((x) => [x.structure.type.display.family, x.structure.type.body.family])))].sort();
+  const creditsDescription = "Every artwork, illustration and font on tasteux.com in one list: artist, year, museum source and license for the public-domain originals, plus how the AI-generated style studies and Google Fonts are used.";
+  await enPage(EN_PATHS.credits, page(template, { title: "Image credits and licenses | tasteux", description: creditsDescription, updated: true, url: EN_PATHS.credits, en: true, alt: { zh: null, en: EN_PATHS.credits }, reading: true, graph: [
+    { "@type": "WebPage", name: "Image credits and licenses", description: creditsDescription, inLanguage: "en", url: ORIGIN + EN_PATHS.credits, dateModified: UPDATED },
+    breadcrumbs(EN_PATHS.credits, "Image credits", true),
+  ] }, "Image credits", enCreditsBody(enSchools, art, fontFamilies)));
   const ids = data.schools.map((s) => s.id);
-  const pages = [EN, HOME, ...ids.map(schoolPath), GUIDE, REDESIGN, ABOUT, PRIVACY, CUSTOM, ...ids.map(EN_PATHS.school), EN_PATHS.guide, EN_PATHS.redesign, EN_PATHS.compared, EN_PATHS.about, EN_PATHS.privacy, EN_PATHS.custom];
+  const pages = [EN, HOME, ...ids.map(schoolPath), GUIDE, REDESIGN, ABOUT, PRIVACY, CUSTOM, CONTACT, TERMS, ...ids.map(EN_PATHS.school), EN_PATHS.guide, EN_PATHS.redesign, EN_PATHS.compared, EN_PATHS.about, EN_PATHS.privacy, EN_PATHS.custom, EN_PATHS.contact, EN_PATHS.terms, EN_PATHS.credits];
   await fs.writeFile(path.join(output, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((url) => `  <url><loc>${ORIGIN}${url}</loc><lastmod>${dates[url].date}</lastmod></url>`).join("\n")}\n</urlset>\n`);
   await fs.writeFile(path.join(output, "llms.txt"), `# Style Mix by tasteux（流派混合）
 
@@ -491,6 +523,9 @@ ${data.schools.map((x) => `- [${x.en} web design](${ORIGIN}${EN_PATHS.school(x.i
 - [About tasteux and Style Mix](${ORIGIN}${EN_PATHS.about}): who makes it, where the rules and public-domain originals come from, and how to reach us
 - [Privacy policy](${ORIGIN}${EN_PATHS.privacy}): previews and exports generated in the browser, anonymous action counts, Cloudflare hosting, Google Fonts, and AdSense consent
 - [Commissions](${ORIGIN}${EN_PATHS.custom}): a custom style brief ($300) or a finished homepage ($1,200) built from two art movements; inquiries via GitHub Issues
+- [Contact](${ORIGIN}${EN_PATHS.contact}): email ${EMAIL} for anything private, GitHub Issues for public feedback
+- [Terms of use](${ORIGIN}${EN_PATHS.terms}): free tools under MIT, exports, artwork and font licenses, ads, and commission rules
+- [Image credits and licenses](${ORIGIN}${EN_PATHS.credits}): artist, year, source and license for every public-domain original, plus AI-generated studies and fonts
 
 ## Skill
 - [SKILL.md](${ORIGIN}/skill/SKILL.md): skill entry point and workflow
@@ -507,6 +542,8 @@ ${data.schools.map((x) => `- [${x.en} web design](${ORIGIN}${EN_PATHS.school(x.i
 - [关于 tasteux 和流派混合](${ORIGIN}${ABOUT}): 维护者 tokensflow、流派规则与公有领域原作来历、GitHub Issues 联系方式
 - [隐私政策](${ORIGIN}${PRIVACY}): 预览和导出文件本地生成不上传、部分操作发匿名计数、Cloudflare 托管、Google Fonts 字体与 AdSense 广告说明
 - [定制服务](${ORIGIN}${CUSTOM}): 挑两个艺术流派替你的产品定风格，风格方案 ¥1,200、首页落地 ¥4,800，每月两单
+- [联系我们](${ORIGIN}${CONTACT}): 私下的事发邮件到 ${EMAIL}，公开反馈在 GitHub Issues 提单
+- [使用条款](${ORIGIN}${TERMS}): 免费工具与 MIT 源码、导出文件、原作与字体授权、广告与定制服务规则
 
 ## 流派用法笔记
 ${data.schools.map((x) => `- [${x.name}网页设计](${ORIGIN}${schoolPath(x.id)}): ${schoolNotes[x.id]?.lede ?? x.essence}`).join("\n")}

@@ -102,7 +102,7 @@ export function privacyBody() {
       <section id="ads"><h2>广告展示：Google AdSense</h2><p>工具和 Skill 完全免费，本站通过 Google AdSense 展示少量广告来补贴运维开销。广告只放在固定位置（首页图鉴中段、页脚上方），每处都明确标有「广告」字样；首屏和混合工作台不放广告。页面会加载 Google 的广告脚本（<code>adsbygoogle.js</code>），Google 及其合作伙伴可能使用 Cookie 或类似技术，根据你访问本站及其他网站的记录投放广告，并统计展示量与点击量。这些数据由 Google 直接处理，我们看不到任何访客的个人记录。</p><p>你可以随时在 <a href="https://adssettings.google.com/">Google 广告设置</a>里关掉个性化广告，或通过 <a href="https://www.aboutads.info/choices/">aboutads.info</a> 停用第三方广告商的个性化 Cookie。关于 Google 如何使用合作网站上的数据，请看<a href="https://policies.google.com/technologies/partner-sites">这篇官方说明</a>。</p><p>来自欧洲经济区（EEA）、英国和瑞士的访客首次访问时，会先看到经 Google 认证的同意弹窗，由你决定是否允许个性化广告；如果拒绝，页面只会展示非个性化或受限广告。日后想改主意，等同意模块加载完后点击下方的「更改广告同意设置」按钮即可；你也可以直接清空浏览器里 tasteux.com 的 Cookie，下次打开时会重新询问。</p><p><button class="btn" type="button" id="ad-consent" hidden>更改广告同意设置</button></p><script>(function () { var b = document.getElementById("ad-consent"); window.googlefc = window.googlefc || {}; window.googlefc.callbackQueue = window.googlefc.callbackQueue || []; window.googlefc.callbackQueue.push({ CONSENT_API_READY: function () { b.hidden = false; b.onclick = function () { window.googlefc.showRevocationMessage(); }; } }); })();</script></section>
       <section><h2>安装本地 Skill</h2><p>用 <code>npx skills add</code> 安装时，文件直接从 GitHub 拉取；用 curl 或下载 ZIP 安装时，文件从本站下载，只产生前面提到的 Cloudflare 基础访问日志。安装完成后，Skill 完全在你自己的电脑上运行，不会向我们回传你的代码库或对话内容。</p></section>
       <section><h2>馆藏图片</h2><p>首页和图鉴里展示的公有领域画作直接存放在本站服务器上，不会在加载页面时偷偷请求各大博物馆的图床。只有当你主动点击图注里的馆藏链接时，才会跳转到对应博物馆或维基共享资源页面。</p></section>
-      <section id="contact"><h2>联系我们</h2><p>对这份隐私政策或数据问题有任何疑问，请到 <a href="https://github.com/tokensflow/tasteux/issues">GitHub Issues</a> 提单，本站由 <a href="/zh/about/">tokensflow</a> 维护。我们不通过电子邮件处理咨询。</p></section>
+      <section id="contact"><h2>联系我们</h2><p>对这份隐私政策或数据问题有任何疑问，请到 <a href="https://github.com/tokensflow/tasteux/issues">GitHub Issues</a> 提单，本站由 <a href="/zh/about/">tokensflow</a> 维护。不方便公开的问题，可以发邮件到 <a href="mailto:hello@tasteux.com">hello@tasteux.com</a>。</p></section>
       <section><h2>政策更新</h2><p>如果这份政策将来有改动，我们会同步更新页面顶部的日期。</p></section>
     </div>
   </article>`;
@@ -145,10 +145,10 @@ export function customBody() {
   </article>`;
 }
 
-// 关于页。署名和联系方式由 viki 定：tokensflow，只用 GitHub Issues，不放邮箱。
+// 关于页。署名和联系方式由 viki 定：tokensflow；公开反馈走 GitHub Issues，私下联系用 hello@tasteux.com（viki 2026-12-12 同意上站），不放私人邮箱。
 export const ISSUES = "https://github.com/tokensflow/tasteux/issues";
 export const REPO = "https://github.com/tokensflow/tasteux";
-export const ABOUT_UPDATED = "2026-12-09";
+export const ABOUT_UPDATED = "2026-12-12";
 export function aboutBody(data) {
   const skeletons = data.schools.filter((s) => s.roles.includes("structure")).length;
   return `<article>
@@ -157,7 +157,7 @@ export function aboutBody(data) {
       <section><h2>谁在做</h2><p>tasteux 由 Mia 独立制作与维护（GitHub 账号 <a href="https://github.com/tokensflow">tokensflow</a>），官网就是 tasteux.com。Agent Skill 的包名叫 <code>style-mix</code>，网站和技能的全部源码与流派数据都公开在 <a href="${REPO}">GitHub 仓库 tokensflow/tasteux</a>。</p></section>
       <section><h2>规则从哪里来</h2><p>${data.schools.length} 个艺术流派的色板、字体配对、版式规矩和禁忌，全都写在同一份数据文件 <a href="/skill/schools.json">schools.json</a> 里，其中 ${skeletons} 个流派带有独立的版面骨架。两层怎么各司其职、绝不取平均，写在 <a href="/skill/references/mixing.md">mixing.md</a> 里。</p><p>首页和图鉴里展出的馆藏原作均属公有领域，每张图注都标明了作者、年代、收藏机构和许可协议。我们拆解的是流派背后的形式语法，而不是描摹某幅名作的构图；因此生图提示词只写流派和媒介，绝不写具体艺术家的名字。</p><p>这个网站自己也严格按这套规矩做：上一版外壳是“构成主义 × 浮世绘”，现在你看到的是“装饰艺术 × 超现实主义”，每次改版都用 Skill 自带的浏览器检查脚本在 1440px 和 390px 两个宽度验收通过。</p></section>
       <section><h2>收费吗</h2><p>网页工作台和 Agent Skill 都免费开源，代码按 <a href="${REPO}/blob/main/LICENSE">MIT 许可证</a>发布。网站通过 Google AdSense 展示少量固定位置的广告来维持运营，哪些数据会经过第三方，详见<a href="/zh/privacy/">隐私政策</a>；如果你想请我们直接替你的产品定一套风格，可以看<a href="/zh/custom/">定制服务</a>。</p></section><section><h2>导出的东西能商用吗</h2><p>导出的 DESIGN.md、提示词和示例页都可以自由使用，包括给客户做项目。原作和字体仍按各自的授权，商用前请看每个流派页上的出处和授权说明。</p></section>
-      <section id="contact"><h2>联系我们</h2><p>无论是提建议、报 bug、纠正流派数据，还是核实某件原作的出处与许可，都请直接在 <a href="${ISSUES}">GitHub Issues</a> 里提单。我们不设客服邮箱，所有反馈都在仓库里公开跟进。</p></section>
+      <section id="contact"><h2>联系我们</h2><p>无论是提建议、报 bug、纠正流派数据，还是核实某件原作的出处与许可，都请直接在 <a href="${ISSUES}">GitHub Issues</a> 里提单，所有反馈都在仓库里公开跟进。不方便公开的事，发邮件到 <a href="mailto:hello@tasteux.com">hello@tasteux.com</a>；全部联系方式见<a href="/zh/contact/">联系页</a>。</p></section>
     </div>
   </article>`;
 }
@@ -176,3 +176,33 @@ export const FONT_NOTES = {
   memphis: "Bungee 照着城市竖排招牌画成，方头方脑、全大写最有劲；正文用转角略圆的 Rubik，和孟菲斯的圆点与胶囊形一个脾气。",
   dunhuang: "Cormorant Garamond 和 EB Garamond 都是古典衬线，字形安静，和宋体中文放在一起不打架，适合长段的展览说明。",
 };
+
+// 联系页和条款页（AdSense 预检 2026-12-12 补的信任页）。邮箱用 hello@tasteux.com，不放私人邮箱；公开反馈仍走 GitHub Issues。
+export const EMAIL = "hello@tasteux.com";
+export function contactBody() {
+  return `<article>
+    <header class="article-head"><h1>联系 tasteux</h1><p class="article-lede">tasteux 由 Mia 独立制作与维护（GitHub 账号 tokensflow）。下面是找到我们的全部方式：私下的事发邮件，公开的建议和 bug 在 GitHub 提单。</p><a class="btn" href="mailto:${EMAIL}">发邮件到 ${EMAIL}</a></header>
+    <div class="article-body">
+      <section><h2>邮件</h2><p><a href="mailto:${EMAIL}">${EMAIL}</a> 适合不方便公开的事：定制项目的商业资料、合作与授权、隐私问题，或者想先私下问一句再决定要不要提单。我们会在两个工作日内回复。</p></section>
+      <section><h2>GitHub Issues</h2><p>报 bug、提功能建议、纠正流派数据、核实某件原作的出处与许可，请在 <a href="${ISSUES}">GitHub Issues</a> 提单。Issue 是公开的，别人遇到同样的问题也能搜到答案，修复进度也都在仓库里看得到。</p></section>
+      <section><h2>定制询价</h2><p>想请我们替你的产品定一套流派风格或写好首页，先看<a href="/zh/custom/">定制服务</a>的两档价格和流程，再用<a href="${INQUIRY}">询价 Issue 模板</a>或邮件联系。每月只接两单。</p></section>
+      <section><h2>我们是谁、提供什么</h2><p>tasteux 做跟审美有关的设计小工具，第一个作品是流派混合（Style Mix）：网页工作台和 Agent Skill 都免费开源，网站靠少量 Google AdSense 广告维持运营，另外提供付费的定制服务。来历和规则见<a href="/zh/about/">关于</a>，数据怎么处理见<a href="/zh/privacy/">隐私政策</a>，使用和定制的规矩见<a href="/zh/terms/">使用条款</a>。</p></section>
+    </div>
+  </article>`;
+}
+
+export function termsBody() {
+  return `<article>
+    <header class="article-head"><h1>使用条款</h1><p class="article-lede">这页写清楚你可以怎样使用 tasteux.com、流派混合工作台和 Agent Skill，以及付费定制服务的交付、付款和修改规则。</p></header>
+    <div class="article-body">
+      <section><h2>谁在提供服务</h2><p>tasteux.com 和流派混合（Style Mix）由 Mia 独立制作与维护（GitHub 账号 <a href="https://github.com/tokensflow">tokensflow</a>）。联系方式见<a href="/zh/contact/">联系页</a>。</p></section>
+      <section><h2>免费工具与源码</h2><p>网页工作台和 Agent Skill 免费使用，不需要注册。网站和技能的源码与流派数据公开在 <a href="${REPO}">GitHub</a>，按 <a href="${REPO}/blob/main/LICENSE">MIT 许可证</a>发布：可以复制、修改、商用，保留许可声明即可。</p></section>
+      <section><h2>你导出的东西</h2><p>用工作台或技能生成的 DESIGN.md、代码提示词、生图提示词和示例页都归你使用，包括给客户做项目。生成结果是按固定规则拼出来的设计建议，上线前请自己检查效果、对比度和可访问性。</p></section>
+      <section><h2>原作、字体和配图</h2><p>站内展示的馆藏原作在来源处标为公有领域或 CC0，每件作品的作者、来源和许可都列在<a href="/credits/">图片来源</a>页。各国版权期限不同，印刷或售卖前请到来源页再确认一次。字体来自 Google Fonts，按各自的开源许可使用。流派示意图是 AI 生成的，不是历史原作。</p></section>
+      <section><h2>广告</h2><p>网站通过 Google AdSense 展示广告来维持运营。广告由 Google 投放，不代表我们推荐其中的产品；Google 怎样使用 Cookie、怎样关闭个性化广告，见<a href="/zh/privacy/">隐私政策</a>。</p></section>
+      <section><h2>定制服务</h2><p>两档服务的内容和价格以<a href="/zh/custom/">定制页</a>为准，开工前会在询价 Issue 或邮件里确认范围和排期。</p><ul><li>风格方案：先出两组流派搭配供你挑，选定后三个工作日交付 DESIGN.md、代码提示词、3 条插图提示词和 1 张效果示意图；含换 1 次组合和 2 轮修改；全款预付。</li><li>首页落地：在风格方案之上交付首页源码、1440 和 390 截图和检查报告；10 个工作日，含 2 轮修改；先付 50% 定金，验收后付尾款。</li><li>超出约定轮次或范围的修改，先在沟通里说好再做。</li><li>还没开工时可以取消并全额退款；开工以后，按已经交付的部分商量退款。</li><li>交付后的设计和代码归你所有，可自由商用。首批案例价需要你同意我们把作品放到官网当案例。</li><li>我们只提炼艺术流派的形式法则，不帮人照搬某个品牌或某幅受版权保护的作品。</li></ul></section>
+      <section><h2>免责声明</h2><p>工具、技能和导出文件按现状提供，我们尽力保证数据和规则准确，但不对因使用它们造成的损失负责。定制服务的责任以双方确认的范围和已付费用为限。</p></section>
+      <section><h2>条款更新</h2><p>条款有变化时，我们会更新本页顶部的日期。继续使用网站即表示接受更新后的条款。</p></section>
+    </div>
+  </article>`;
+}
