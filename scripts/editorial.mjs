@@ -187,7 +187,7 @@ export function contactBody() {
     <div class="article-body">
       <section><h2>邮件</h2><p><a href="mailto:${EMAIL}">${EMAIL}</a> 适合不方便公开的事：定制项目的商业资料、合作与授权、隐私问题，或者想先私下问一句再决定要不要提单。我们会在两个工作日内回复。</p></section>
       <section><h2>GitHub Issues</h2><p>报 bug、提功能建议、纠正流派数据、核实某件原作的出处与许可，请在 <a href="${ISSUES}">GitHub Issues</a> 提单。Issue 是公开的，别人遇到同样的问题也能搜到答案，修复进度也都在仓库里看得到。</p></section>
-      <section><h2>定制询价</h2><p>想请我们替你的产品定一套流派风格或写好首页，先看<a href="/zh/custom/">定制服务</a>的两档价格和流程，再用<a href="${INQUIRY}">询价 Issue 模板</a>或邮件联系。每月只接两单。</p></section>
+      <section><h2>定制询价</h2><p>想请我们替你的产品定一套流派风格或写好首页，先看<a href="/zh/custom/">定制服务</a>的两档价格和流程，再在那里<a href="/zh/custom/#inquire">发送需求</a>。每月只接两单。想公开提需求，也可以用 <a href="${INQUIRY}">GitHub 询价 Issue 模板</a>。</p></section>
       <section><h2>我们是谁、提供什么</h2><p>tasteux 做跟审美有关的设计小工具，第一个作品是流派混合（Style Mix）：网页工作台和 Agent Skill 都免费开源，网站靠少量 Google AdSense 广告维持运营，另外提供付费的定制服务。来历和规则见<a href="/zh/about/">关于</a>，数据怎么处理见<a href="/zh/privacy/">隐私政策</a>，使用和定制的规矩见<a href="/zh/terms/">使用条款</a>。</p></section>
     </div>
   </article>`;
