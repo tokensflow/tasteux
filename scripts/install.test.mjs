@@ -28,7 +28,9 @@ test("platform versions expose native install directories, invocation examples a
     assert.ok(html.includes(dir));
     assert.ok(html.includes(invocation));
   }
-  assert.ok(INSTALL_TARGETS.some((t) => t.id === "antigravity" && t.dir === "~/.gemini/config/skills/style-mix"));
+  // Antigravity 不读 ~/.agents，要有自己的卡片；卡片按用量排，Claude Code 是默认
+  assert.equal(INSTALL_TARGETS.find((t) => t.id === "antigravity").dir, "~/.gemini/config/skills/style-mix");
+  assert.equal(INSTALL_TARGETS[0].id, "claude");
 });
 
 test("generated platform archives extract into a single skill with identical complete resources", async () => {

@@ -11,7 +11,7 @@ Pair two art movements into a single web design system. One movement builds the 
 npx skills add tokensflow/tasteux
 ```
 
-Works with Claude Code, Codex, Pi, and other coding agents that read `SKILL.md`. You can also install via `curl` or download a `.zip` on the website. To get notified of new releases, watch this repository on GitHub (Watch → Custom → Releases).
+Works with Claude Code, Codex, Cursor (now Grok Build), GitHub Copilot, Antigravity, OpenCode, Devin (including former Windsurf), Pi, and other agents that read `SKILL.md`. App builders such as Lovable, v0 and Bolt can take the `.zip` or import from GitHub. Agents do not read `DESIGN.md` on their own (only Google Stitch does): add a line to `AGENTS.md` or `CLAUDE.md` such as "Read DESIGN.md before changing any UI." You can also install via `curl` or download a `.zip` on the website. To get notified of new releases, watch this repository on GitHub (Watch → Custom → Releases).
 
 ## Usage
 
@@ -37,7 +37,7 @@ Code is released under the [MIT License](LICENSE). Museum artworks shown on the 
 
 把两个艺术流派混成一套网页设计系统：一个流派做骨架，管版式、字体与动效；另一个做表皮，给色板、肌理与母题。两边各司其职，不折中、不拼凑，同一组搭配每次给出的都是同一套规矩，并附带网页插图用的生图提示词。
 
-安装：`npx skills add tokensflow/tasteux`，支持 Claude Code、Codex、Pi 等读取 `SKILL.md` 的 Agent；官网安装区也提供 `curl` 脚本和 `.zip` 离线包。想在流派或规则更新时收到提醒，可以在 GitHub 上关注本仓库的版本发布（Watch → Custom → Releases）。
+安装：`npx skills add tokensflow/tasteux`，支持 Claude Code、Codex、Cursor（现名 Grok Build）、GitHub Copilot、Antigravity、OpenCode、Devin（含原 Windsurf）、Pi 等读 SKILL.md 的 agent；Lovable、v0、Bolt 这类建站工具可以上传 `.zip` 或从 GitHub 导入。除了 Google Stitch，agent 不会自己读 `DESIGN.md`：要在 `AGENTS.md` 或 `CLAUDE.md` 里加一行「改界面前先读 DESIGN.md」。官网安装区也提供 `curl` 脚本和 `.zip` 离线包。想在流派或规则更新时收到提醒，可以在 GitHub 上关注本仓库的版本发布（Watch → Custom → Releases）。
 
 装好以后直接对 Agent 说：
 
