@@ -80,7 +80,7 @@ test("built homepage exposes all platform downloads and invocation instructions 
 });
 
 test("every landing page has unique metadata and truthful structured data", async () => {
-  assert.equal(pages.length, 20 + data.schools.length * 2);
+  assert.equal(pages.length, 22 + data.schools.length * 2);
   const titles = new Set();
   const descriptions = new Set();
   for (const url of pages) {
@@ -108,7 +108,7 @@ test("every landing page has unique metadata and truthful structured data", asyn
 test("every Chinese page and its English page declare each other with hreflang and the right language", async () => {
   const zhPages = pages.filter((url) => url.startsWith("/zh/"));
   // 对比页和图片来源页只有英文版（viki 同意）：只写 en 和 x-default，没有 zh-CN。
-  const enOnly = ["/guides/design-skills-compared/", "/credits/"];
+  const enOnly = ["/guides/design-skills-compared/", "/credits/", "/guides/impeccable-skill/", "/guides/taste-skill/"];
   assert.equal(zhPages.length * 2 + enOnly.length, pages.length);
   for (const url of enOnly) {
     const html = await fs.readFile(pageFile(url), "utf8");

@@ -1,6 +1,6 @@
 {
  "/": {
-  "hash": "ce6f759a0d329cd7",
+  "hash": "ccdd68109d49ab7a",
   "date": "2026-12-13"
  },
  "/zh/": {
@@ -244,7 +244,15 @@
   "date": "2026-12-13"
  },
  "/guides/design-skills-compared/": {
-  "hash": "57afa32d044f2981",
+  "hash": "d88eae4c02336fd7",
+  "date": "2026-12-13"
+ },
+ "/guides/impeccable-skill/": {
+  "hash": "d67a95809dddc8b2",
+  "date": "2026-12-13"
+ },
+ "/guides/taste-skill/": {
+  "hash": "d3fba70e26ba74b7",
   "date": "2026-12-13"
  },
  "/about/": {

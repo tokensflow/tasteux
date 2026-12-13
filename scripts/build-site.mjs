@@ -13,7 +13,7 @@ import { paletteVars, oklchToHex } from "../site/palette.mjs";
 import { fontsHref } from "../site/fonts.mjs";
 import { skillVersionsMarkup } from "../site/install.mjs";
 import { buildSkillPackages } from "./skill-packages.mjs";
-import { EN_PATHS, SAMPLE_EN, GRID_EN, HOME_EN, HOME_FAQ_EN, FONT_NOTES_EN, enSchoolNotes, enGuideBody, enAboutBody, enPrivacyBody, enCustomBody, enRedesignBody, enSaasBody, enComparedBody, enContactBody, enTermsBody, enCreditsBody, COMPARED_PUBLISHED } from "./editorial-en.mjs";
+import { EN_PATHS, SAMPLE_EN, GRID_EN, HOME_EN, HOME_FAQ_EN, FONT_NOTES_EN, enSchoolNotes, enGuideBody, enAboutBody, enPrivacyBody, enCustomBody, enRedesignBody, enSaasBody, enComparedBody, enImpeccableBody, enTasteBody, HOME_SKILL_EN, SKILL_GUIDES_PUBLISHED, enContactBody, enTermsBody, enCreditsBody, COMPARED_PUBLISHED } from "./editorial-en.mjs";
 import { localize } from "../skill/scripts/style.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -391,7 +391,7 @@ export async function buildSite(output) {
     if (!enHome.includes(zh)) throw new Error(`首页模板里找不到要翻译的文字：${zh}`);
     enHome = enHome.split(zh).join(en);
   }
-  enHome = replaceOnce(enHome, /<section id="install" class="chapter">/, `<section id="faq" class="chapter" aria-labelledby="faq-title"><header class="chapter-head"><h2 id="faq-title">Questions</h2></header><div class="faq-list">${HOME_FAQ_EN.map(([q, a]) => `<section class="faq-item"><h3>${esc(q)}</h3><p>${a}</p></section>`).join("")}</div></section>\n\n    <section id="install" class="chapter">`);
+  enHome = replaceOnce(enHome, /<section id="install" class="chapter">/, `${HOME_SKILL_EN}\n\n    <section id="faq" class="chapter" aria-labelledby="faq-title"><header class="chapter-head"><h2 id="faq-title">Questions</h2></header><div class="faq-list">${HOME_FAQ_EN.map(([q, a]) => `<section class="faq-item"><h3>${esc(q)}</h3><p>${a}</p></section>`).join("")}</div></section>\n\n    <section id="install" class="chapter">`);
   enHome = replaceOnce(enHome, /<!-- ad:plates -->/, adSlotMarkup(ADSENSE_CLIENT, AD_SLOTS.plates, true));
   enHome = replaceOnce(enHome, /<div class="skill-versions" id="skill-versions"><\/div>/, `<div class="skill-versions" id="skill-versions">${skillVersionsMarkup("en")}</div>`);
   enHome = replaceOnce(enHome, /<div id="hero-carousel"><\/div>/, `<div id="hero-carousel">${heroMarkup(enSchools, assets.imageBase, "en")}</div>`);
@@ -492,6 +492,16 @@ export async function buildSite(output) {
     { "@type": "Article", headline: "Which Claude design skill should you install?", description: comparedDescription, inLanguage: "en", mainEntityOfPage: ORIGIN + EN_PATHS.compared, datePublished: COMPARED_PUBLISHED, dateModified: "@@UPDATED@@", image: `${ORIGIN}/img/fauvism.jpg`, author: { "@type": "Person", name: "Mia" }, publisher: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + "/" } },
     breadcrumbs(EN_PATHS.compared, "Design skills compared", true),
   ] }, "Design skills compared", enComparedBody()));
+  // 英文 skill 指南页（哥飞体检 2026-12-13，viki 同意）：只有英文版，hreflang 规则同对比页。
+  for (const [url, title, headline, description, crumb, body] of [
+    [EN_PATHS.impeccable, "Impeccable skill: what it does and how to install it | tasteux", "Impeccable skill: what it does and how to install it", "The Impeccable design skill for Claude Code, Codex and Copilot: its 24 commands, critique and audit, the no-LLM slop detector, how to install it, and how to pair it with Style Mix.", "Impeccable skill", enImpeccableBody()],
+    [EN_PATHS.taste, "Taste Skill for Claude: what it does and how to install it | tasteux", "Taste Skill: what it does and how to install it in Claude Code", "Taste Skill (design-taste-frontend) for Claude Code and Codex: how it builds company websites, how to install it, what it needs, and when to use Style Mix instead.", "Taste Skill", enTasteBody()],
+  ]) {
+    await enPage(url, page(template, { title, description, url, en: true, alt: { zh: null, en: url }, article: true, reading: true, imageAlt: "AI-generated style study inspired by Fauvism", graph: [
+      { "@type": "Article", headline, description, inLanguage: "en", mainEntityOfPage: ORIGIN + url, datePublished: SKILL_GUIDES_PUBLISHED, dateModified: "@@UPDATED@@", image: `${ORIGIN}/img/fauvism.jpg`, author: { "@type": "Person", name: "Mia" }, publisher: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + "/" } },
+      breadcrumbs(url, crumb, true),
+    ] }, crumb, body));
+  }
   // 信任页（AdSense 预检 2026-12-12）：联系、条款中英两版互为 hreflang；图片来源只有英文版（同对比页，hreflang 只写 en 和 x-default）。
   const contactDescription = "怎样联系 tasteux：私下的事发邮件到 hello@tasteux.com，公开的建议、bug 和流派数据纠错在 GitHub Issues 提单，定制询价看定制页。两个工作日内回复。";
   await fs.mkdir(path.join(output, "zh/contact"), { recursive: true });
@@ -522,7 +532,7 @@ export async function buildSite(output) {
     breadcrumbs(EN_PATHS.credits, "Image credits", true),
   ] }, "Image credits", enCreditsBody(enSchools, art, fontFamilies)));
   const ids = data.schools.map((s) => s.id);
-  const pages = [EN, HOME, ...ids.map(schoolPath), GUIDE, REDESIGN, SAAS, ABOUT, PRIVACY, CUSTOM, CONTACT, TERMS, ...ids.map(EN_PATHS.school), EN_PATHS.guide, EN_PATHS.redesign, EN_PATHS.saas, EN_PATHS.compared, EN_PATHS.about, EN_PATHS.privacy, EN_PATHS.custom, EN_PATHS.contact, EN_PATHS.terms, EN_PATHS.credits];
+  const pages = [EN, HOME, ...ids.map(schoolPath), GUIDE, REDESIGN, SAAS, ABOUT, PRIVACY, CUSTOM, CONTACT, TERMS, ...ids.map(EN_PATHS.school), EN_PATHS.guide, EN_PATHS.redesign, EN_PATHS.saas, EN_PATHS.compared, EN_PATHS.impeccable, EN_PATHS.taste, EN_PATHS.about, EN_PATHS.privacy, EN_PATHS.custom, EN_PATHS.contact, EN_PATHS.terms, EN_PATHS.credits];
   await fs.writeFile(path.join(output, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((url) => `  <url><loc>${ORIGIN}${url}</loc><lastmod>${dates[url].date}</lastmod></url>`).join("\n")}\n</urlset>\n`);
   await fs.writeFile(path.join(output, "llms.txt"), `# Style Mix by tasteux（流派混合）
 
@@ -538,6 +548,8 @@ ${data.schools.length} movements in the library, ${data.schools.filter(isStructu
 - [Case study: Redesigning tasteux.com with Style Mix](${ORIGIN}${EN_PATHS.redesign}): how we scrapped our first draft, studied 20 museum originals, built Constructivism × Ukiyo-e and later Art Deco × Surrealism, and audited every round with check.mjs
 - [Demo: Restyling an open-source SaaS landing page with Style Mix](${ORIGIN}${EN_PATHS.saas}): a demo project, not client work. An MIT-licensed landing page template restyled as Bauhaus × Pointillism, with the DESIGN.md, prompts, before and after screenshots and check reports from each step
 - [Which Claude design skill should you install?](${ORIGIN}${EN_PATHS.compared}): Style Mix vs Impeccable, Taste Skill, Hallmark and frontend-design \u2014 what each gives the agent, whether it checks the output, cost and fit
+- [Impeccable skill: what it does and how to install it](${ORIGIN}${EN_PATHS.impeccable}): commands, critique and audit, the slop detector, install options, and pairing with Style Mix
+- [Taste Skill: what it does and how to install it in Claude Code](${ORIGIN}${EN_PATHS.taste}): how it builds company websites, install commands, requirements, and when to use Style Mix instead
 ${data.schools.map((x) => `- [${x.en} web design](${ORIGIN}${EN_PATHS.school(x.id)}): ${enSchoolNotes[x.id]?.lede ?? localize(x, "en").essence} Hex palette, Google Fonts and an image prompt.`).join("\n")}
 - [About tasteux and Style Mix](${ORIGIN}${EN_PATHS.about}): who makes it, where the rules and public-domain originals come from, and how to reach us
 - [Privacy policy](${ORIGIN}${EN_PATHS.privacy}): previews and exports generated in the browser, anonymous action counts, Cloudflare hosting, Google Fonts, and AdSense consent
