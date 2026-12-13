@@ -934,6 +934,7 @@ html:not(.js) .quick-install .btn { display: none; }
 .brief-form .form-status.err { color: #c0392b; }
 .brief-form .form-alt { margin: 0; font-size: 13px; color: var(--muted); }
 .brief-form .form-alt a { display: inline-block; padding: 10px 2px; }
+.price-case-link a { display: inline-block; padding: 8px 0; }
 .school-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
 .install-watch { margin-top: 28px; font-size: 14px; color: var(--c-muted); }
 .install-watch a { color: inherit; text-underline-offset: 4px; }
