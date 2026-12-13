@@ -119,7 +119,7 @@
                 <button class="btn btn-sm" type="button" id="copy-prompt" data-copy="code-out">复制</button>
               </div>
               <div class="panel" role="tabpanel" id="panel-code" aria-labelledby="tab-code">
-                <p class="panel-meta">贴给 Claude、Cursor、v0</p>
+                <p class="panel-meta">贴给 Claude Code、Cursor、Codex</p>
                 <pre id="code-out" tabindex="0"></pre>
               </div>
               <div class="panel" role="tabpanel" id="panel-image" aria-labelledby="tab-image" hidden>
@@ -182,7 +182,7 @@
     <section id="install" class="chapter">
       <header class="chapter-head">
         <h2>安装：把整套规则装进 Agent</h2>
-        <p>支持 Pi、Claude Code、Codex 等工具，底层共用同一份 SKILL.md、24 个流派的数据和混合规则。装好后不用打开网页，直接在对话框里让 Agent 生成 DESIGN.md、写页面或出生图提示词，你用中文问就出中文，用英文问就出英文。技能本身在本地跑，不需要额外配 API key。</p>
+        <p>支持 Claude Code、Codex、Cursor、GitHub Copilot、Antigravity、OpenCode、Devin（含原 Windsurf）、Pi 等读 SKILL.md 的 agent，底层共用同一份 SKILL.md、24 个流派的数据和混合规则。装好后不用打开网页，直接在对话框里让 Agent 生成 DESIGN.md、写页面或出生图提示词，你用中文问就出中文，用英文问就出英文。技能本身在本地跑，不需要额外配 API key。</p>
       </header>
 
       <div class="install-main">
@@ -194,6 +194,7 @@
             <pre id="quick-install-cmd">npx skills add tokensflow/tasteux</pre>
           </div>
           <p class="install-zip">没有 Node：<a class="btn btn-sm" href="/skill/downloads/style-mix.zip" download="style-mix.zip">下载技能包 .zip</a>，解压后把 <code>style-mix</code> 文件夹放进 Agent 的 skills 目录。</p>
+          <p class="install-zip">Lovable、v0、Bolt 这类建站工具：上传 <a href="/skill/downloads/style-mix.zip" download="style-mix.zip">style-mix.zip</a> 或从 <a href="https://github.com/tokensflow/tasteux">GitHub</a> 导入。</p>
         </div>
         <div class="say">
           <h3>装好以后这样说</h3>
@@ -210,14 +211,14 @@
       <details class="install-more">
         <summary>高级：按 Agent 下载、终端脚本、单独文件</summary>
         <div class="skill-versions" id="skill-versions"></div>
-        <p class="skill-portable">三个压缩包里的文件一模一样，只是安装路径和唤醒命令不同，按你平时用的工具挑一个就行。下面的终端脚本适用于 macOS 和 Linux；如果目录已经存在会直接停下，不会覆盖你改过的文件。</p>
+        <p class="skill-portable">四个压缩包里的文件一模一样，只是安装路径和唤醒命令不同，按你平时用的工具挑一个就行。下面的终端脚本适用于 macOS 和 Linux；如果目录已经存在会直接停下，不会覆盖你改过的文件。</p>
         <div class="install">
           <div class="targets" role="group" aria-label="安装位置" id="targets"></div>
           <div class="sheet">
             <header><span id="target-path"></span><button class="btn btn-sm" type="button" data-copy="install-out">复制</button></header>
             <pre id="install-out"></pre>
           </div>
-          <div class="install-usage"><p id="skill-activation"></p><code id="skill-invocation"></code><a id="selected-skill-download" class="btn btn-sm" href="/skill/downloads/style-mix-pi.zip" download="style-mix-pi.zip">下载当前版本 .zip</a></div>
+          <div class="install-usage"><p id="skill-activation"></p><code id="skill-invocation"></code><a id="selected-skill-download" class="btn btn-sm" href="/skill/downloads/style-mix-claude.zip" download="style-mix-claude.zip">下载当前版本 .zip</a></div>
           <p class="files">单独下载：
           <a href="../skill/SKILL.md" download>SKILL.md</a>
           <a href="../skill/schools.json" download>schools.json</a>

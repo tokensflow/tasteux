@@ -80,7 +80,7 @@ assert.equal((await fetch(`${origin}/schools/not-a-published-school/`)).status, 
 const versions = [];
 const home = await fs.mkdtemp(path.join(os.tmpdir(), "style-mix-published-check-"));
 try {
-  for (const target of INSTALL_TARGETS.slice(0, 3)) {
+  for (const target of INSTALL_TARGETS) {
     const archive = await get(target.archive);
     assert.ok(archive.headers.get("content-type")?.includes("zip"));
     const bytes = Buffer.from(await archive.arrayBuffer());

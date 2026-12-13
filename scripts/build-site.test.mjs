@@ -68,7 +68,7 @@ test("carousel sample pages are built, kept out of search, and use the shared ar
 
 test("built homepage exposes all platform downloads and invocation instructions without JavaScript", async () => {
   const html = await fs.readFile(pageFile("/"), "utf8");
-  assert.equal((html.match(/class="skill-version"/g) ?? []).length, 3);
+  assert.equal((html.match(/class="skill-version"/g) ?? []).length, 4);
   for (const id of ["pi", "claude", "codex"]) {
     const download = `/skill/downloads/style-mix-${id}.zip`;
     assert.ok(html.includes(`href="${download}"`));

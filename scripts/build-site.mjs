@@ -359,7 +359,7 @@ export async function buildSite(output) {
     await fs.mkdir(dir, { recursive: true });
     await publish(path.join(dir, "index.html"), schoolPage(template, s, byId, assets.imageBase, art));
   }
-  const description = "用流派混合选择网页布局和配色，生成代码提示词、生图提示词与 DESIGN.md，再交给 Claude Code、Cursor 或 v0。包含包豪斯 × 野兽派示例和检查清单。";
+  const description = "用流派混合选择网页布局和配色，生成代码提示词、生图提示词与 DESIGN.md，再交给 Claude Code、Cursor 或 Codex。包含包豪斯 × 野兽派示例和检查清单。";
   const guide = page(template, { title: `${GUIDE_TITLE}｜tasteux Style Mix`, description, updated: true, url: GUIDE, alt: { zh: GUIDE, en: EN_PATHS.guide }, article: true, reading: true, graph: [
     { "@type": "Article", headline: GUIDE_TITLE, description, inLanguage: "zh-CN", mainEntityOfPage: ORIGIN + GUIDE, datePublished: "2026-11-27", dateModified: "@@UPDATED@@", image: `${ORIGIN}/img/fauvism.jpg`, author: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + "/" } },
     breadcrumbs(GUIDE, "使用教程"),

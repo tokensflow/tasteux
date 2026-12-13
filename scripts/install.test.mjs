@@ -28,14 +28,14 @@ test("platform versions expose native install directories, invocation examples a
     assert.ok(html.includes(dir));
     assert.ok(html.includes(invocation));
   }
-  assert.ok(INSTALL_TARGETS.some((t) => t.id === "devin"));
+  assert.ok(INSTALL_TARGETS.some((t) => t.id === "antigravity" && t.dir === "~/.gemini/config/skills/style-mix"));
 });
 
 test("generated platform archives extract into a single skill with identical complete resources", async () => {
   const output = await fs.mkdtemp(path.join(os.tmpdir(), "style-mix-packages-"));
   try {
     await buildSkillPackages(output);
-    for (const id of ["pi", "claude", "codex", "agents"]) {
+    for (const id of ["claude", "codex", "antigravity", "pi"]) {
       const target = INSTALL_TARGETS.find((t) => t.id === id);
       const archive = path.join(output, target.archive);
       const { stdout } = await exec("unzip", ["-Z1", archive]);
