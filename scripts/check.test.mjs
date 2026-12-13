@@ -134,6 +134,9 @@ test("browser check passes a page that follows DESIGN.md and fails each broken r
         assert.equal(broken.code, 1);
         assert.deepEqual([...failed(broken)].sort(), ["baseline", "buttons", "contrast", "focus", "fonts", "gradient", "images", "motion", "originals", "overflow", "radius", "shadow", "structure", "targets", "texture"]);
         assert.ok(broken.findings.some((f) => f.check === "baseline" && f.samples.some((s) => s.includes("改过的描述"))));
+        // 英文报告引用的规则原文也是英文（以前圆角和阴影夹着中文数据原文）
+        const quoted = broken.findings.filter((f) => f.check === "radius" || f.check === "shadow");
+        assert.ok(quoted.length === 2 * 2 && quoted.every((f) => !/[\u4e00-\u9fff]/.test(f.msg)), JSON.stringify(quoted.map((f) => f.msg)));
         assert.ok(broken.findings.some((f) => f.check === "baseline" && f.samples.some((s) => s.includes("- ads.js"))));
         // 点按目标门槛来自 DESIGN.md（32px）：20px 的按钮报，正文句子里的行内链接不报；--min-target 可以改门槛
         const tiny = broken.findings.find((f) => f.check === "targets");

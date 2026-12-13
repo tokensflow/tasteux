@@ -913,8 +913,11 @@ async function checkPage(b, target, opts, spec, out, baseline, saved) {
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   // 规则判断读中文数据字段（阴影"无"、禁忌里的"渐变"），所以按中文解析；报告语言另由 ZH 决定
-  const m = resolve(await readMix(opts), "zh");
-  const spec = { ...specFor(m), ignore: opts.ignore, minTarget: opts.minTarget, zh: ZH };
+  const names = await readMix(opts);
+  const m = resolve(names, "zh");
+  // 报告里引用的规则原文（圆角、阴影）按报告语言取，英文报告不夹中文
+  const quoted = ZH ? m.S.structure : resolve(names, "en").S.structure;
+  const spec = { ...specFor(m), radiusText: quoted.radius, shadowText: quoted.shadow, ignore: opts.ignore, minTarget: opts.minTarget, zh: ZH };
   const root = path.resolve(opts.out ?? ".style-mix/check");
   const keys = opts.targets.map(pageKey);
   const baseline = opts.baseline ? await readBaseline(opts.baseline, keys[0]) : null;

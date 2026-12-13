@@ -47,6 +47,7 @@ x-style-mix: "{主.id}+{副.id}"
 ## 布局
 - 栅格：{grid}
 - 规则：{rules，逐条}
+- 规则后面加说明（跨流派时）：颜色词只表示角色；骨架要粗黑线而 --line 在 --bg 上不到 3:1 时，粗线改用 --ink（mixing.md 第 5 条）；骨架和表皮禁忌冲突时写出裁决（mixing.md 第 4 条）
 - 圆角：{radius}；边框：{border}；阴影：{shadow}；密度：{density}
 - 按钮：{structure.button}
 
@@ -93,13 +94,16 @@ x-style-mix: "{主.id}+{副.id}"
 用英文写，因为生图模型对英文更稳定。格式：
 
 ```
-{主题}, {副.medium}, {主.structure.composition}, palette of {副.colorWords}, featuring {副.motifsEn}
+{主题}, {副.medium}, palette of {副.colorWords}
+（主题还是占位符时：{主题}, {副.medium}, {主.structure.composition}, palette of {副.colorWords}, featuring {副.motifsEn}）
 Negative: {主.structure.negative + 副.negative，去重}
 ```
 
 - 跨流派时，把 `composition` 里的 black 换成 dark（比如 black lines 写成 dark lines），具体颜色交给 palette of 那一段。
 - 负向词只在和副流派的 `medium` 或 `motifsEn` 整词冲突时删除（curves 对 whiplash curves 删；symmetry 对 asymmetric 不删），不要凭联想删。
 - 会被画成乱码文字的母题（题跋 inscription、书法 calligraphy、题签框 cartouche、字母 lettering、typography、剪报 newspaper、印章 stamp）不写进 featuring。负向词末尾加 `text, letters, calligraphy, watermark, signature`；媒介或构图本身就是字的（比如达达的剪报和混排字体），只加 `watermark, signature`。
+
+- 有具体主题时，画面内容只听主题：不写 `{主.structure.composition}` 和 `featuring {副.motifsEn}`，只保留主题、`{副.medium}` 和 palette of 一段。否则不管画什么都会冒出同一片河岸和阳伞，构图也被拧成版面网格。只有主题还是占位符时，才用构图和母题起头。
 
 用户没给主题时，按场景补一个具体主题（比如落地页就写这个产品的主视觉），不要写 "beautiful artwork" 这种空主题。只用流派名，不写艺术家名字。
 

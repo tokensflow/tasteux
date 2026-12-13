@@ -97,11 +97,40 @@ export function createStyle(data) {
     const list = text.toLowerCase().split(/[^a-z]+/).filter(Boolean);
     return new Set([...words(text), ...list.slice(1).map((x, i) => stem(list[i] + x))]);
   }
+  // ---------- 骨架和表皮打架（mixing.md 第 12 条）：版式听骨架，画法听表皮 ----------
+  // 判断读中文数据字段；英文输出只换说法。surface 匹配表皮禁忌，structure 匹配骨架的规则、边框和栅格
+  const zhOf = (s) => data.schools.find((x) => x.id === s.id);
+  const HEAVY = /粗黑|\d+px 黑(线|描边)/;
+  const structureText = (S) => { const zs = zhOf(S).structure; return [...zs.rules, zs.border, zs.grid].join(" "); };
+  // 骨架要粗黑线，而表皮的 --line 在 --bg 上不到 3:1（非文字图形的 WCAG 下限）时，粗线改用 --ink
+  const heavyInk = (S, F) => S.id !== F.id && HEAVY.test(structureText(S)) && contrast(F.palette.line, F.palette.bg) < 3;
+  const CLASHES = [
+    { surface: /平涂|大面积满色/, structure: /色块|色面|彩色格/,
+      zh: (d) => `骨架的色块和表皮禁忌「${d}」冲突：版式听骨架，画法听表皮。色块的位置、大小和直边照骨架做，照样承载内容，但不平涂，用表皮的质感（references/textures.css）或细碎笔触铺满；块里的文字仍要达到对比度。`,
+      en: (d) => `The structure's color blocks clash with the surface's "${d}". Layout follows the structure, painting follows the surface: keep each block's position, size and straight edges, and let it still carry content, but never fill it flat; cover it with the surface texture (references/textures.css) or fine broken marks, and keep text inside it at full contrast.`,
+      tagZh: "骨架的色块保留，但用表皮的质感铺满，见布局", tagEn: "the structure's blocks stay but are filled with the surface texture; see Layout" },
+    { surface: /粗黑轮廓|粗重黑线|硬边线/, structure: HEAVY,
+      zh: (d, ink) => `骨架的粗线和表皮禁忌「${d}」冲突：粗线只留在界面框架上（区块分隔、卡片边框），粗细照骨架${ink ? "，颜色用 --ink" : ""}；插图和主视觉按表皮画，不勾粗黑轮廓。`,
+      en: (d, ink) => `The structure's heavy lines clash with the surface's "${d}". Keep heavy lines only in the interface frame (section dividers, card borders) at the structure's weight${ink ? ", in --ink" : ""}; illustrations and the hero visual follow the surface, with no heavy dark outlines.`,
+      tagZh: "界面框架上的粗线照骨架，插图里不勾，见布局", tagEn: "heavy lines stay in the interface frame only, never in illustrations; see Layout" },
+  ];
+  function clashes(S, F, en) {
+    if (S.id === F.id) return [];
+    const text = structureText(S), zf = zhOf(F), ink = heavyInk(S, F);
+    return CLASHES.flatMap((c) => {
+      const i = zf.dont.findIndex((d) => c.surface.test(d));
+      if (i < 0 || !c.structure.test(text)) return [];
+      const d = F.dont[i];
+      return [{ index: i, rule: en ? c.en(d, ink) : c.zh(d, ink), dont: `${d}${en ? ` (${c.tagEn})` : `（${c.tagZh}）`}` }];
+    });
+  }
   function combine({ S, F, extraMotifs, extraMotifsEn, notes, lang }) {
     const en = lang === "en";
     const st = S.structure;
     const level = Math.min(F.texture.level, st.textureCap);
     const imagery = imageryWords(F);
+    const clash = clashes(S, F, en);
+    const fDont = F.dont.map((d, i) => clash.find((c) => c.index === i)?.dont ?? d);
     return {
       S, F, notes, lang,
       pure: S.id === F.id,
@@ -111,7 +140,9 @@ export function createStyle(data) {
       accents: ["accent", "accent2", "accent3"].slice(0, st.accentSlots),
       motifs: uniq([...F.motifs, ...extraMotifs]),
       motifsEn: uniq([...F.motifsEn, ...extraMotifsEn]),
-      dont: uniq([...st.dont, ...F.dont]),
+      dont: uniq([...st.dont, ...fDont]),
+      clashes: clash.map((c) => c.rule),
+      heavyInk: heavyInk(S, F),
       negative: uniq([...st.negative, ...F.negative]).filter((n) => !conflicts(n, imagery)),
       thesis: en
         ? (S.id === F.id ? `${S.name} in its pure form: ${lc(S.essence)}` : `${S.name} sets the structure: ${lc(clauseEn(st.grid))}. ${F.name} brings the color: ${lc(clauseEn(F.colorUsage))}.`)
@@ -217,6 +248,16 @@ export function createStyle(data) {
     if (en) return n < 3 && !m.pure ? `Limit the palette to ${n} accent color${n > 1 ? "s" : ""} (per ${m.S.name}). If the color notes above mention additional accents, this limit takes precedence.` : `Limit the palette to ${n} accent color${n > 1 ? "s" : ""}.`;
     return n < 3 && !m.pure ? `只使用 ${n} 个强调色（${m.S.name}的规矩）。上面的用法如果提到更多颜色，以这一条为准。` : `只使用 ${n} 个强调色。`;
   };
+  // 布局规则后面的说明：颜色词的角色、粗线改用 --ink、骨架和表皮冲突时怎么办
+  function layoutNotes(m, en) {
+    if (m.pure) return [];
+    const p = m.F.palette;
+    const r = (a, b) => contrast(a, b).toFixed(2);
+    const bars = !m.heavyInk ? [] : [en
+      ? `In this palette --line reaches only ${r(p.line, p.bg)}:1 on --bg, too faint for the structure's heavy lines: draw bars, heavy rules and thick borders (4px and up) in --ink (${r(p.ink, p.bg)}:1); keep --line for 1px hairlines and form borders.`
+      : `这套色板里 --line 在 --bg 上只有 ${r(p.line, p.bg)}:1，太淡，撑不起骨架的粗线：4px 以上的粗条、粗线和粗边框改用 --ink（${r(p.ink, p.bg)}:1）；--line 只留给 1px 细线和表单边框。`];
+    return [T[en ? "en" : "zh"].roleWords, ...bars, ...m.clashes];
+  }
   function rootVars(m) {
     const p = m.F.palette;
     const vars = [["--bg", p.bg], ["--surface", p.surface], ["--ink", p.ink], ["--muted", p.muted], ["--line", p.line], ["--accent", p.accent], ["--on-accent", p.onAccent], ...m.accents.slice(1).map((k) => [`--${k}`, p[k]])];
@@ -349,7 +390,7 @@ export function createStyle(data) {
         `Display: ${t.display.family} ${t.display.weight}${t.display.transform === "uppercase" ? ", all caps" : ""}, letter-spacing ${t.display.tracking}`,
         `Body: ${t.body.family} ${t.body.weight}`,
         `Google Fonts: ${t.google.join(" / ")}`, `Loading: ${L.fontLoad}`, "",
-        "[Layout]", `Grid: ${st.grid}`, ...st.rules.map((r) => `- ${r}`), ...(m.pure ? [] : [L.roleWords]),
+        "[Layout]", `Grid: ${st.grid}`, ...st.rules.map((r) => `- ${r}`), ...layoutNotes(m, true),
         `Corners ${st.radius}; borders ${lc(st.border)}; shadows ${lc(st.shadow)}; density ${lc(st.density)}`,
         `Buttons: ${button(m, true)}`, "",
         "[Tension]", ...tension(m, true), "",
@@ -374,7 +415,7 @@ export function createStyle(data) {
       `正文：${t.body.family} ${t.body.weight}`,
       `中文回退：${t.zh}；中文标题 700–900 字重，字距不用负值${zhDisplay(t) ? `。${zhDisplay(t)}` : ""}`,
       `Google Fonts：${t.google.join(" / ")}`, `加载：${L.fontLoad}`, "",
-      "【布局】", `栅格：${st.grid}`, ...st.rules.map((r) => `- ${r}`), ...(m.pure ? [] : [L.roleWords]),
+      "【布局】", `栅格：${st.grid}`, ...st.rules.map((r) => `- ${r}`), ...layoutNotes(m, false),
       `圆角 ${st.radius}；边框 ${st.border}；阴影 ${st.shadow}；密度 ${st.density}`,
       `按钮：${button(m, false)}`, "",
       "【张力】", ...tension(m, false), "",
@@ -394,11 +435,15 @@ export function createStyle(data) {
   // 媒介或构图本身就是字（达达的剪报和混排字体）时，只禁水印和签名。生图提示词本来就是英文，中英文输出相同
   const TEXTY = /inscription|calligraph|cartouche|lettering|typography|typeface|newspaper|stamp/i;
   const noText = (medium) => (TEXTY.test(medium) ? ["watermark", "signature"] : ["text", "letters", "calligraphy", "watermark", "signature"]);
-  function imagePrompt(m, subject = T[m.lang ?? "en"].subject) {
+  // 有具体主题时，画面内容只听主题：表皮的场景母题（河岸、阳伞……）和骨架的版面构图（模块网格……）都不拼进去，
+  // 否则不管画什么都会冒出同一片公园；风格只靠表皮的画法和色板带进来。没给主题时（占位符）才用母题和构图起个头
+  function imagePrompt(m, subject) {
     const { S, F } = m;
+    const placeholder = !subject || subject === T.en.subject || subject === T.zh.subject;
+    subject = subject || T[m.lang ?? "en"].subject;
     const composition = m.pure ? S.structure.composition : S.structure.composition.replace(/\bblack\b/g, "dark");
-    const motifs = m.motifsEn.filter((x) => !TEXTY.test(x));
-    const body = [subject, F.medium, composition, `palette of ${F.colorWords.join(", ")}`, ...(motifs.length ? [`featuring ${motifs.join(", ")}`] : [])].join(", ");
+    const motifs = placeholder ? m.motifsEn.filter((x) => !TEXTY.test(x)) : [];
+    const body = [subject, F.medium, ...(placeholder ? [composition] : []), `palette of ${F.colorWords.join(", ")}`, ...(motifs.length ? [`featuring ${motifs.join(", ")}`] : [])].join(", ");
     return `${body}, original composition, do not reproduce any famous artwork\nNegative: ${uniq([...m.negative, ...noText(`${F.medium} ${composition}`)]).join(", ")}`;
   }
 
@@ -489,7 +534,7 @@ export function createStyle(data) {
       ...(m.accents.includes("accent2") ? block("secondary", "accent2") : []),
       ...(m.accents.includes("accent3") ? block("tertiary", "accent3") : []),
       "  divider:",
-      '    backgroundColor: "{colors.outline}"',
+      `    backgroundColor: "${m.heavyInk ? "{colors.on-background}" : "{colors.outline}"}"`,
       "---",
     ];
   }
@@ -516,7 +561,7 @@ export function createStyle(data) {
       `- Body: font-family: ${fontStack(t.body.family, t.zh, true)}; weight ${t.body.weight}`,
       `- Google Fonts: ${t.google.join(" / ")}`,
       `- Loading: ${L.fontLoad}`, "",
-      "## Layout", `- Grid: ${st.grid}`, "- Rules:", ...st.rules.map((r) => `  - ${r}`), ...(m.pure ? [] : [`  - ${L.roleWords}`]),
+      "## Layout", `- Grid: ${st.grid}`, "- Rules:", ...st.rules.map((r) => `  - ${r}`), ...layoutNotes(m, true).map((x) => `  - ${x}`),
       `- Corners: ${st.radius}; borders: ${lc(st.border)}; shadows: ${lc(st.shadow)}; density: ${lc(st.density)}`,
       `- Buttons: ${button(m, true)}`, "",
       "## Tension", ...tension(m, true), "",
@@ -568,7 +613,7 @@ export function createStyle(data) {
       ...(zhDisplay(t) ? [`- ${zhDisplay(t)}`] : []),
       `- Google Fonts：${t.google.join(" / ")}`,
       `- 加载：${L.fontLoad}`, "",
-      "## 布局", `- 栅格：${st.grid}`, "- 规则：", ...st.rules.map((r) => `  - ${r}`), ...(m.pure ? [] : [`  - ${L.roleWords}`]),
+      "## 布局", `- 栅格：${st.grid}`, "- 规则：", ...st.rules.map((r) => `  - ${r}`), ...layoutNotes(m, false).map((x) => `  - ${x}`),
       `- 圆角：${st.radius}；边框：${st.border}；阴影：${st.shadow}；密度：${st.density}`,
       `- 按钮：${button(m, false)}`, "",
       "## 张力", ...tension(m, false), "",

@@ -285,6 +285,32 @@ test("every structure says where its tension comes from, and Art Deco frames onl
   assert.match(style.codePrompt(style.resolve(["art-deco", "surrealism"], "zh")), /【张力】\n- 主导动作（装饰艺术）/);
 });
 
+test("structure and surface conflicts are settled, faint heavy bars move to --ink, and image prompts follow the subject", () => {
+  const layout = (doc, head) => doc.split(`${head}\n`)[1].split("\n## ")[0];
+  // 包豪斯 × 点彩派：--line 在 --bg 上只有 1.9:1，粗条改用 --ink；色块和粗线两处冲突都写出裁决，禁止里的表皮禁忌带着说明
+  const en = style.designDoc(style.resolve(["bauhaus", "pointillism"], "en"), "a reader in a cafe", "en");
+  const zh = style.designDoc(style.resolve(["bauhaus", "pointillism"], "zh"), "a reader in a cafe");
+  assert.match(layout(en, "## Layout"), /--line reaches only 1\.90:1 on --bg[^\n]*in --ink \(11\.89:1\)/);
+  assert.match(layout(en, "## Layout"), /clash with the surface's "Large flat color blocks"[^\n]*never fill it flat/);
+  assert.match(layout(en, "## Layout"), /clash with the surface's "Heavy black outlines"[^\n]*, in --ink;/);
+  assert.match(en, /^- Large flat color blocks \(the structure's blocks stay/m);
+  assert.match(en, /  divider:\n    backgroundColor: "\{colors\.on-background\}"/);
+  assert.match(layout(zh, "## 布局"), /--line 在 --bg 上只有 1\.90:1[^\n]*改用 --ink/);
+  assert.match(layout(zh, "## 布局"), /表皮禁忌「平涂大色块」冲突：版式听骨架，画法听表皮/);
+  // 对照：野兽派的 --line 够深、没有禁忌冲突，什么都不加
+  const calm = style.designDoc(style.resolve(["bauhaus", "fauvism"], "en"), "a reader in a cafe", "en");
+  assert.doesNotMatch(calm, /--line reaches only|clash with the surface/);
+  assert.match(calm, /  divider:\n    backgroundColor: "\{colors\.outline\}"/);
+  // 生图：有主题时不拼表皮的场景母题和骨架的版面构图，两个主题的提示词各画各的；占位符时才用它们起头
+  const m = style.resolve(["bauhaus", "pointillism"], "en");
+  for (const subject of ["a reader in a cafe", "a city skyline at dusk"]) {
+    const prompt = style.imagePrompt(m, subject);
+    assert.ok(prompt.startsWith(`${subject}, Pointillist painting`), prompt);
+    assert.doesNotMatch(prompt, /parasol|park|riverbank|modular grid|featuring/);
+  }
+  assert.match(style.imagePrompt(m), /strict modular grid composition.*featuring juxtaposed dots of pure color, riverbank with parasols/);
+});
+
 test("style.mjs is a pure module the site can import, and pick falls back to Chinese", async () => {
   const src = await fs.readFile(new URL("../skill/scripts/style.mjs", import.meta.url), "utf8");
   assert.doesNotMatch(src, /^import\b|\bnode:|\brequire\(|\bprocess\./m);
