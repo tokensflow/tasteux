@@ -108,7 +108,11 @@
   "date": "2026-12-13"
  },
  "/zh/guides/tasteux-redesign/": {
-  "hash": "774f006dbbf98a55",
+  "hash": "a75a02891315c645",
+  "date": "2026-12-13"
+ },
+ "/zh/guides/saas-landing-redesign/": {
+  "hash": "1ffdf0c0f1578941",
   "date": "2026-12-13"
  },
  "/zh/about/": {
@@ -120,8 +124,8 @@
   "date": "2026-12-12"
  },
  "/zh/custom/": {
-  "hash": "8bd311fac862d921",
-  "date": "2026-12-12"
+  "hash": "71345c851920db87",
+  "date": "2026-12-13"
  },
  "/zh/contact/": {
   "hash": "41fa80555cc4f7a4",
@@ -232,7 +236,11 @@
   "date": "2026-12-13"
  },
  "/guides/tasteux-redesign/": {
-  "hash": "0188f836bbb51a1d",
+  "hash": "ee4763b0501de642",
+  "date": "2026-12-13"
+ },
+ "/guides/saas-landing-redesign/": {
+  "hash": "58be2d3402ce8f97",
   "date": "2026-12-13"
  },
  "/guides/design-skills-compared/": {
@@ -248,7 +256,7 @@
   "date": "2026-12-12"
  },
  "/custom/": {
-  "hash": "9eae38ffc514f9b0",
+  "hash": "0b86551087e877ee",
   "date": "2026-12-13"
  },
  "/contact/": {

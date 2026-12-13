@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="X-UA-Compatible" content="ie=edge" />
+    <title>Tallyrow: invoices and payment reminders for freelance designers</title>
+    <meta name="description" content="Tallyrow turns tracked hours into invoices and sends polite payment reminders. A fictional product used in a tasteux Style Mix demo." />
+    <meta name="keywords" content="" />
+    <meta name="author" content="" />
+    <meta name="robots" content="noindex" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;700&amp;display=swap" />
+    <link rel="stylesheet" href="textures.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="texture" data-texture="stipple" aria-hidden="true"></div>
+    <p class="demo-note">Demo project: Tallyrow is a fictional product, not client work. <a href="/guides/saas-landing-redesign/">How tasteux made this page</a></p>
+    <!--Nav-->
+    <header class="top" id="header">
+      <a class="brand" href="#">
+        <svg viewBox="0 0 48 16" width="48" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--accent)" /><rect x="18" y="1" width="14" height="14" fill="var(--accent2)" /><path d="M40 1 47 15H33z" fill="var(--accent3)" /></svg>
+        TALLYROW
+      </a>
+      <nav aria-label="Main">
+        <a href="#how">How it works</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#">Log in</a>
+      </nav>
+      <a class="btn" href="#pricing">Start free</a>
+    </header>
+    <main>
+      <!--Hero-->
+      <section class="hero grid">
+        <div class="hero-copy">
+          <p class="kicker">For freelance designers</p>
+          <h1>Get paid for every hour you design.</h1>
+          <p class="lead">Tallyrow turns your tracked hours into clean invoices, then sends polite reminders until the money lands.</p>
+          <p class="actions">
+            <a class="btn" href="#pricing"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="6" fill="currentColor" /></svg>Start free</a>
+            <a class="link-bar" href="#how">How it works</a>
+          </p>
+          <div class="items" aria-hidden="true"><i class="sq a1"></i><i class="ci a2"></i><i class="sq a3"></i><i class="tr a1"></i><i class="ci a3"></i><i class="pointer"></i></div>
+            <p class="motion-paused" hidden>Motion is paused because your device asked for less motion. <button type="button" id="play">Play motion</button></p>
+        </div>
+        <div class="hero-art">
+          <div class="sun" aria-hidden="true"></div>
+          <figure data-original class="framed">
+            <picture><img src="/art/pointillism.jpg" alt="A Sunday on La Grande Jatte by Georges Seurat: Parisians resting on a sunny riverbank" width="843" height="565" fetchpriority="high" /></picture>
+            <figcaption>Georges Seurat, <i>A Sunday on La Grande Jatte — 1884</i>, 1884–86. <a href="https://www.artic.edu/artworks/27992">Art Institute of Chicago</a>, CC0.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="how" class="band grid">
+        <h2>How it works</h2>
+        <div class="row">
+          <div class="text">
+            <h3>Invoices straight from your timesheet</h3>
+            <p>Pick a project, check the hours, press send. Your rate, tax and logo are already filled in.</p>
+          </div>
+          <div class="zone zone-square" data-cam aria-hidden="true">
+            <div class="sheet"><b></b><i></i><i></i><i></i><i class="total"></i></div>
+          </div>
+        </div>
+        <div class="row row-flip">
+          <div class="zone zone-circle" data-cam aria-hidden="true">
+            <span class="day d7">7</span><span class="day d14">14</span><span class="day d30">30</span>
+          </div>
+          <div class="text">
+            <h3>Reminders that sound like you</h3>
+            <p>Tallyrow follows up after 7, 14 and 30 days in your own words, and stops the moment a client pays.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="band grid steps">
+        <h2>Three steps</h2>
+        <article class="step">
+          <svg class="prim" data-cam viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="var(--accent)" /></svg>
+          <p class="kicker">Step 1 · Track</p>
+          <h3>Start a timer from any tab.</h3>
+          <p>One click per project. Forgot to start it? Add the hours later; nobody is judging.</p>
+          <a class="link-bar" href="#pricing">Learn more</a>
+        </article>
+        <article class="step">
+          <svg class="prim" data-cam viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><rect width="40" height="40" fill="var(--accent2)" /></svg>
+          <p class="kicker">Step 2 · Invoice</p>
+          <h3>A week of hours, one invoice.</h3>
+          <p>Group entries by project, round the way you like, and send a PDF that looks like your studio.</p>
+          <a class="link-bar" href="#pricing">Learn more</a>
+        </article>
+        <article class="step">
+          <svg class="prim" data-cam viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M20 0 40 40H0z" fill="var(--accent3)" /></svg>
+          <p class="kicker">Step 3 · Get paid</p>
+          <h3>Card or bank transfer.</h3>
+          <p>Clients pay from the invoice link. You see the money arrive and the reminders stop on their own.</p>
+          <a class="link-bar" href="#pricing">Learn more</a>
+        </article>
+      </section>
+
+      <section id="pricing" class="band grid pricing">
+        <h2>Pricing</h2>
+        <div class="tier">
+          <h3>Free</h3>
+          <ul><li>3 clients</li><li>Unlimited invoices</li><li>Email reminders</li></ul>
+          <p class="price">$0 <span>for one designer</span></p>
+          <a class="btn" href="#">Start free</a>
+        </div>
+        <div class="tier tier-lead">
+          <h3>Studio</h3>
+          <ul><li>Unlimited clients</li><li>Reminders in your words</li><li>Card and bank payments</li><li>Your logo and colors</li></ul>
+          <p class="price">$12 <span>/ month</span></p>
+          <a class="btn" href="#">Choose Studio</a>
+        </div>
+        <div class="tier">
+          <h3>Team</h3>
+          <ul><li>Up to 10 designers</li><li>Shared client list</li><li>Accountant access</li></ul>
+          <p class="price">$29 <span>/ per user</span></p>
+          <a class="btn" href="#">Choose Team</a>
+        </div>
+      </section>
+
+      <section class="cta">
+        <div class="grid">
+          <h2>Send your next invoice in two minutes.</h2>
+          <h3>Free for your first three clients. No card needed.</h3>
+          <p><a class="btn" href="#pricing">Start free</a></p>
+        </div>
+      </section>
+    </main>
+    <!--Footer-->
+    <footer class="foot grid">
+      <a class="brand" href="#">
+        <svg viewBox="0 0 48 16" width="48" height="16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="var(--accent)" /><rect x="18" y="1" width="14" height="14" fill="var(--accent2)" /><path d="M40 1 47 15H33z" fill="var(--accent3)" /></svg>
+        TALLYROW
+      </a>
+      <div><p class="kicker">Links</p><ul><li><a href="#">FAQ</a></li><li><a href="#">Help</a></li><li><a href="#">Support</a></li></ul></div>
+      <div><p class="kicker">Legal</p><ul><li><a href="#">Terms</a></li><li><a href="#">Privacy</a></li></ul></div>
+      <div><p class="kicker">Social</p><ul><li><a href="#">Facebook</a></li><li><a href="#">Linkedin</a></li><li><a href="#">Twitter</a></li></ul></div>
+      <div><p class="kicker">Company</p><ul><li><a href="#">Official Blog</a></li><li><a href="#">About Us</a></li><li><a href="#">Contact</a></li></ul></div>
+      <p class="credit">Layout from the <a href="https://github.com/tailwindtoolbox/Landing-Page">Tailwind Toolbox Landing Page</a> template (MIT). Restyled with Style Mix: Bauhaus × Pointillism.</p>
+    </footer>
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+        var note = document.querySelector(".motion-paused");
+        if (reduce.matches) {
+          note.hidden = false;
+          document.getElementById("play").addEventListener("click", function () {
+            root.classList.remove("play");
+            void root.offsetWidth;
+            root.classList.add("play");
+          });
+          return;
+        }
+        root.classList.add("intro");
+        // Scroll camera fallback where CSS scroll timelines are missing: write 0–1 progress per shape.
+        if (window.CSS && CSS.supports("animation-timeline: view()")) return;
+        var shapes = [].slice.call(document.querySelectorAll("[data-cam]"));
+        var tick = false;
+        function update() {
+          tick = false;
+          var vh = window.innerHeight;
+          shapes.forEach(function (el) {
+            var r = el.getBoundingClientRect();
+            var p = Math.min(1, Math.max(0, (vh - r.top) / (0.45 * (vh + r.height))));
+            el.style.setProperty("--p", p.toFixed(3));
+          });
+        }
+        root.classList.add("cam-js");
+        update();
+        window.addEventListener("scroll", function () { if (!tick) { tick = true; requestAnimationFrame(update); } }, { passive: true });
+        window.addEventListener("resize", update);
+      })();
+    </script>
+  </body>
+</html>

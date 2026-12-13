@@ -80,7 +80,7 @@ test("built homepage exposes all platform downloads and invocation instructions 
 });
 
 test("every landing page has unique metadata and truthful structured data", async () => {
-  assert.equal(pages.length, 18 + data.schools.length * 2);
+  assert.equal(pages.length, 20 + data.schools.length * 2);
   const titles = new Set();
   const descriptions = new Set();
   for (const url of pages) {

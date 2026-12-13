@@ -53,7 +53,7 @@ assert.equal(runtime.schools.length, 24);
 const sitemap = await (await get("/sitemap.xml")).text();
 const urls = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
 const schools = JSON.parse(await fs.readFile(new URL("../skill/schools.json", import.meta.url), "utf8")).schools;
-const enUrls = ["/", ...schools.map((s) => `/schools/${s.id}/`), "/guides/art-movement-web-design/", "/guides/tasteux-redesign/", "/about/", "/privacy/", "/custom/"];
+const enUrls = ["/", ...schools.map((s) => `/schools/${s.id}/`), "/guides/art-movement-web-design/", "/guides/tasteux-redesign/", "/guides/saas-landing-redesign/", "/about/", "/privacy/", "/custom/"];
 assert.deepEqual([...urls].sort(), [...enUrls, "/guides/design-skills-compared/", ...enUrls.map((url) => `/zh${url}`)].map((url) => origin + url).sort());
 // 英文从 /en/ 搬到根目录（2026-12-09）：旧英文地址一跳直达新地址，查询参数不丢。
 for (const [oldPath, destination] of [["/en/", "/"], ["/en", "/"], ["/en/schools/bauhaus/?from=old", "/schools/bauhaus/?from=old"], ["/en/guides/design-skills-compared/", "/guides/design-skills-compared/"]]) {

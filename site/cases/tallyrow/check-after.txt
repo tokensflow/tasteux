@@ -1,0 +1,4 @@
+CHECK: PASS · bauhaus+pointillism · 0 failed, 0 warnings
+
+No problems found. Still look at every screenshot: texture, motifs and the overall feel need human eyes.
+

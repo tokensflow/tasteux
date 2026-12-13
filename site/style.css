@@ -943,6 +943,18 @@ html:not(.js) .quick-install .btn { display: none; }
 .case-shot figcaption { margin-top: 10px; font-size: 13px; color: var(--muted, var(--c-muted)); }
 .case-pair { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 @media (max-width: 640px) { .case-pair { grid-template-columns: minmax(0, 1fr); } .case-pair .case-shot:last-child { max-width: 60%; } }
+/* 示范案例：顶部“示范项目”声明、交付步骤、长段落默认折叠（details.fold，48px 高的摘要行） */
+.case-notice { margin-bottom: 8px; padding: 16px 20px; background: var(--surface); border: 1px solid var(--accent2); outline: 1px solid var(--accent2); outline-offset: 4px; }
+.article-body .case-steps { padding-left: 1.6em; }
+.fold { margin-top: 20px; border-top: 1px solid var(--accent2); border-bottom: 1px solid var(--accent2); }
+.fold summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; font-weight: 600; list-style: none; cursor: pointer; }
+.fold summary::-webkit-details-marker { display: none; }
+.fold summary::after { content: "展开 ↓"; flex: none; font-size: 13px; font-weight: 400; color: var(--muted); }
+.fold[open] summary::after { content: "收起 ↑"; }
+:root[lang="en"] .fold summary::after { content: "Show ↓"; }
+:root[lang="en"] .fold[open] summary::after { content: "Hide ↑"; }
+.fold[open] { padding-bottom: 20px; }
+.fold > :not(summary) + * { margin-top: 14px; }
 
 /* 滚动镜头（只在首页）：滚动驱动，只动 transform / opacity；到读字和操作工作台的位置镜头停稳。
    三段：① 首屏推向太阳（地平线以上的画面放大、原作被推近并上移、标题上移淡出）

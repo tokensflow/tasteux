@@ -4,7 +4,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { FEATURED_IDS, esc, originalMarkup, plateMarkup, structurePickerMarkup, surfacePickerMarkup, groupPickerMarkup } from "../site/catalog.mjs";
-import { schoolNotes, FONT_NOTES, guideBody, privacyBody, aboutBody, customBody, redesignBody, contactBody, termsBody, REDESIGN, INQUIRY, ISSUES, REPO, EMAIL } from "./editorial.mjs";
+import { schoolNotes, FONT_NOTES, guideBody, privacyBody, aboutBody, customBody, redesignBody, saasBody, SAAS, contactBody, termsBody, REDESIGN, INQUIRY, ISSUES, REPO, EMAIL } from "./editorial.mjs";
 import { imageMarkup } from "../site/images.mjs";
 import { buildAssets, versionPage } from "./assets.mjs";
 import { heroMarkup } from "../site/hero.mjs";
@@ -13,7 +13,7 @@ import { paletteVars, oklchToHex } from "../site/palette.mjs";
 import { fontsHref } from "../site/fonts.mjs";
 import { skillVersionsMarkup } from "../site/install.mjs";
 import { buildSkillPackages } from "./skill-packages.mjs";
-import { EN_PATHS, SAMPLE_EN, GRID_EN, HOME_EN, HOME_FAQ_EN, FONT_NOTES_EN, enSchoolNotes, enGuideBody, enAboutBody, enPrivacyBody, enCustomBody, enRedesignBody, enComparedBody, enContactBody, enTermsBody, enCreditsBody, COMPARED_PUBLISHED } from "./editorial-en.mjs";
+import { EN_PATHS, SAMPLE_EN, GRID_EN, HOME_EN, HOME_FAQ_EN, FONT_NOTES_EN, enSchoolNotes, enGuideBody, enAboutBody, enPrivacyBody, enCustomBody, enRedesignBody, enSaasBody, enComparedBody, enContactBody, enTermsBody, enCreditsBody, COMPARED_PUBLISHED } from "./editorial-en.mjs";
 import { localize } from "../skill/scripts/style.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -471,6 +471,20 @@ export async function buildSite(output) {
     { "@type": "Article", headline: enRedesignTitle, description: enRedesignDescription, inLanguage: "en", mainEntityOfPage: ORIGIN + EN_PATHS.redesign, datePublished: "2026-11-29", dateModified: "@@UPDATED@@", image: `${ORIGIN}/redesign/after-en-1440.webp`, author: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + "/" } },
     breadcrumbs(EN_PATHS.redesign, "Case study", true),
   ] }, "Case study", enRedesignBody()));
+  // SaaS 落地页示范（阅读页；示范项目，不是客户作品）：中英两页互为 hreflang，和改版实录、定制页互相内链。示范文件在 site/cases/tallyrow/（noindex，不进 sitemap）。
+  const saasTitle = "示范：用 Style Mix 改一个开源 SaaS 落地页";
+  const saasDescription = "示范项目，不是客户作品：拿 MIT 许可的开源 SaaS 落地页模板，按 $300 风格方案的步骤走一遍 Style Mix。为什么配包豪斯 × 点彩派、DESIGN.md 和提示词、改前改后的桌面与手机截图，以及每一步交付的文件。";
+  await fs.mkdir(path.join(output, SAAS), { recursive: true });
+  await publish(path.join(output, SAAS, "index.html"), page(template, { title: `${saasTitle}｜tasteux Style Mix`, description: saasDescription, updated: true, url: SAAS, alt: { zh: SAAS, en: EN_PATHS.saas }, article: true, reading: true, image: "pointillism", imageAlt: "点彩派风格的 AI 生成示意图", graph: [
+    { "@type": "Article", headline: saasTitle, description: saasDescription, inLanguage: "zh-CN", mainEntityOfPage: ORIGIN + SAAS, datePublished: "2026-12-13", dateModified: "@@UPDATED@@", image: `${ORIGIN}/redesign/saas-after-1440.webp`, author: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + "/" } },
+    breadcrumbs(SAAS, "SaaS 落地页示范"),
+  ] }, "SaaS 落地页示范", saasBody()));
+  const enSaasTitle = "Restyling an open-source SaaS landing page with Style Mix";
+  const enSaasDescription = "A demo project, not client work: an MIT-licensed SaaS landing page template taken through the Style Mix steps of a $300 style brief. Why Bauhaus × Pointillism, the DESIGN.md and prompts, before and after on desktop and phone, and every file delivered.";
+  await enPage(EN_PATHS.saas, page(template, { title: `${enSaasTitle} | tasteux`, description: enSaasDescription, updated: true, url: EN_PATHS.saas, en: true, alt: { zh: SAAS, en: EN_PATHS.saas }, article: true, reading: true, image: "pointillism", imageAlt: "AI-generated style study inspired by Pointillism", graph: [
+    { "@type": "Article", headline: enSaasTitle, description: enSaasDescription, inLanguage: "en", mainEntityOfPage: ORIGIN + EN_PATHS.saas, datePublished: "2026-12-13", dateModified: "@@UPDATED@@", image: `${ORIGIN}/redesign/saas-after-1440.webp`, author: { "@type": "Organization", "@id": `${ORIGIN}/#org`, name: "tasteux", url: ORIGIN + "/" } },
+    breadcrumbs(EN_PATHS.saas, "SaaS page demo", true),
+  ] }, "SaaS page demo", enSaasBody()));
   // 英文对比页（只有英文版：hreflang 只写 en 和 x-default，不进中文导航；viki 同意按草稿上线）。
   const comparedTitle = "Claude design skill comparison: Style Mix vs Impeccable vs Hallmark | tasteux";
   const comparedDescription = "Which design skill to install for Claude Code, Codex or Cursor: Style Mix vs Impeccable, Taste Skill, Hallmark and frontend-design \u2014 what each gives the agent, checks, cost and fit.";
@@ -508,7 +522,7 @@ export async function buildSite(output) {
     breadcrumbs(EN_PATHS.credits, "Image credits", true),
   ] }, "Image credits", enCreditsBody(enSchools, art, fontFamilies)));
   const ids = data.schools.map((s) => s.id);
-  const pages = [EN, HOME, ...ids.map(schoolPath), GUIDE, REDESIGN, ABOUT, PRIVACY, CUSTOM, CONTACT, TERMS, ...ids.map(EN_PATHS.school), EN_PATHS.guide, EN_PATHS.redesign, EN_PATHS.compared, EN_PATHS.about, EN_PATHS.privacy, EN_PATHS.custom, EN_PATHS.contact, EN_PATHS.terms, EN_PATHS.credits];
+  const pages = [EN, HOME, ...ids.map(schoolPath), GUIDE, REDESIGN, SAAS, ABOUT, PRIVACY, CUSTOM, CONTACT, TERMS, ...ids.map(EN_PATHS.school), EN_PATHS.guide, EN_PATHS.redesign, EN_PATHS.saas, EN_PATHS.compared, EN_PATHS.about, EN_PATHS.privacy, EN_PATHS.custom, EN_PATHS.contact, EN_PATHS.terms, EN_PATHS.credits];
   await fs.writeFile(path.join(output, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((url) => `  <url><loc>${ORIGIN}${url}</loc><lastmod>${dates[url].date}</lastmod></url>`).join("\n")}\n</urlset>\n`);
   await fs.writeFile(path.join(output, "llms.txt"), `# Style Mix by tasteux（流派混合）
 
@@ -522,6 +536,7 @@ ${data.schools.length} movements in the library, ${data.schools.filter(isStructu
 - [Style Mix in English](${ORIGIN}${EN}): interactive mixer for pairing movement structure and surface, 24-movement catalog, and agent skill setup
 - [Guide: How to turn art movements into web design systems and AI prompts](${ORIGIN}${EN_PATHS.guide})
 - [Case study: Redesigning tasteux.com with Style Mix](${ORIGIN}${EN_PATHS.redesign}): how we scrapped our first draft, studied 20 museum originals, built Constructivism × Ukiyo-e and later Art Deco × Surrealism, and audited every round with check.mjs
+- [Demo: Restyling an open-source SaaS landing page with Style Mix](${ORIGIN}${EN_PATHS.saas}): a demo project, not client work. An MIT-licensed landing page template restyled as Bauhaus × Pointillism, with the DESIGN.md, prompts, before and after screenshots and check reports from each step
 - [Which Claude design skill should you install?](${ORIGIN}${EN_PATHS.compared}): Style Mix vs Impeccable, Taste Skill, Hallmark and frontend-design \u2014 what each gives the agent, whether it checks the output, cost and fit
 ${data.schools.map((x) => `- [${x.en} web design](${ORIGIN}${EN_PATHS.school(x.id)}): ${enSchoolNotes[x.id]?.lede ?? localize(x, "en").essence} Hex palette, Google Fonts and an image prompt.`).join("\n")}
 - [About tasteux and Style Mix](${ORIGIN}${EN_PATHS.about}): who makes it, where the rules and public-domain originals come from, and how to reach us
@@ -541,6 +556,7 @@ ${data.schools.map((x) => `- [${x.en} web design](${ORIGIN}${EN_PATHS.school(x.i
 - [流派混合中文版](${ORIGIN}${HOME}): 中文工作台、24 个流派图鉴和 Agent 技能安装
 - [${GUIDE_TITLE}](${ORIGIN}${GUIDE})
 - [tasteux.com 改版实录](${ORIGIN}${REDESIGN}): 推翻最初的“极简 × 水墨”，先看二十件馆藏原作，落地“构成主义 × 浮世绘”与“装饰艺术 × 超现实主义”的全过程
+- [示范：用 Style Mix 改一个开源 SaaS 落地页](${ORIGIN}${SAAS}): 示范项目、不是客户作品；MIT 许可的落地页模板改成“包豪斯 × 点彩派”，附每一步的 DESIGN.md、提示词、改前改后截图和检查报告
 
 ## 关于与服务
 - [关于 tasteux 和流派混合](${ORIGIN}${ABOUT}): 维护者 tokensflow、流派规则与公有领域原作来历、GitHub Issues 联系方式
