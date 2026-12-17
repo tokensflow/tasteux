@@ -21,6 +21,8 @@ Use style-mix to style this landing page as Bauhaus × Fauvism
 
 Your agent returns an exhibition-style label card, a `DESIGN.md`, a coding prompt, and an image-generation prompt, in whichever language you ask in.
 
+For a step-by-step walkthrough, read the [guide to art movement web design](https://tasteux.com/guides/art-movement-web-design/). To see the whole process on a real page, read the [SaaS landing page demo](https://tasteux.com/guides/saas-landing-redesign/), which restyles an open-source template and links every file each step delivered.
+
 ## Repository layout
 
 - `skill/`: the agent skill (`SKILL.md`, `schools.json`, `references/mixing.md`, `scripts/mix.mjs`, `scripts/check.mjs`)
