@@ -311,6 +311,31 @@ test("structure and surface conflicts are settled, faint heavy bars move to --in
   assert.match(style.imagePrompt(m), /strict modular grid composition.*featuring juxtaposed dots of pure color, riverbank with parasols/);
 });
 
+test("tokensflow.ai findings: role colors in Suprematism, level text, CSP notes, IIIF size, logo targets, English subjects", async () => {
+  // 至上主义配深底的巴洛克：规则里不能再写死暖白底和黑方块；标题和正文不跟着色面倾斜
+  for (const lang of ["en", "zh"]) {
+    const doc = style.designDoc(style.resolve(["suprematism", "baroque"], lang), "a portfolio home page", lang);
+    assert.doesNotMatch(doc, /暖白|大黑方块|warm-white|warm white|black square/, lang);
+    assert.match(doc, lang === "en" ? /headings and body text stay horizontal/ : /标题和正文保持水平/);
+    assert.match(doc, lang === "en" ? /self-host them with @font-face/ : /下载 woff2 自托管/);
+    assert.match(doc, /full\/843,\/0\/default\.jpg/);
+    assert.match(doc, lang === "en" ? /the brand logo link in the header/ : /页头的品牌 logo 链接/);
+  }
+  // CSP：用 data: URI 遮罩的质感（名单要和 textures.css 一致）在 DESIGN.md 里提醒 img-src 加 data:，其他质感不提
+  const css = await fs.readFile(new URL("../skills/style-mix/references/textures.css", import.meta.url), "utf8");
+  const dataKinds = [...new Set([...css.matchAll(/data-texture="([a-z]+)"\][^{]*\{[^}]*url\("data:/g)].map((x) => x[1]))].sort();
+  assert.deepEqual(dataKinds, ["fresco", "grain", "paper"]);
+  for (const S of data.schools.filter((x) => x.structure).slice(0, 3)) for (const F of data.schools) {
+    const m = style.resolve([S.id, F.id], "en");
+    assert.equal(/add data: to it/.test(style.designDoc(m, "x", "en")), dataKinds.includes(m.kind), `${S.id}+${F.id} ${m.kind}`);
+  }
+  // 中文主题会被原样写进英文生图提示词：mix.mjs 提醒，但照常输出
+  const r = await exec(process.execPath, [script, "bauhaus", "fauvism", "--subject", "独立开发者的作品集首页", "--lang", "zh"]);
+  assert.match(r.stderr, /请用英文写主题/);
+  assert.match(r.stdout, /^---/);
+  assert.equal((await exec(process.execPath, [script, "bauhaus", "fauvism", "--subject", "a portfolio home page"])).stderr, "");
+});
+
 test("style.mjs is a pure module the site can import, and pick falls back to Chinese", async () => {
   const src = await fs.readFile(new URL("../skill/scripts/style.mjs", import.meta.url), "utf8");
   assert.doesNotMatch(src, /^import\b|\bnode:|\brequire\(|\bprocess\./m);

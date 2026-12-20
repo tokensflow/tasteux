@@ -223,16 +223,16 @@ export function createStyle(data) {
     zh: {
       roleWords: "规则里的颜色词只表示角色：黑线 = --line，黑字 = --ink，白格 = --bg，彩色格 = 强调色。",
       // 点按目标：手机上 24px（WCAG 2.5.8 的底线）点起来仍然容易误触，统一要求 32px；check.mjs 从这一行读门槛
-      target: "- 点按目标：手机上可点元素 ≥ 32×32px（按钮、导航、标签、图片出处链接、轮播圆点都算）；正文句子里的行内链接除外。",
+      target: "- 点按目标：手机上可点元素 ≥ 32×32px（按钮、导航、页头的品牌 logo 链接、标签、图片出处链接、轮播圆点都算）；只有两三个字的短链接（比如图注里的「出处」）用 padding 或 min-width 撑够 32px；正文句子里的行内链接除外。",
       // 字体加载：同一个字体族在不同地方用不同的 font-display 各加载一次，页面滚到一半标题会换字体
-      fontLoad: "整站只用一种 font-display（推荐 swap），每个字体族只请求一次：在每个页面的 <head> 里用同一条 Google Fonts 链接加载，并 preconnect fonts.gstatic.com；不要在某个区块或懒加载的模块里再请求一次",
+      fontLoad: "整站只用一种 font-display（推荐 swap），每个字体族只请求一次：在每个页面的 <head> 里用同一条 Google Fonts 链接加载，并 preconnect fonts.gstatic.com；不要在某个区块或懒加载的模块里再请求一次。站点的 CSP 不放行外链字体（比如 default-src 'self'）时，下载 woff2 自托管，用 @font-face 写在同一份样式表里，规矩照旧：一种 font-display，每个字体族、字重只请求一次",
       subject: "{主题：按场景写一个具体画面}",
       icons: "图标一律用内联 SVG（stroke 或 fill 用 currentColor），不用 Unicode 里 Emoji=Yes 的字符（比如 U+00A9, U+00AE, U+203C, U+2049, U+2122, U+2139, U+2194–U+2199, U+21A9, U+21AA, U+25B6, U+25C0, U+2600, U+26A0, U+2714, U+2716, U+2764, U+27A1, U+2B05–U+2B07 里的箭头、播放键、对勾、版权和商标符号）：它们在 iPhone 上会变成彩色 emoji 方块，加 U+FE0E 也不可靠。→ ← ↑ ↓ ✓ ★ 不是 Emoji=Yes，可以当文字用。",
     },
     en: {
       roleWords: "Color names in these layout rules denote semantic roles only: \"black\" lines = --line, \"black\" text = --ink, \"white\" cells = --bg, and \"color\" cells = the accent tokens.",
-      target: "- Tap targets: interactive controls on mobile ≥ 32×32px (buttons, nav links, tabs, artwork source links, and carousel dots); inline links within body paragraphs are exempt.",
-      fontLoad: "Use a single font-display strategy site-wide (swap recommended) and request each font family only once: load the same Google Fonts stylesheet in the <head> of every page with a preconnect to fonts.gstatic.com, and never re-request a family inside a section or lazy-loaded module",
+      target: "- Tap targets: interactive controls on mobile ≥ 32×32px (buttons, nav links, the brand logo link in the header, tabs, artwork source links, and carousel dots); pad short links such as a one-word \"Source\" in a caption with padding or min-width until they reach 32px; inline links within body paragraphs are exempt.",
+      fontLoad: "Use a single font-display strategy site-wide (swap recommended) and request each font family only once: load the same Google Fonts stylesheet in the <head> of every page with a preconnect to fonts.gstatic.com, and never re-request a family inside a section or lazy-loaded module. If the site's CSP blocks external fonts (for example default-src 'self'), download the woff2 files and self-host them with @font-face in the same stylesheet; the rules stay the same: one font-display, each family and weight requested once",
       subject: "{subject: one concrete scene for this use}",
       icons: "Icons are always inline SVG (stroke or fill in currentColor), never characters that are Emoji=Yes in Unicode (for example the arrows, play buttons, check marks, copyright and trademark signs in U+00A9, U+00AE, U+203C, U+2049, U+2122, U+2139, U+2194–U+2199, U+21A9, U+21AA, U+25B6, U+25C0, U+2600, U+26A0, U+2714, U+2716, U+2764, U+27A1, U+2B05–U+2B07): iPhone renders them as color emoji squares, and U+FE0E does not reliably prevent it. → ← ↑ ↓ ✓ ★ are not Emoji=Yes and may stay as text.",
     },
@@ -300,6 +300,12 @@ export function createStyle(data) {
       "- 整套写在 @media (prefers-reduced-motion: no-preference) 里，减少动态效果时页面静止。含运动或缩放子元素的区块加 overflow-x: clip（不用 hidden，否则 sticky 子元素失效）。",
     ];
   }
+  // 这几种质感在 references/textures.css 里用 data: URI 的 SVG 遮罩；CSP 的 img-src 不放行 data: 时浏览器静默挡掉，页面上什么都看不到（mix.test 核对这份名单和 textures.css 一致）
+  const DATA_MASK = ["paper", "fresco", "grain"];
+  const textureCsp = (m, en) => (DATA_MASK.includes(m.kind)
+    ? (en ? " This texture uses a data: URI SVG mask from references/textures.css; if the site sets a CSP img-src, add data: to it, or browsers drop the texture silently."
+      : "。这种质感用 references/textures.css 里 data: URI 的 SVG 遮罩；站点 CSP 写了 img-src 时要加上 data:，否则浏览器会静默挡掉，页面上什么都看不到")
+    : "");
   const texture = (m, en) => en
     ? (m.kind === "none" ? "None, completely flat" : `${m.F.texture.desc}, strength ${m.level}${m.capped ? ` (${m.F.name}'s ${m.F.texture.level}, capped at ${m.S.structure.textureCap} by ${m.S.name})` : ""}`)
     : (m.kind === "none" ? "无，纯平面" : `${m.F.texture.desc}，强度 ${m.level}${m.capped ? `（${m.F.name} ${m.F.texture.level} 被${m.S.name}上限 ${m.S.structure.textureCap} 截断）` : ""}`);
@@ -313,7 +319,7 @@ export function createStyle(data) {
       `Prefer public-domain ${m.F.name} originals for the hero visual; fall back to the image prompt below only when none fits the subject. Rules:`,
       "- Wrap each artwork in `<figure data-original>` with `<picture>` or `<img>`; include artist, title, date, collection, license, and a source link in `<figcaption>`.",
       "- Never crop out inscriptions or seals, and never apply filters, blend modes, opacity, texture, or overlaid text. Scaling the full work is fine; a handscroll may show a single section if noted as a detail in the caption.",
-      "- Download files into the project rather than hotlinking museum servers.",
+      "- Download files into the project rather than hotlinking museum servers. For Art Institute of Chicago images, request the IIIF URL at width 843 (`.../full/843,/0/default.jpg`); wider requests return a Cloudflare challenge page (HTML) instead of an image. After downloading, confirm with `file` that each one is really a JPEG.",
       "",
       ...works.map((w) => `- *${w.en ?? w.title}*, ${w.artist}, ${w.year}. ${w.source}, ${w.license}. Source: ${w.page}`),
       "",
@@ -323,7 +329,7 @@ export function createStyle(data) {
       `主视觉优先用${m.F.name}的公有领域原作，没有合适的才用下面的生图提示词。规则：`,
       "- 放在 `<figure data-original>` 里，图片用 `<picture>` 或 `<img>`，`<figcaption>` 写作者、标题、年代、收藏方和许可，并链接到出处页。",
       "- 不裁掉题款和印章，不加滤镜、混合模式或半透明，不铺质感，不在画面上压文字。可以整幅缩放，横卷可以只取一段，但要在图注里写明是局部。",
-      "- 下载后存进项目，不要直接热链博物馆的图片地址。",
+      "- 下载后存进项目，不要直接热链博物馆的图片地址。芝加哥艺术博物馆的图用 IIIF 地址、宽 843 取（`.../full/843,/0/default.jpg`），更宽会返回 Cloudflare 验证页（HTML）而不是图片；下载后用 `file` 确认拿到的是 JPEG。",
       "",
       ...works.map((w) => `- 《${w.title}》${w.en ? ` ${w.en}` : ""}，${w.artist}，${w.year}。${w.source}，${w.license}。出处：${w.page}`),
       "",
@@ -395,7 +401,7 @@ export function createStyle(data) {
         `Buttons: ${button(m, true)}`, "",
         "[Tension]", ...tension(m, true), "",
         "[Page types]", ...pageTypes(st, true), "",
-        `[Texture] ${texture(m, true)}${m.kind === "none" ? "" : "; background only, never over text"}`,
+        `[Texture] ${texture(m, true)}${m.kind === "none" ? "" : "; background only, never over text"}${textureCsp(m, true)}`,
         `[Motifs] ${m.motifs.join(", ")}. ${motifRule(m, true)}`,
         ...(F.frames?.length ? [`[UI frames] ${F.frames.join("; ")}`] : []),
         ...(F.works?.length ? [`[Hero visual] Prefer public-domain ${F.name} originals first (see "Originals" in DESIGN.md), credited with source and license; no filters, texture, or cropped inscriptions.`] : S.works?.length && !m.pure ? [`[Hero visual] ${F.name} has no public-domain originals, so generate the hero with the image prompt. Do not use ${S.name} originals instead: the surface movement owns the visuals.`] : []),
@@ -420,7 +426,7 @@ export function createStyle(data) {
       `按钮：${button(m, false)}`, "",
       "【张力】", ...tension(m, false), "",
       "【页面类型】", ...pageTypes(st), "",
-      `【质感】${texture(m)}${m.kind === "none" ? "" : "，只铺在背景上，不盖住文字"}`,
+      `【质感】${texture(m)}${m.kind === "none" ? "" : "，只铺在背景上，不盖住文字"}${textureCsp(m, false)}`,
       `【母题】${m.motifs.join("、")}。${motifRule(m)}`,
       ...(F.frames?.length ? [`【界面框式】${F.frames.join("；")}`] : []),
       ...(F.works?.length ? [`【主视觉】优先用${F.name}的公有领域原作（见 DESIGN.md「原作」），写明出处和许可，不加滤镜、不铺质感、不裁题款。`] : S.works?.length && !m.pure ? [`【主视觉】${F.name}没有公有领域原作，主视觉用生图提示词生成；不要拿${S.name}的原作代替，画面归表皮流派管。`] : []),
@@ -566,7 +572,7 @@ export function createStyle(data) {
       `- Buttons: ${button(m, true)}`, "",
       "## Tension", ...tension(m, true), "",
       "## Page types", ...pageTypes(st, true), "",
-      "## Texture", texture(m, true),
+      "## Texture", `${texture(m, true)}${textureCsp(m, true)}`,
       "Texture strength runs from 0 to 1, judged visually: 0.15 is barely perceptible, 0.3 noticeable, 0.5 prominent, 0.6 heavy. Keep the texture layer on the page background behind body copy—never inside cards, over text, or over original artworks.",
       ...(m.kind === "none" ? [] : [`Implementation: copy references/textures.css from this skill, put \`<div class="texture" data-texture="${m.kind}" aria-hidden="true"></div>\` in the page, and set \`--tex-level: ${m.level};\` on :root.`]), "",
       "## Motifs", m.motifs.join(", "), motifRule(m, true), "",
@@ -618,7 +624,7 @@ export function createStyle(data) {
       `- 按钮：${button(m, false)}`, "",
       "## 张力", ...tension(m, false), "",
       "## 页面类型", ...pageTypes(st), "",
-      "## 质感", texture(m),
+      "## 质感", `${texture(m)}${textureCsp(m, false)}`,
       "强度是质感的浓淡（0–1），按观感理解：0.15 几乎看不见，0.3 能看出，0.5 明显，0.6 很重。质感层铺在页面底色上、正文下层，不进卡片，不压文字，也不盖在原作上。",
       ...(m.kind === "none" ? [] : [`实现：复制本技能 references/textures.css，页面里放 \`<div class="texture" data-texture="${m.kind}" aria-hidden="true"></div>\`，在 :root 设 \`--tex-level: ${m.level};\`。`]), "",
       "## 母题", m.motifs.join("、"), motifRule(m), "",

@@ -23,6 +23,8 @@ if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.me
   const lang = value("--lang") ?? "en";
   if (!["en", "zh"].includes(lang)) fail("--lang accepts en (default) or zh");
   const subject = value("--subject");
+  // 生图提示词是英文；中文主题会原样拼进去（「独立开发者的作品集首页, Baroque oil painting…」），所以提醒改成英文，输出照常
+  if (subject && /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(subject)) process.stderr.write(lang === "en" ? "Warning: --subject goes into the English image prompt as is; write it in English.\n" : "提醒：--subject 会原样写进英文的生图提示词，请用英文写主题。\n");
   const names = args.filter((a, i) => !a.startsWith("--") && !["--subject", "--lang"].includes(args[i - 1]));
   if (!names.length) fail(lang === "en" ? "Usage: node scripts/mix.mjs <movement> [movement] [movement] [--subject \"image subject\"] [--lang en|zh] [--json]" : "用法：node scripts/mix.mjs <流派> [流派] [流派] [--subject \"生图主题\"] [--lang zh] [--json]");
   let m;

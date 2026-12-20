@@ -545,13 +545,13 @@
           "perspective",
           "symmetry"
         ],
-        "grid": "无网格：内容块漂浮在暖白底上，多数沿同一条陡斜的主对角线（和竖直方向成约 20–35°）排列",
+        "grid": "无网格：内容块漂浮在大片 --bg 底上，多数沿同一条陡斜的主对角线（和竖直方向成约 20–35°）排列",
         "composition": "floating geometric planes in a warm white void, most aligned along one steep diagonal, a few crossing at right angles, one large block against many thin bars, no horizon",
         "rules": [
-          "大面积暖白底就是空间，不分栏",
+          "大面积 --bg 底就是空间，不分栏",
           "多数色面沿同一条主对角线倾斜（和竖直方向成约 20–35°），少数与它垂直交叉，方块可以正放；不要每块各歪一个角度",
-          "一个大黑方块或红色矩形做视觉重心，周围配很多细长条，中等尺寸的块要少",
-          "文字跟着所在色面一起倾斜"
+          "一个大的 --ink 方块或强调色长方形做视觉重心，周围配很多细长条，中等尺寸的块要少",
+          "只有短标签（编号、一两个词的小字）跟着所在色面倾斜；标题和正文保持水平，要表现动势就让标题旁边的色面或细条倾斜"
         ],
         "radius": "0",
         "border": "无",
@@ -649,12 +649,12 @@
             "desc": "Fine grain of primed white canvas"
           },
           "structure": {
-            "grid": "Gridless composition: content blocks float on a warm-white ground, mostly aligned along one steep diagonal (about 20–35° from vertical)",
+            "grid": "Gridless composition: content blocks float on a wide --bg field, mostly aligned along one steep diagonal (about 20–35° from vertical)",
             "rules": [
-              "Treat the expansive warm-white field as space itself—no columns",
+              "Treat the expansive --bg field as space itself—no columns",
               "Align most color planes to one shared diagonal (about 20–35° from vertical), let a few cross at right angles, and allow squares to sit upright; never assign a different angle to every block",
-              "Anchor the composition with one large black square or red rectangle surrounded by slender bars; keep mid-sized blocks rare",
-              "Tilt text with the plane it occupies"
+              "Anchor the composition with one large --ink square or accent-colored rectangle surrounded by slender bars; keep mid-sized blocks rare",
+              "Only short labels (numbers, one- or two-word captions) tilt with their plane; headings and body text stay horizontal, and the planes or bars beside a heading carry the motion"
             ],
             "radius": "0",
             "border": "None",

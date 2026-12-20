@@ -120,6 +120,8 @@ test("browser check passes a page that follows DESIGN.md and fails each broken r
 
     // 互不依赖的夹具并发跑（每个 check.mjs 开自己的 Chrome），同一页面文件和同一份基线的按顺序放在一个任务里。
     // 跟滚动和计时有关的镜头、进场、原作漂移在下面单独串行跑，免得并发时 CPU 抢占让结果抖动
+    const help = await exec(process.execPath, [script, "--help"]);
+    assert.match(help.stdout, /^Usage: node scripts\/check\.mjs/);
     const tasks = [
       async () => { // baseline
         const ok = await check(dir, "good", good, "--design", design, "--save-baseline", path.join(dir, "baseline.json"));

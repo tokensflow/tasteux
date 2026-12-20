@@ -26,6 +26,7 @@ const WIDTHS = [
 const CHECKS = ["contrast", "radius", "shadow", "gradient", "glass", "palette", "fonts", "overflow", "targets", "structure", "images", "originals", "focus", "motion", "baseline", "buttons", "nav", "texture", "emoji", "scroll", "camera", "tension", "scope", "entrance"];
 
 // ---------- 参数 ----------
+const USAGE = () => t("Usage: node scripts/check.mjs <url or HTML file>... [--design DESIGN.md | --mix structure+surface] [--out dir] [--ignore selector] [--shot selector] [--save-baseline file | --baseline file] [--allow checks] [--min-target 32] [--lang en|zh] [--json]", "用法：node scripts/check.mjs <网址或 HTML 文件>... [--design DESIGN.md | --mix 主+副] [--out 目录] [--ignore 选择器] [--shot 选择器] [--save-baseline 文件 | --baseline 文件] [--allow 项目] [--min-target 32] [--lang zh] [--json]");
 function parseArgs(argv) {
   const opts = { allow: new Set(), ignore: [], shots: [], targets: [] };
   const take = (i) => {
@@ -34,7 +35,8 @@ function parseArgs(argv) {
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (a === "--json") opts.json = true;
+    if (a === "--help" || a === "-h") opts.help = true;
+    else if (a === "--json") opts.json = true;
     else if (a === "--design") opts.design = take(i++);
     else if (a === "--mix") opts.mix = take(i++);
     else if (a === "--out") opts.out = take(i++);
@@ -50,7 +52,8 @@ function parseArgs(argv) {
   }
   if (opts.lang && !["en", "zh"].includes(opts.lang)) throw new Error("--lang accepts en or zh");
   if (opts.lang) ZH = opts.lang === "zh";
-  if (!opts.targets.length) throw new Error(t("Usage: node scripts/check.mjs <url or HTML file>... [--design DESIGN.md | --mix structure+surface] [--out dir] [--ignore selector] [--shot selector] [--save-baseline file | --baseline file] [--allow checks] [--min-target 32] [--lang en|zh] [--json]", "用法：node scripts/check.mjs <网址或 HTML 文件>... [--design DESIGN.md | --mix 主+副] [--out 目录] [--ignore 选择器] [--shot 选择器] [--save-baseline 文件 | --baseline 文件] [--allow 项目] [--min-target 32] [--lang zh] [--json]"));
+  if (opts.help) { process.stdout.write(`${USAGE()}\n`); process.exit(0); }
+  if (!opts.targets.length) throw new Error(USAGE());
   for (const x of opts.allow) if (!CHECKS.includes(x)) throw new Error(t(`--allow accepts only: ${CHECKS.join(", ")}`, `--allow 只接受：${CHECKS.join(", ")}`));
   return opts;
 }
@@ -181,6 +184,11 @@ async function open(b, url, view, reduceMotion = false) {
   await loaded;
   // 等字体加载完，再等两帧让布局和首帧动画落定；不再固定等 600ms
   await b.evaluate(() => document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))));
+  // 打开就播放的进场动画放完再截图和量：只等跑在文档时间线上、有限次的动画（无限循环和跟滚动走的不等），最多 5 秒
+  await b.evaluate(() => {
+    const finite = document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline && Number.isFinite(a.effect?.getComputedTiming?.().endTime) && a.playState === "running");
+    return Promise.race([Promise.all(finite.map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 5000))]).then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  });
 }
 
 // 首屏原尺寸；整页切成最多 8 段、每段 2000px 高的缩小图，只用来查布局有没有断裂；区块按选择器原尺寸截
