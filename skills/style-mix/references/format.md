@@ -36,6 +36,7 @@ x-style-mix: "{主.id}+{副.id}"
   （按 accentSlots 继续列出 --accent2、--accent3）
 }
 用法：{副.colorUsage}
+只使用 accentSlots 个强调色；少于 3 个时按 `副.accentNames` 点名留下哪几个、裁掉的那个这次不用（比如构成主义 × 波普："--accent（红）、--accent2（黄）。波普的蓝（--accent3）这次不用"）
 
 ## 字体
 - 标题：font-family: "{display.family}", {zh}；字重 {display.weight}；transform 为 uppercase 时写"全大写"，为 none 时不写；字距 {tracking}
@@ -48,6 +49,7 @@ x-style-mix: "{主.id}+{副.id}"
 - 栅格：{grid}
 - 规则：{rules，逐条}
 - 规则后面加说明（跨流派时）：颜色词只表示角色；骨架要粗黑线而 --line 在 --bg 上不到 3:1 时，粗线改用 --ink（mixing.md 第 5 条）；骨架和表皮禁忌冲突时写出裁决（mixing.md 第 4 条）
+- 窄屏（390px 左右的手机）：{structure.narrow}。旋转和叠压不能让内容超出屏幕
 - 圆角：{radius}；边框：{border}；阴影：{shadow}；密度：{density}
 - 按钮：{structure.button}
 

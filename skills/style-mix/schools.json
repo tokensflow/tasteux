@@ -144,7 +144,8 @@
           "breathe": "碎面密集的地方和整块素面交替",
           "exception": "每屏只有一个对象被拆成多视角，其余保持完整",
           "imperfect": "碎面的角度各不相同"
-        }
+        },
+        "narrow": "单栏，碎面上下叠压：每块只切一两个斜角，互压不超过 24px；残影标题错位不超过 4px；素描辅助线留一两条"
       },
       "frames": [],
       "works": [
@@ -227,7 +228,8 @@
               "breathe": "densely faceted areas alternate with whole plain planes",
               "exception": "only one subject per screen is split into views; everything else stays whole",
               "imperfect": "facet angles vary"
-            }
+            },
+            "narrow": "Single column with facets stacked top to bottom: cut one or two slanted corners per block, overlap at most 24px; offset the ghost headline by 4px at most; keep one or two construction lines"
           },
           "works": [
             {
@@ -249,10 +251,20 @@
               "license": "Public domain"
             }
           ],
-          "tension": "facets of one object alternate light and dark"
+          "tension": "facets of one object alternate light and dark",
+          "accentNames": [
+            "dark umber",
+            "olive",
+            "ochre"
+          ]
         }
       },
-      "tension": "同一物体的碎面深浅交错"
+      "tension": "同一物体的碎面深浅交错",
+      "accentNames": [
+        "深棕",
+        "橄榄",
+        "赭"
+      ]
     },
     {
       "id": "futurism",
@@ -376,7 +388,8 @@
           "breathe": "冲刺的密区之后接一段静止的留白",
           "exception": "只有主角带重复轮廓",
           "imperfect": "重复轮廓的间距由密到疏"
-        }
+        },
+        "narrow": "单栏，平行四边形只斜切每块的上下边，倾角和宽屏一样；标题残影最多 2 层；力线从同一个角射出，不穿过正文"
       },
       "frames": [],
       "works": [
@@ -449,7 +462,8 @@
               "breathe": "a dense dash is followed by a still, open stretch",
               "exception": "only the lead element carries repeated contours",
               "imperfect": "the spacing between repeated contours opens up from tight to loose"
-            }
+            },
+            "narrow": "Single column; slant only the top and bottom edges of each parallelogram, at the same angle as on wide screens; at most 2 ghost layers on the headline; lines of force radiate from one corner and never cross body text"
           },
           "works": [
             {
@@ -465,10 +479,20 @@
               "license": "Public domain"
             }
           ],
-          "tension": "repeated contours in one color print the motion"
+          "tension": "repeated contours in one color print the motion",
+          "accentNames": [
+            "orange",
+            "steel blue",
+            "electric yellow"
+          ]
         }
       },
-      "tension": "同色轮廓重复叠印出动势"
+      "tension": "同色轮廓重复叠印出动势",
+      "accentNames": [
+        "橙",
+        "钢蓝",
+        "电黄"
+      ]
     },
     {
       "id": "suprematism",
@@ -593,7 +617,8 @@
           "breathe": "形状聚成一团，四周是大片空白",
           "exception": "一个形状横放或竖放，顶住其余的倾斜（马列维奇画里那根横放的黑条）",
           "imperfect": "细条的长短、粗细和间距各不相同"
-        }
+        },
+        "narrow": "主对角线保留，改得更陡（和竖直方向成 10–20°），色面缩成窄条沿它排；重心方块不超过屏宽一半；文字单栏水平排"
       },
       "frames": [],
       "works": [
@@ -676,7 +701,8 @@
               "breathe": "the shapes gather into one cluster with wide empty space around it",
               "exception": "one shape lies level or upright against the lean of the rest (like the horizontal black bar in Malevich)",
               "imperfect": "thin bars vary in length, width and spacing"
-            }
+            },
+            "narrow": "Keep the main diagonal but steepen it (10–20° from vertical) and shrink the planes into slim bars along it; the anchor square stays within half the screen width; text runs in one horizontal column"
           },
           "works": [
             {
@@ -698,10 +724,20 @@
               "license": "Public domain"
             }
           ],
-          "tension": "a few pure color blocks float on warm white, the heaviest color fixing the center of gravity"
+          "tension": "a few pure color blocks float on warm white, the heaviest color fixing the center of gravity",
+          "accentNames": [
+            "red",
+            "black",
+            "blue"
+          ]
         }
       },
-      "tension": "少数纯色块悬浮在暖白里，最重的一块颜色定住重心"
+      "tension": "少数纯色块悬浮在暖白里，最重的一块颜色定住重心",
+      "accentNames": [
+        "红",
+        "黑",
+        "蓝"
+      ]
     },
     {
       "id": "constructivism",
@@ -778,7 +814,7 @@
         "grid": "倾斜 -8° 到 -15° 的对角网格，主轴从左下冲向右上",
         "composition": "dynamic diagonal composition, tilted axis, strong forward momentum",
         "rules": [
-          "大标题全大写窄体，沿对角线倾斜放置",
+          "大标题全大写窄体，沿对角线倾斜放置；中文标题最多转 6°，-8° 到 -15° 的斜度交给斜向色带和粗线",
           "一条贯穿页面的斜向色带",
           "用箭头和粗线把视线引向 CTA",
           "图片做成裁切的蒙太奇块"
@@ -823,7 +859,8 @@
           "breathe": "大色面和小字条大小悬殊，交替出现",
           "exception": "一块竖直或水平的块顶住斜线（《普朗 99》的竖向主轴）",
           "imperfect": "蒙太奇图块的大小和角度各不相同"
-        }
+        },
+        "narrow": "单栏；斜度交给一条贯穿的色带和粗线，标题最多转 6°；蒙太奇块改成整宽，上下错开叠压一点；箭头仍指向 CTA"
       },
       "frames": [],
       "works": [
@@ -880,7 +917,7 @@
           "structure": {
             "grid": "Diagonal grid tilted -8° to -15°, driving from lower left to upper right",
             "rules": [
-              "Set the headline in condensed all-caps, tilted along the diagonal",
+              "Set the headline in condensed all-caps, tilted along the diagonal; Chinese headlines tilt at most 6°, leaving the full -8° to -15° angle to the diagonal band and heavy rules",
               "Run a single diagonal band of color across the page",
               "Use arrows and heavy rules to direct the eye toward the CTA",
               "Crop imagery into sharp photomontage blocks"
@@ -905,7 +942,8 @@
               "breathe": "large color planes and small type strips alternate, very unequal in size",
               "exception": "one upright or level block holds against the diagonal (the vertical spine of Proun 99)",
               "imperfect": "montage pieces vary in size and angle"
-            }
+            },
+            "narrow": "Single column; one full-bleed band and the heavy rules carry the diagonal, and the headline tilts at most 6°; montage blocks go full width, stacked with a slight offset and overlap; arrows still point to the CTA"
           },
           "works": [
             {
@@ -927,10 +965,20 @@
               "license": "Public domain"
             }
           ],
-          "tension": "one red form drives into wide black, white and neutral areas"
+          "tension": "one red form drives into wide black, white and neutral areas",
+          "accentNames": [
+            "red",
+            "black",
+            "kraft tan"
+          ]
         }
       },
-      "tension": "一块红色刺进大片黑白和中性色"
+      "tension": "一块红色刺进大片黑白和中性色",
+      "accentNames": [
+        "红",
+        "黑",
+        "牛皮纸色"
+      ]
     },
     {
       "id": "dada",
@@ -1055,7 +1103,8 @@
           "breathe": "拼贴的密处和一块大字或空白交替",
           "exception": "一块端正不歪的大块做锚（《Merz 50》中间的深色长方块）",
           "imperfect": "本身就不规整：碎片的角度、字体和边缘各不相同"
-        }
+        },
+        "narrow": "单栏堆叠，剪报块旋转收到 ±3° 以内，叠压不超过 16px，不压住可点元素；勒索信标题保留，每行至少两个词；竖排或倒置的小字改成横排"
       },
       "frames": [],
       "works": [
@@ -1128,7 +1177,8 @@
               "breathe": "dense collage alternates with one big word or an empty patch",
               "exception": "one large upright block anchors the rest (the dark central block in Merz 50)",
               "imperfect": "irregular by nature: scraps differ in angle, typeface and edge"
-            }
+            },
+            "narrow": "Stack clippings in one column, rotation within ±3°, overlap at most 16px and never over controls; keep the ransom-note headline with at least two words per line; set vertical or upside-down captions horizontally"
           },
           "works": [
             {
@@ -1144,10 +1194,20 @@
               "license": "Public domain"
             }
           ],
-          "tension": "black-and-white newsprint collides with one or two flat colors"
+          "tension": "black-and-white newsprint collides with one or two flat colors",
+          "accentNames": [
+            "red",
+            "yellow",
+            "faded blue"
+          ]
         }
       },
-      "tension": "剪报的黑白印刷和一两块纯色互相撞"
+      "tension": "剪报的黑白印刷和一两块纯色互相撞",
+      "accentNames": [
+        "红",
+        "黄",
+        "褪色蓝"
+      ]
     },
     {
       "id": "de-stijl",
@@ -1232,7 +1292,7 @@
         "rules": [
           "整个页面被粗黑线切成大小不一的矩形格",
           "只有水平和垂直方向，禁止斜线和曲线",
-          "彩色格子约占一成，不超过两成；其余是白格和浅灰格",
+          "彩色格子约占一成，不超过两成；其余是白格和 --surface 格",
           "黑线不一定画到边，可以停在格子中间，也可以两条平行成对出现",
           "文字放在白格里，靠格子大小表达层级"
         ],
@@ -1276,7 +1336,8 @@
           "breathe": "大白格和小彩格交替",
           "exception": "一根黑线不画到头",
           "imperfect": "格子大小各不相同，不做等分网格"
-        }
+        },
+        "narrow": "改成 6 栏细网格，格子跨 2、3、4 或 6 栏往下堆叠，仍然大小不一；粗线减到 4–6px，保留一两条停在中途的短线；彩色格比例不变，文字只在白格"
       },
       "frames": [],
       "works": [
@@ -1337,7 +1398,7 @@
             "rules": [
               "Divide the page into unequal rectangles using heavy black grid lines",
               "Horizontals and verticals only—no diagonals, no curves",
-              "Colored cells cover roughly 10% of the page, never more than 20%; the rest remains white and light gray",
+              "Colored cells cover roughly 10% of the page, never more than 20%; the rest are white cells and --surface cells",
               "Grid lines need not reach the edge: they may terminate mid-cell or run in parallel pairs",
               "Place body text inside white cells and let cell proportions establish hierarchy"
             ],
@@ -1361,7 +1422,8 @@
               "breathe": "large white cells alternate with small colored ones",
               "exception": "one black line stops before it reaches the edge or another line",
               "imperfect": "cell sizes vary; never an evenly divided grid"
-            }
+            },
+            "narrow": "Switch to a fine 6-column grid and stack cells spanning 2, 3, 4 or 6 columns, still unequal; thin the heavy lines to 4–6px and keep one or two lines that stop mid-cell; the colored-cell share stays the same, text stays in white cells"
           },
           "works": [
             {
@@ -1383,10 +1445,20 @@
               "license": "Public domain"
             }
           ],
-          "tension": "a small block of primary color holds up a large white field"
+          "tension": "a small block of primary color holds up a large white field",
+          "accentNames": [
+            "red",
+            "yellow",
+            "blue"
+          ]
         }
       },
-      "tension": "一小块原色顶住大片白"
+      "tension": "一小块原色顶住大片白",
+      "accentNames": [
+        "红",
+        "黄",
+        "蓝"
+      ]
     },
     {
       "id": "bauhaus",
@@ -1507,7 +1579,8 @@
           "breathe": "小形状聚成密团，大形四周留空",
           "exception": "每屏只有一个几何形不对齐栏线",
           "imperfect": "界面保持对齐；只有插图里的线条可以长短不一"
-        }
+        },
+        "narrow": "12 栏收成 4 栏；竖放的标题转回水平；圆、方、三角缩小成区块标记；粗黑条保留，至少 4px"
       },
       "frames": [],
       "works": [
@@ -1579,7 +1652,8 @@
               "breathe": "small shapes gather into a dense cluster while the large form gets open space",
               "exception": "one geometric shape per screen breaks off the column lines",
               "imperfect": "the interface stays aligned; only lines in illustrations may vary in length"
-            }
+            },
+            "narrow": "Collapse 12 columns to 4; rotate vertical headlines back to horizontal; shrink circle, square and triangle into section markers; keep the heavy bars at 4px or more"
           },
           "works": [
             {
@@ -1595,10 +1669,20 @@
               "license": "Public domain"
             }
           ],
-          "tension": "primaries at very unequal sizes: one large plane against a few small dots"
+          "tension": "primaries at very unequal sizes: one large plane against a few small dots",
+          "accentNames": [
+            "red",
+            "yellow",
+            "blue"
+          ]
         }
       },
-      "tension": "三原色面积悬殊：一个大色面配几个小色点"
+      "tension": "三原色面积悬殊：一个大色面配几个小色点",
+      "accentNames": [
+        "红",
+        "黄",
+        "蓝"
+      ]
     },
     {
       "id": "art-deco",
@@ -1721,7 +1805,8 @@
           "breathe": "中轴和顶部密，两翼疏",
           "exception": "主角里的一处姿态或方向不对称（巴比耶《科莫湖》的两个人一个侧身、一个回头）",
           "imperfect": "放射线长短、粗细交替，越靠中轴越密"
-        }
+        },
+        "narrow": "中轴对称不变，单栏居中；两侧镜像的元素去掉，或收到中轴上下排；阶梯标题减到两级；放射纹和扇形纹不超过屏宽"
       },
       "frames": [
         "图片外一圈细线框，下方居中两行图注：大写标题加小号副标题（巴比耶的时装版画）"
@@ -1797,7 +1882,8 @@
               "breathe": "dense on the axis and at the top, sparse on the wings",
               "exception": "one asymmetry of pose or direction inside the subject (in Barbier's Lake Como one figure turns sideways, the other looks back)",
               "imperfect": "sunburst rays alternate long and short, thick and thin, denser near the axis"
-            }
+            },
+            "narrow": "Keep the central axis in a single centered column; drop the mirrored side elements or move them above and below on the axis; cut the stepped headline to two tiers; sunbursts and fans stay within the screen width"
           },
           "works": [
             {
@@ -1813,10 +1899,20 @@
               "license": "Public domain"
             }
           ],
-          "tension": "fine gold lines against a plain dark ground"
+          "tension": "fine gold lines against a plain dark ground",
+          "accentNames": [
+            "gold",
+            "emerald",
+            "pale gold"
+          ]
         }
       },
-      "tension": "金色细线压在素净的深色底上"
+      "tension": "金色细线压在素净的深色底上",
+      "accentNames": [
+        "金",
+        "翡翠绿",
+        "浅金"
+      ]
     },
     {
       "id": "minimalism",
@@ -1935,7 +2031,8 @@
           "breathe": "极少的内容配整块空白",
           "exception": "只有那一个元素偏离，其余对齐",
           "imperfect": "无，全部保持整齐"
-        }
+        },
+        "narrow": "已经是单栏：左右留白至少 24px，一屏一个焦点、字号三级不变"
       },
       "frames": [],
       "works": [],
@@ -1986,13 +2083,24 @@
               "breathe": "very little content against whole blocks of empty space",
               "exception": "only that one element is offset; everything else aligns",
               "imperfect": "none; everything stays exact"
-            }
+            },
+            "narrow": "Already one column: keep at least 24px side margins, one focal point per screen and three type sizes"
           },
           "works": [],
-          "tension": "the single accent appears once"
+          "tension": "the single accent appears once",
+          "accentNames": [
+            "ink black",
+            "graphite",
+            "rust red"
+          ]
         }
       },
-      "tension": "一个强调色只出现一次"
+      "tension": "一个强调色只出现一次",
+      "accentNames": [
+        "墨黑",
+        "石墨灰",
+        "锈红"
+      ]
     },
     {
       "id": "memphis",
@@ -2113,7 +2221,8 @@
           "breathe": "挤在一起的色块密区和单色留白交替",
           "exception": "一块端正不歪的色块做锚",
           "imperfect": "本身就不规整：图案和角度各不相同"
-        }
+        },
+        "narrow": "单栏，卡片旋转收到 ±2°，硬投影缩到 4px；背景碎片减半，不压正文和可点元素"
       },
       "frames": [],
       "works": [],
@@ -2163,13 +2272,24 @@
               "breathe": "packed clusters of color alternate with single-color open areas",
               "exception": "one upright, untilted block anchors the rest",
               "imperfect": "irregular by nature: patterns and angles all differ"
-            }
+            },
+            "narrow": "Single column; card rotation within ±2°, hard shadows down to 4px; halve the background confetti and keep it off body text and controls"
           },
           "works": [],
-          "tension": "clashing color blocks against black-and-white patterns (no public-domain originals)"
+          "tension": "clashing color blocks against black-and-white patterns (no public-domain originals)",
+          "accentNames": [
+            "pink",
+            "cyan",
+            "yellow"
+          ]
         }
       },
-      "tension": "撞色块配黑白图案（没有公有领域原作）"
+      "tension": "撞色块配黑白图案（没有公有领域原作）",
+      "accentNames": [
+        "粉",
+        "青",
+        "黄"
+      ]
     },
     {
       "id": "dunhuang",
@@ -2298,7 +2418,8 @@
           "breathe": "横带之间留窄缝，主体周围留宽",
           "exception": "一处竖向的主体打破横带",
           "imperfect": "重复的人物姿态各不相同"
-        }
+        },
+        "narrow": "横带保留，带里的重复项改成一行两个换行排，不横向滚动；中心主体的圆形背光改成横向椭圆，宽不超过屏宽 80%，两侧的次要内容移到主体下方；底部装饰带缩成一行小图标"
       },
       "frames": [
         "圆形背光框住中心主体",
@@ -2389,7 +2510,8 @@
               "breathe": "narrow gaps between bands, wide space around the central figure",
               "exception": "one upright central figure breaks through the bands",
               "imperfect": "repeated figures differ slightly in pose"
-            }
+            },
+            "narrow": "Keep the registers; wrap repeated items two per row, never side-scroll; turn the round halo into a horizontal ellipse no wider than 80% of the screen and move the flanking content below the central figure; shrink the bottom frieze to one row of small icons"
           },
           "works": [
             {
@@ -2411,10 +2533,20 @@
               "license": "Public domain"
             }
           ],
-          "tension": "earth red and mineral blue alternate on a weathered wall"
+          "tension": "earth red and mineral blue alternate on a weathered wall",
+          "accentNames": [
+            "earth red",
+            "azurite",
+            "malachite"
+          ]
         }
       },
-      "tension": "土红和石青在斑驳的墙面上交替"
+      "tension": "土红和石青在斑驳的墙面上交替",
+      "accentNames": [
+        "土红",
+        "石青",
+        "石绿"
+      ]
     },
     {
       "id": "blue-green",
@@ -2562,10 +2694,20 @@
               "license": "CC0"
             }
           ],
-          "tension": "mineral blue-green peaks against wide open ground and sky"
+          "tension": "mineral blue-green peaks against wide open ground and sky",
+          "accentNames": [
+            "azurite",
+            "malachite",
+            "ochre"
+          ]
         }
       },
-      "tension": "石青石绿的山峰和大片空旷的地面、天空对照"
+      "tension": "石青石绿的山峰和大片空旷的地面、天空对照",
+      "accentNames": [
+        "石青",
+        "石绿",
+        "赭石"
+      ]
     },
     {
       "id": "ink",
@@ -2716,10 +2858,20 @@
               "license": "CC0"
             }
           ],
-          "tension": "blank space as shape: a dark-ink mass (the central peak in Early Spring) alternating with wide pale ink and emptiness"
+          "tension": "blank space as shape: a dark-ink mass (the central peak in Early Spring) alternating with wide pale ink and emptiness",
+          "accentNames": [
+            "vermilion",
+            "azurite",
+            "pale ochre"
+          ]
         }
       },
-      "tension": "计白当黑：浓墨的主体（《早春图》中央的主峰）和大片淡墨、空白交替"
+      "tension": "计白当黑：浓墨的主体（《早春图》中央的主峰）和大片淡墨、空白交替",
+      "accentNames": [
+        "朱红",
+        "石青",
+        "淡赭"
+      ]
     },
     {
       "id": "gongbi",
@@ -2867,10 +3019,20 @@
               "license": "Public domain"
             }
           ],
-          "tension": "a branch or a flock reaching into a wide empty ground (the cranes against the sky in Auspicious Cranes)"
+          "tension": "a branch or a flock reaching into a wide empty ground (the cranes against the sky in Auspicious Cranes)",
+          "accentNames": [
+            "rouge red",
+            "indigo",
+            "gamboge"
+          ]
         }
       },
-      "tension": "一枝花或一群鸟伸进大片空底（《瑞鹤图》的群鹤对着天空）"
+      "tension": "一枝花或一群鸟伸进大片空底（《瑞鹤图》的群鹤对着天空）",
+      "accentNames": [
+        "胭脂红",
+        "花青",
+        "藤黄"
+      ]
     },
     {
       "id": "ukiyo-e",
@@ -3020,10 +3182,20 @@
               "license": "CC0"
             }
           ],
-          "tension": "a wave crest about to fall, and a huge foreground against a tiny distance (the wave and Mount Fuji in Under the Wave off Kanagawa)"
+          "tension": "a wave crest about to fall, and a huge foreground against a tiny distance (the wave and Mount Fuji in Under the Wave off Kanagawa)",
+          "accentNames": [
+            "Prussian blue",
+            "vermilion",
+            "ochre"
+          ]
         }
       },
-      "tension": "将落未落的浪头，巨大的近景对极小的远景（《神奈川冲浪里》的浪和富士山）"
+      "tension": "将落未落的浪头，巨大的近景对极小的远景（《神奈川冲浪里》的浪和富士山）",
+      "accentNames": [
+        "普鲁士蓝",
+        "朱红",
+        "赭黄"
+      ]
     },
     {
       "id": "baroque",
@@ -3163,10 +3335,20 @@
               "license": "CC0"
             }
           ],
-          "tension": "light picks the subject out of deep darkness; struggling bodies run along a diagonal (Rubens' Samson Captured)"
+          "tension": "light picks the subject out of deep darkness; struggling bodies run along a diagonal (Rubens' Samson Captured)",
+          "accentNames": [
+            "crimson",
+            "gold",
+            "warm ochre"
+          ]
         }
       },
-      "tension": "一束光从深黑里照出主体；扭动的身体沿斜线（鲁本斯《参孙被擒》）"
+      "tension": "一束光从深黑里照出主体；扭动的身体沿斜线（鲁本斯《参孙被擒》）",
+      "accentNames": [
+        "深红",
+        "金",
+        "暖赭"
+      ]
     },
     {
       "id": "rococo",
@@ -3311,10 +3493,20 @@
               "license": "CC0"
             }
           ],
-          "tension": "small gestures and glances between figures, soft curves"
+          "tension": "small gestures and glances between figures, soft curves",
+          "accentNames": [
+            "deep rose",
+            "powder blue",
+            "blush"
+          ]
         }
       },
-      "tension": "人物之间的小手势和眼神，柔和的曲线"
+      "tension": "人物之间的小手势和眼神，柔和的曲线",
+      "accentNames": [
+        "深玫瑰",
+        "粉蓝",
+        "淡粉"
+      ]
     },
     {
       "id": "impressionism",
@@ -3456,10 +3648,20 @@
               "license": "CC0"
             }
           ],
-          "tension": "broken strokes setting lit color against shadow color"
+          "tension": "broken strokes setting lit color against shadow color",
+          "accentNames": [
+            "cobalt",
+            "sage green",
+            "peach"
+          ]
         }
       },
-      "tension": "碎笔触里亮部和阴影的色彩对照"
+      "tension": "碎笔触里亮部和阴影的色彩对照",
+      "accentNames": [
+        "钴蓝",
+        "鼠尾草绿",
+        "桃色"
+      ]
     },
     {
       "id": "pointillism",
@@ -3605,10 +3807,20 @@
               "license": "CC0"
             }
           ],
-          "tension": "a few small diagonals cutting into horizontal and vertical calm"
+          "tension": "a few small diagonals cutting into horizontal and vertical calm",
+          "accentNames": [
+            "ultramarine",
+            "green",
+            "orange"
+          ]
         }
       },
-      "tension": "水平和竖直的安静里插进几条小斜线"
+      "tension": "水平和竖直的安静里插进几条小斜线",
+      "accentNames": [
+        "群青",
+        "绿",
+        "橙"
+      ]
     },
     {
       "id": "art-nouveau",
@@ -3741,10 +3953,20 @@
               "license": "CC0"
             }
           ],
-          "tension": "whiplash curves of hair around a head in a circular frame (Mucha's Zodiac)"
+          "tension": "whiplash curves of hair around a head in a circular frame (Mucha's Zodiac)",
+          "accentNames": [
+            "sage green",
+            "antique gold",
+            "dusty rose"
+          ]
         }
       },
-      "tension": "鞭线般的长发曲线绕着圆框里的头像（穆夏《黄道十二宫》）"
+      "tension": "鞭线般的长发曲线绕着圆框里的头像（穆夏《黄道十二宫》）",
+      "accentNames": [
+        "鼠尾草绿",
+        "暗金",
+        "玫瑰色"
+      ]
     },
     {
       "id": "fauvism",
@@ -3886,10 +4108,20 @@
               "license": "Public domain"
             }
           ],
-          "tension": "contrasting colors set side by side with little transition"
+          "tension": "contrasting colors set side by side with little transition",
+          "accentNames": [
+            "vermilion",
+            "emerald",
+            "hot pink"
+          ]
         }
       },
-      "tension": "对比色直接相邻，少有过渡"
+      "tension": "对比色直接相邻，少有过渡",
+      "accentNames": [
+        "朱红",
+        "翠绿",
+        "艳粉"
+      ]
     },
     {
       "id": "expressionism",
@@ -4030,10 +4262,20 @@
               "license": "Public domain"
             }
           ],
-          "tension": "dissonant color and tilted, compressed space"
+          "tension": "dissonant color and tilted, compressed space",
+          "accentNames": [
+            "blood red",
+            "violet",
+            "amber"
+          ]
         }
       },
-      "tension": "不调和的颜色，倾斜、挤压的空间"
+      "tension": "不调和的颜色，倾斜、挤压的空间",
+      "accentNames": [
+        "血红",
+        "紫",
+        "橙黄"
+      ]
     },
     {
       "id": "surrealism",
@@ -4124,10 +4366,20 @@
             "desc": "Vertical sky gradient fading from top to bottom"
           },
           "works": [],
-          "tension": "a long shadow with no visible object casting it, mismatched light, empty space around it (de Chirico, still in copyright, research only)"
+          "tension": "a long shadow with no visible object casting it, mismatched light, empty space around it (de Chirico, still in copyright, research only)",
+          "accentNames": [
+            "deep blue",
+            "amber",
+            "clay"
+          ]
         }
       },
-      "tension": "投下长影子却看不见投影的物体，光源对不上，四周空旷（基里科，仍在版权期，只作研究）"
+      "tension": "投下长影子却看不见投影的物体，光源对不上，四周空旷（基里科，仍在版权期，只作研究）",
+      "accentNames": [
+        "深蓝",
+        "琥珀",
+        "陶土"
+      ]
     },
     {
       "id": "pop",
@@ -4217,10 +4469,20 @@
             "desc": "Ben-Day halftone dots, each dot crisp and visible"
           },
           "works": [],
-          "tension": "one saturated color pressed into Ben-Day dots and heavy black outlines (no public-domain originals)"
+          "tension": "one saturated color pressed into Ben-Day dots and heavy black outlines (no public-domain originals)",
+          "accentNames": [
+            "red",
+            "yellow",
+            "cyan-blue"
+          ]
         }
       },
-      "tension": "网点和粗黑线里压进一块高饱和色（没有公有领域原作）"
+      "tension": "网点和粗黑线里压进一块高饱和色（没有公有领域原作）",
+      "accentNames": [
+        "红",
+        "黄",
+        "蓝"
+      ]
     }
   ],
   "groups": {

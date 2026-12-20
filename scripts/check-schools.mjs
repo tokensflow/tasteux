@@ -13,11 +13,12 @@ const lum = (s) => {
   return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
 };
 const cr = (x, y) => { const [a, b] = [lum(x), lum(y)].sort((p, q) => q - p); return (a + 0.05) / (b + 0.05); };
-const req = ["id", "name", "en", "aliases", "era", "group", "roles", "essence", "intro", "palette", "colorWords", "colorUsage", "texture", "motifs", "motifsEn", "medium", "dont", "negative"];
-const sreq = ["dont", "negative", "grid", "composition", "rules", "radius", "border", "shadow", "density", "accentSlots", "textureCap", "type", "motion", "button", "reading"];
+const req = ["id", "name", "en", "aliases", "era", "group", "roles", "essence", "intro", "palette", "colorWords", "colorUsage", "texture", "motifs", "motifsEn", "medium", "dont", "negative", "accentNames"];
+const sreq = ["dont", "negative", "grid", "composition", "rules", "radius", "border", "shadow", "density", "accentSlots", "textureCap", "type", "motion", "button", "reading", "narrow"];
 let fail = 0;
 for (const s of data.schools) {
   for (const k of req) if (s[k] == null) { console.log(`${s.id}: missing ${k}`); fail++; }
+  if (s.accentNames?.length !== 3) { console.log(`${s.id}: accentNames names --accent, --accent2 and --accent3`); fail++; }
   if (!data.textureKinds[s.texture.kind]) { console.log(`${s.id}: bad texture ${s.texture.kind}`); fail++; }
   if (s.roles.includes("structure")) for (const k of sreq) if (s.structure?.[k] == null) { console.log(`${s.id}: missing structure.${k}`); fail++; }
   // 滚动镜头：每个骨架都要定 glide / pullback / split / jolt / none；除 none 外都要写镜头怎么动（中英文）
@@ -38,8 +39,8 @@ for (const s of data.schools) {
   // 英文数据（i18n.en）：每个要翻译的字段都在，数组和中文一一对应，不带中文字
   const en = s.i18n?.en;
   const han = /[\u4e00-\u9fff]/;
-  const enReq = [["tension"], ["era"], ["essence"], ["intro"], ["colorUsage"], ["motifs"], ["dont"], ["frames"], ["texture", "desc"], ["works"]];
-  const enStruct = [["grid"], ["rules"], ["radius"], ["border"], ["shadow"], ["density"], ["button"], ["reading"], ["dont"], ["motion", "desc"]];
+  const enReq = [["tension"], ["era"], ["essence"], ["intro"], ["colorUsage"], ["motifs"], ["dont"], ["frames"], ["texture", "desc"], ["works"], ["accentNames"]];
+  const enStruct = [["grid"], ["rules"], ["radius"], ["border"], ["shadow"], ["density"], ["button"], ["reading"], ["dont"], ["narrow"], ["motion", "desc"]];
   const get = (o, path) => path.reduce((x, k) => x?.[k], o);
   const pairs = [...enReq.map((k) => [k, k]), ...(s.roles.includes("structure") ? [...enStruct, ...(cam?.cameraMove ? [["motion", "cameraMove"]] : []), ...(tn ? [["tension", "source"], ["tension", "breathe"], ["tension", "exception"], ["tension", "imperfect"]] : [])].map((k) => [["structure", ...k], ["structure", ...k]]) : [])];
   for (const [path] of pairs) {

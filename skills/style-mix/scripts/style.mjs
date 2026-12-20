@@ -239,14 +239,23 @@ export function createStyle(data) {
   };
   // 全大写、窄体只对拉丁字母有意义；中文大标题的做法写死，免得各自发挥。英文输出不写中文排版
   const zhDisplay = (t) => (t.display.transform === "uppercase" || /Condensed|Oswald|Bebas|Saira/.test(t.display.family)
-    ? "中文大标题不套用全大写和窄体：中文用 900 字重、字距 0 到 0.05em；要窄体的分量感时，在中文大标题上方配一行全大写的拉丁小标题。不要用 font-stretch、transform: scaleX 压扁汉字，也不要用 skewX 或 oblique 做伪斜体；骨架要求倾斜时用 rotate 把整块标题转过去。"
+    ? "中文大标题不套用全大写和窄体：中文用 900 字重、字距 0 到 0.05em；要窄体的分量感时，在中文大标题上方配一行全大写的拉丁小标题。不要用 font-stretch、transform: scaleX 压扁汉字，也不要用 skewX 或 oblique 做伪斜体；骨架要求倾斜时用 rotate 把整块标题转过去，中文标题最多转 6°（转得更多就不好读），更陡的斜度交给色带、粗线这类图形。"
     : "");
   // 英文字体栈不带中文回退，只留最后的通用族（serif / sans-serif）
   const fontStack = (family, zh, en) => `"${family}", ${en ? zh.split(",").pop().trim() : zh}`;
+  // 骨架裁掉的强调色要点名：表皮的用法写着"红黄蓝"，只说"以这一条为准"挡不住"蓝"把人带偏
   const accentRule = (m, en) => {
     const n = m.accents.length;
-    if (en) return n < 3 && !m.pure ? `Limit the palette to ${n} accent color${n > 1 ? "s" : ""} (per ${m.S.name}). If the color notes above mention additional accents, this limit takes precedence.` : `Limit the palette to ${n} accent color${n > 1 ? "s" : ""}.`;
-    return n < 3 && !m.pure ? `只使用 ${n} 个强调色（${m.S.name}的规矩）。上面的用法如果提到更多颜色，以这一条为准。` : `只使用 ${n} 个强调色。`;
+    const all = ["accent", "accent2", "accent3"];
+    const name = (k) => m.F.accentNames[all.indexOf(k)];
+    const dropped = all.filter((k) => !m.accents.includes(k));
+    if (en) {
+      const head = `Limit the palette to ${n} accent color${n > 1 ? "s" : ""}`;
+      if (n === 3 || m.pure) return `${head}.`;
+      return `${head} (per ${m.S.name}): ${m.accents.map((k) => `--${k} (${name(k)})`).join(", ")}. ${m.F.name}'s ${dropped.map((k) => `${name(k)} (--${k})`).join(" and ")} ${dropped.length > 1 ? "are" : "is"} not used in this mix: wherever the color notes above mention ${dropped.length > 1 ? "them" : "it"}, use the remaining accent${n > 1 ? "s" : ""} instead. This limit takes precedence.`;
+    }
+    if (n === 3 || m.pure) return `只使用 ${n} 个强调色。`;
+    return `只使用 ${n} 个强调色（${m.S.name}的规矩）：${m.accents.map((k) => `--${k}（${name(k)}）`).join("、")}。${m.F.name}的${dropped.map((k) => `${name(k)}（--${k}）`).join("、")}这次不用，上面的用法提到它的地方改用留下的强调色；以这一条为准。`;
   };
   // 布局规则后面的说明：颜色词的角色、粗线改用 --ink、骨架和表皮冲突时怎么办
   function layoutNotes(m, en) {
@@ -258,6 +267,10 @@ export function createStyle(data) {
       : `这套色板里 --line 在 --bg 上只有 ${r(p.line, p.bg)}:1，太淡，撑不起骨架的粗线：4px 以上的粗条、粗线和粗边框改用 --ink（${r(p.ink, p.bg)}:1）；--line 只留给 1px 细线和表单边框。`];
     return [T[en ? "en" : "zh"].roleWords, ...bars, ...m.clashes];
   }
+  // 窄屏：骨架规则按宽屏写，手机上怎么收由 structure.narrow 定
+  const narrow = (st, en) => en
+    ? `Narrow screens (phones, around 390px): ${lc(st.narrow)}. Rotations and overlaps never push content past the screen edge.`
+    : `窄屏（390px 左右的手机）：${st.narrow}。旋转和叠压不能让内容超出屏幕。`;
   function rootVars(m) {
     const p = m.F.palette;
     const vars = [["--bg", p.bg], ["--surface", p.surface], ["--ink", p.ink], ["--muted", p.muted], ["--line", p.line], ["--accent", p.accent], ["--on-accent", p.onAccent], ...m.accents.slice(1).map((k) => [`--${k}`, p[k]])];
@@ -306,17 +319,26 @@ export function createStyle(data) {
     ? (en ? " This texture uses a data: URI SVG mask from references/textures.css; if the site sets a CSP img-src, add data: to it, or browsers drop the texture silently."
       : "。这种质感用 references/textures.css 里 data: URI 的 SVG 遮罩；站点 CSP 写了 img-src 时要加上 data:，否则浏览器会静默挡掉，页面上什么都看不到")
     : "");
+  // 色斑层整片斜着铺（textures.css 里 --tex-angle 默认 -24deg）；骨架禁止斜线时放平
+  const flatTexture = (m) => m.kind === "dapple" && zhOf(m.S).structure.dont.some((d) => /斜线/.test(d));
+  const texVars = (m, en) => `\`--tex-level: ${m.level};${flatTexture(m) ? " --tex-angle: 0deg;" : ""}\``;
+  const texAngleNote = (m, en) => (flatTexture(m) ? (en ? ` ${m.S.name} forbids diagonals, so lay the dabs flat with --tex-angle: 0deg.` : `${m.S.name}禁止斜线，色斑层用 --tex-angle: 0deg 放平。`) : "");
   const texture = (m, en) => en
     ? (m.kind === "none" ? "None, completely flat" : `${m.F.texture.desc}, strength ${m.level}${m.capped ? ` (${m.F.name}'s ${m.F.texture.level}, capped at ${m.S.structure.textureCap} by ${m.S.name})` : ""}`)
     : (m.kind === "none" ? "无，纯平面" : `${m.F.texture.desc}，强度 ${m.level}${m.capped ? `（${m.F.name} ${m.F.texture.level} 被${m.S.name}上限 ${m.S.structure.textureCap} 截断）` : ""}`);
 
+  // 作品集、产品站的主视觉先用用户自己的东西，原作和生图排在后面
+  const OWN = {
+    en: "Portfolios and product sites first use the user's own work or screenshots, arranged by the structure's image rules.",
+    zh: "作品集、产品站先用用户自己的作品或截图，按骨架的图片规则排；",
+  };
   // 表皮流派的公有领域原作：主视觉优先用它们，没有合适的才生图
   function originals(m, en) {
     const works = m.F.works ?? [];
     if (!works.length) return [];
     if (en) return [
       "## Originals",
-      `Prefer public-domain ${m.F.name} originals for the hero visual; fall back to the image prompt below only when none fits the subject. Rules:`,
+      `For the hero visual, portfolios and product sites first use the user's own work or screenshots, arranged by the structure's image rules. Otherwise prefer public-domain ${m.F.name} originals; fall back to the image prompt below only when none fits the subject. Rules for originals:`,
       "- Wrap each artwork in `<figure data-original>` with `<picture>` or `<img>`; include artist, title, date, collection, license, and a source link in `<figcaption>`.",
       "- Never crop out inscriptions or seals, and never apply filters, blend modes, opacity, texture, or overlaid text. Scaling the full work is fine; a handscroll may show a single section if noted as a detail in the caption.",
       "- Download files into the project rather than hotlinking museum servers. For Art Institute of Chicago images, request the IIIF URL at width 843 (`.../full/843,/0/default.jpg`); wider requests return a Cloudflare challenge page (HTML) instead of an image. After downloading, confirm with `file` that each one is really a JPEG.",
@@ -326,7 +348,7 @@ export function createStyle(data) {
     ];
     return [
       "## 原作",
-      `主视觉优先用${m.F.name}的公有领域原作，没有合适的才用下面的生图提示词。规则：`,
+      `主视觉：作品集、产品站先用用户自己的作品或截图，按骨架的图片规则排；其他网站优先用${m.F.name}的公有领域原作，没有合适的才用下面的生图提示词。原作的规则：`,
       "- 放在 `<figure data-original>` 里，图片用 `<picture>` 或 `<img>`，`<figcaption>` 写作者、标题、年代、收藏方和许可，并链接到出处页。",
       "- 不裁掉题款和印章，不加滤镜、混合模式或半透明，不铺质感，不在画面上压文字。可以整幅缩放，横卷可以只取一段，但要在图注里写明是局部。",
       "- 下载后存进项目，不要直接热链博物馆的图片地址。芝加哥艺术博物馆的图用 IIIF 地址、宽 843 取（`.../full/843,/0/default.jpg`），更宽会返回 Cloudflare 验证页（HTML）而不是图片；下载后用 `file` 确认拿到的是 JPEG。",
@@ -396,7 +418,7 @@ export function createStyle(data) {
         `Display: ${t.display.family} ${t.display.weight}${t.display.transform === "uppercase" ? ", all caps" : ""}, letter-spacing ${t.display.tracking}`,
         `Body: ${t.body.family} ${t.body.weight}`,
         `Google Fonts: ${t.google.join(" / ")}`, `Loading: ${L.fontLoad}`, "",
-        "[Layout]", `Grid: ${st.grid}`, ...st.rules.map((r) => `- ${r}`), ...layoutNotes(m, true),
+        "[Layout]", `Grid: ${st.grid}`, ...st.rules.map((r) => `- ${r}`), ...layoutNotes(m, true), narrow(st, true),
         `Corners ${st.radius}; borders ${lc(st.border)}; shadows ${lc(st.shadow)}; density ${lc(st.density)}`,
         `Buttons: ${button(m, true)}`, "",
         "[Tension]", ...tension(m, true), "",
@@ -404,7 +426,7 @@ export function createStyle(data) {
         `[Texture] ${texture(m, true)}${m.kind === "none" ? "" : "; background only, never over text"}${textureCsp(m, true)}`,
         `[Motifs] ${m.motifs.join(", ")}. ${motifRule(m, true)}`,
         ...(F.frames?.length ? [`[UI frames] ${F.frames.join("; ")}`] : []),
-        ...(F.works?.length ? [`[Hero visual] Prefer public-domain ${F.name} originals first (see "Originals" in DESIGN.md), credited with source and license; no filters, texture, or cropped inscriptions.`] : S.works?.length && !m.pure ? [`[Hero visual] ${F.name} has no public-domain originals, so generate the hero with the image prompt. Do not use ${S.name} originals instead: the surface movement owns the visuals.`] : []),
+        ...(F.works?.length ? [`[Hero visual] ${OWN.en} Otherwise prefer public-domain ${F.name} originals (see "Originals" in DESIGN.md), credited with source and license; no filters, texture, or cropped inscriptions.`] : [`[Hero visual] ${OWN.en} Otherwise ${S.works?.length && !m.pure ? `generate the hero with the image prompt, since ${F.name} has no public-domain originals. Do not use ${S.name} originals instead: the surface movement owns the visuals.` : "generate the hero with the image prompt."}`]),
         `[Motion] ${motion(st, true)}`, ...camera(m, true),
         `[Icons] ${T.en.icons}`,
         `[Don't] ${m.dont.join(", ")}. Avoid gradient text, default glassmorphic cards, or generic rounded card grids with soft drop shadows.`,
@@ -421,7 +443,7 @@ export function createStyle(data) {
       `正文：${t.body.family} ${t.body.weight}`,
       `中文回退：${t.zh}；中文标题 700–900 字重，字距不用负值${zhDisplay(t) ? `。${zhDisplay(t)}` : ""}`,
       `Google Fonts：${t.google.join(" / ")}`, `加载：${L.fontLoad}`, "",
-      "【布局】", `栅格：${st.grid}`, ...st.rules.map((r) => `- ${r}`), ...layoutNotes(m, false),
+      "【布局】", `栅格：${st.grid}`, ...st.rules.map((r) => `- ${r}`), ...layoutNotes(m, false), narrow(st, false),
       `圆角 ${st.radius}；边框 ${st.border}；阴影 ${st.shadow}；密度 ${st.density}`,
       `按钮：${button(m, false)}`, "",
       "【张力】", ...tension(m, false), "",
@@ -429,7 +451,7 @@ export function createStyle(data) {
       `【质感】${texture(m)}${m.kind === "none" ? "" : "，只铺在背景上，不盖住文字"}${textureCsp(m, false)}`,
       `【母题】${m.motifs.join("、")}。${motifRule(m)}`,
       ...(F.frames?.length ? [`【界面框式】${F.frames.join("；")}`] : []),
-      ...(F.works?.length ? [`【主视觉】优先用${F.name}的公有领域原作（见 DESIGN.md「原作」），写明出处和许可，不加滤镜、不铺质感、不裁题款。`] : S.works?.length && !m.pure ? [`【主视觉】${F.name}没有公有领域原作，主视觉用生图提示词生成；不要拿${S.name}的原作代替，画面归表皮流派管。`] : []),
+      ...(F.works?.length ? [`【主视觉】${OWN.zh}其他网站优先用${F.name}的公有领域原作（见 DESIGN.md「原作」），写明出处和许可，不加滤镜、不铺质感、不裁题款。`] : [`【主视觉】${OWN.zh}${S.works?.length && !m.pure ? `其他网站用生图提示词生成：${F.name}没有公有领域原作，不要拿${S.name}的原作代替，画面归表皮流派管。` : "其他网站用生图提示词生成。"}`]),
       `【动效】${motion(st)}`, ...camera(m, false),
       `【图标】${T.zh.icons}`,
       `【禁止】${m.dont.join("、")}。不要使用渐变文字、默认玻璃卡片、通用圆角阴影卡片网格。`,
@@ -567,14 +589,14 @@ export function createStyle(data) {
       `- Body: font-family: ${fontStack(t.body.family, t.zh, true)}; weight ${t.body.weight}`,
       `- Google Fonts: ${t.google.join(" / ")}`,
       `- Loading: ${L.fontLoad}`, "",
-      "## Layout", `- Grid: ${st.grid}`, "- Rules:", ...st.rules.map((r) => `  - ${r}`), ...layoutNotes(m, true).map((x) => `  - ${x}`),
+      "## Layout", `- Grid: ${st.grid}`, "- Rules:", ...st.rules.map((r) => `  - ${r}`), ...layoutNotes(m, true).map((x) => `  - ${x}`), `- ${narrow(st, true)}`,
       `- Corners: ${st.radius}; borders: ${lc(st.border)}; shadows: ${lc(st.shadow)}; density: ${lc(st.density)}`,
       `- Buttons: ${button(m, true)}`, "",
       "## Tension", ...tension(m, true), "",
       "## Page types", ...pageTypes(st, true), "",
       "## Texture", `${texture(m, true)}${textureCsp(m, true)}`,
       "Texture strength runs from 0 to 1, judged visually: 0.15 is barely perceptible, 0.3 noticeable, 0.5 prominent, 0.6 heavy. Keep the texture layer on the page background behind body copy—never inside cards, over text, or over original artworks.",
-      ...(m.kind === "none" ? [] : [`Implementation: copy references/textures.css from this skill, put \`<div class="texture" data-texture="${m.kind}" aria-hidden="true"></div>\` in the page, and set \`--tex-level: ${m.level};\` on :root.`]), "",
+      ...(m.kind === "none" ? [] : [`Implementation: copy references/textures.css from this skill, put \`<div class="texture" data-texture="${m.kind}" aria-hidden="true"></div>\` in the page, and set ${texVars(m, true)} on :root.${texAngleNote(m, true)}`]), "",
       "## Motifs", m.motifs.join(", "), motifRule(m, true), "",
       ...(F.frames?.length ? ["UI frames (apply directly to header bars, card borders, or image frames; omit from image prompts):", ...F.frames.map((x) => `- ${x}`), ""] : []),
       ...originals(m, true),
@@ -619,14 +641,14 @@ export function createStyle(data) {
       ...(zhDisplay(t) ? [`- ${zhDisplay(t)}`] : []),
       `- Google Fonts：${t.google.join(" / ")}`,
       `- 加载：${L.fontLoad}`, "",
-      "## 布局", `- 栅格：${st.grid}`, "- 规则：", ...st.rules.map((r) => `  - ${r}`), ...layoutNotes(m, false).map((x) => `  - ${x}`),
+      "## 布局", `- 栅格：${st.grid}`, "- 规则：", ...st.rules.map((r) => `  - ${r}`), ...layoutNotes(m, false).map((x) => `  - ${x}`), `- ${narrow(st, false)}`,
       `- 圆角：${st.radius}；边框：${st.border}；阴影：${st.shadow}；密度：${st.density}`,
       `- 按钮：${button(m, false)}`, "",
       "## 张力", ...tension(m, false), "",
       "## 页面类型", ...pageTypes(st), "",
       "## 质感", `${texture(m)}${textureCsp(m, false)}`,
       "强度是质感的浓淡（0–1），按观感理解：0.15 几乎看不见，0.3 能看出，0.5 明显，0.6 很重。质感层铺在页面底色上、正文下层，不进卡片，不压文字，也不盖在原作上。",
-      ...(m.kind === "none" ? [] : [`实现：复制本技能 references/textures.css，页面里放 \`<div class="texture" data-texture="${m.kind}" aria-hidden="true"></div>\`，在 :root 设 \`--tex-level: ${m.level};\`。`]), "",
+      ...(m.kind === "none" ? [] : [`实现：复制本技能 references/textures.css，页面里放 \`<div class="texture" data-texture="${m.kind}" aria-hidden="true"></div>\`，在 :root 设 ${texVars(m, false)}。${texAngleNote(m, false)}`]), "",
       "## 母题", m.motifs.join("、"), motifRule(m), "",
       ...(F.frames?.length ? ["界面框式（可以直接做成顶栏、卡片边框、图片框，不进生图提示词）：", ...F.frames.map((x) => `- ${x}`), ""] : []),
       ...originals(m),

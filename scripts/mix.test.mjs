@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
+import fsSync from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { promisify } from "node:util";
@@ -89,6 +90,25 @@ test("inverse blocks, Chinese display headings and textures follow fixed rules",
     const size = Number(svg.match(/width='(\d+)'/)[1]);
     for (const f of svg.match(/baseFrequency='([^']+)'/)[1].split(" ").map(Number)) assert.ok(Math.abs(f * size - Math.round(f * size)) < 1e-9, `${f} × ${size}`);
   }
+});
+
+test("trimmed accents are named, every skeleton says how it narrows, and dapple lies flat under no-diagonal skeletons", () => {
+  const doc = (S, F, lang = "en") => style.designDoc(style.resolve([S, F], lang), undefined, lang);
+  // 构成主义只给 2 个强调色：波普用法里的"蓝"要点名裁掉，不能只说"以这一条为准"
+  assert.match(doc("constructivism", "pop", "zh"), /只使用 2 个强调色（构成主义的规矩）：--accent（红）、--accent2（黄）。波普的蓝（--accent3）这次不用/);
+  assert.match(doc("minimalism", "pop"), /--accent \(red\)\. Pop Art's yellow \(--accent2\) and cyan-blue \(--accent3\) are not used/);
+  assert.match(doc("bauhaus", "pop"), /^Limit the palette to 3 accent colors\.$/m);
+  for (const s of JSON.parse(fsSync.readFileSync(new URL("../skill/schools.json", import.meta.url), "utf8")).schools.filter((x) => x.structure)) {
+    assert.match(doc(s.id, "ukiyo-e", "zh").split("## 布局")[1].split("\n## ")[0], /^- 窄屏（390px 左右的手机）：.+。旋转和叠压不能让内容超出屏幕。$/m, s.id);
+    assert.match(style.codePrompt(style.resolve([s.id, "ukiyo-e"], "en")), /^Narrow screens \(phones, around 390px\): [a-z]/m, s.id);
+  }
+  // 色斑层默认斜 -24°；风格派禁止斜线时放平，其他骨架不写
+  assert.match(doc("de-stijl", "fauvism"), /set `--tex-level: 0\.2; --tex-angle: 0deg;` on :root\. De Stijl forbids diagonals/);
+  assert.doesNotMatch(doc("bauhaus", "fauvism"), /--tex-angle/);
+  assert.match(fsSync.readFileSync(new URL("../skill/references/textures.css", import.meta.url), "utf8"), /data-texture="dapple"\][^}]*transform: rotate\(var\(--tex-angle, -24deg\)\)/);
+  // 风格派的灰格写成角色词；中文倾斜标题有上限
+  assert.match(doc("de-stijl", "fauvism", "zh"), /其余是白格和 --surface 格/);
+  assert.match(doc("constructivism", "pop", "zh"), /中文标题最多转 6°/);
 });
 
 test("each skeleton says how buttons and quiet reading pages look", async () => {
@@ -211,9 +231,11 @@ test("Art Deco buttons switch to an accent that reads on --ink, and surfaces wit
   // 波普没有原作：不出\"原作\"一节，也不能拿达达的原作当主视觉
   const pop = style.designDoc(style.resolve(["dada", "pop"], "en"), undefined, "en");
   assert.doesNotMatch(pop, /## Originals/);
-  assert.match(pop, /Pop Art has no public-domain originals, so generate the hero with the image prompt\. Do not use Dada originals instead/);
+  assert.match(pop, /generate the hero with the image prompt, since Pop Art has no public-domain originals\. Do not use Dada originals instead/);
   assert.match(style.codePrompt(style.resolve(["dada", "pop"], "zh")), /不要拿达达的原作代替/);
-  assert.doesNotMatch(style.codePrompt(style.resolve(["minimalism", "pop"], "en")), /\[Hero visual\]/, "the structure has no originals to borrow");
+  // 作品集、产品站先用用户自己的作品，每种组合都写
+  assert.match(style.codePrompt(style.resolve(["minimalism", "pop"], "en")), /\[Hero visual\] Portfolios and product sites first use the user's own work or screenshots.*Otherwise generate the hero with the image prompt\.$/m);
+  assert.match(style.designDoc(style.resolve(["bauhaus", "pointillism"], "zh"), undefined, "zh"), /主视觉：作品集、产品站先用用户自己的作品或截图.*其他网站优先用点彩派的公有领域原作/);
 });
 
 test("the dapple texture is scaled down like the other saturated textures", async () => {
