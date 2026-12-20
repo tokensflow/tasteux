@@ -241,32 +241,37 @@ const loadImages = (b, selector) => b.evaluate(async (s) => {
 
 // ---------- 压在图片或渐变上的文字：只隐藏字形（-webkit-text-fill-color，currentColor 画的底不受影响），被量的元素自己的边框、outline 和 box-shadow 也藏掉（链接常用它们画下划线，颜色就是字色），
 // 截下文字框的像素，拿最差的一点和文字颜色比。最多量 40 处，量不了的（框太大、尺寸为 0）仍报 WARN ----------
+// STYLE_MIX_PX_DEBUG=目录：把每一块按像素量的截图存下来，排查时看量到的是什么
+let pxShots = 0;
 async function pixelContrast(b) {
   const boxes = await b.evaluate(() => {
     const name = (n) => `${n.tagName.toLowerCase()}${n.id ? `#${n.id}` : n.classList.length ? `.${[...n.classList].slice(0, 2).join(".")}` : ""}`;
-    // 只量元素自己的文字占的范围（直接子文本节点的 Range），框里同色的图标、下划线、边框不算底色
-    const textBox = (el) => {
-      const rects = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).map((n) => { const g = document.createRange(); g.selectNodeContents(n); return g.getBoundingClientRect(); }).filter((q) => q.width > 0 && q.height > 0);
-      if (!rects.length) return el.getBoundingClientRect();
-      const left = Math.min(...rects.map((q) => q.left)), top = Math.min(...rects.map((q) => q.top));
-      return { left, top, width: Math.max(...rects.map((q) => q.right)) - left, height: Math.max(...rects.map((q) => q.bottom)) - top };
-    };
-    return [...document.querySelectorAll("[data-sm-px]")].map((el) => {
-      const r = textBox(el);
-      return { need: Number(el.dataset.smPx), fg: getComputedStyle(el).color, label: `${name(el)} "${el.textContent.trim().replace(/\s+/g, " ").slice(0, 16)}"`, pseudo: el.hasAttribute("data-sm-pseudo"),
-        clip: { x: Math.max(0, r.left + scrollX), y: Math.max(0, r.top + scrollY), width: Math.ceil(r.width), height: Math.ceil(r.height), scale: 1 } };
-    });
+    return [...document.querySelectorAll("[data-sm-px]")].map((el) => ({ need: Number(el.dataset.smPx), fg: getComputedStyle(el).color, label: `${name(el)} "${el.textContent.trim().replace(/\s+/g, " ").slice(0, 16)}"`, pseudo: el.hasAttribute("data-sm-pseudo") }));
   });
   if (!boxes.length) return { failed: [], unknown: 0 };
   await b.evaluate(() => new Promise((r) => {
     document.head.append(Object.assign(document.createElement("style"), { id: "sm-px-hide", textContent: "*, *::before, *::after { -webkit-text-fill-color: transparent !important; text-shadow: none !important; -webkit-text-stroke-width: 0 !important; text-decoration-line: none !important; caret-color: transparent !important; } [data-sm-px] { border-color: transparent !important; outline: none !important; box-shadow: none !important; } [data-sm-px] :is(svg, img, picture, video, canvas) { visibility: hidden !important; }" }));
     requestAnimationFrame(() => requestAnimationFrame(r));
   }));
+  // 每个元素先滚到视口中间、等两帧，再量它自己的文字范围（直接子文本节点的 Range），马上截这一块：
+  // 量位置和截图之间不再隔着整页截图的重排或滚动驱动的位移，框里同色的图标、下划线、边框不算底色
+  const clipOf = (i) => b.evaluate(async (i) => {
+    const el = document.querySelectorAll("[data-sm-px]")[i];
+    el.scrollIntoView({ block: "center", inline: "nearest" });
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const rects = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).map((n) => { const g = document.createRange(); g.selectNodeContents(n); return g.getBoundingClientRect(); }).filter((q) => q.width > 0 && q.height > 0);
+    const r = rects.length ? { left: Math.min(...rects.map((q) => q.left)), top: Math.min(...rects.map((q) => q.top)), right: Math.max(...rects.map((q) => q.right)), bottom: Math.max(...rects.map((q) => q.bottom)) } : el.getBoundingClientRect();
+    const left = Math.max(0, r.left), top = Math.max(0, r.top);
+    return { x: left + scrollX, y: top + scrollY, width: Math.ceil(Math.min(r.right, innerWidth) - left), height: Math.ceil(Math.min(r.bottom, innerHeight) - top), scale: 1 };
+  }, i);
   const failed = [];
   let unknown = 0;
   for (const [i, box] of boxes.entries()) {
-    if (i >= 40 || box.clip.width < 1 || box.clip.height < 1 || box.clip.width * box.clip.height > 2e6) { unknown++; continue; }
-    const { data } = await b.send("Page.captureScreenshot", { format: "png", clip: box.clip, captureBeyondViewport: true });
+    if (i >= 40) { unknown++; continue; }
+    box.clip = await clipOf(i);
+    if (box.clip.width < 1 || box.clip.height < 1 || box.clip.width * box.clip.height > 2e6) { unknown++; continue; }
+    const { data } = await b.send("Page.captureScreenshot", { format: "png", clip: box.clip });
+    if (process.env.STYLE_MIX_PX_DEBUG) await fs.writeFile(path.join(process.env.STYLE_MIX_PX_DEBUG, `px-${String(++pxShots).padStart(3, "0")}-${box.label.replace(/[^\w]+/g, "_").slice(0, 40)}.png`), Buffer.from(data, "base64"));
     const worst = await b.evaluate(async ({ png, fg }) => {
       const img = new Image();
       await new Promise((r) => { img.onload = r; img.src = `data:image/png;base64,${png}`; });
