@@ -239,7 +239,7 @@ const loadImages = (b, selector) => b.evaluate(async (s) => {
   return imgs.filter((img) => img.currentSrc && (!img.complete || img.naturalWidth === 0)).map((img) => [img.currentSrc.slice(0, 120), img.complete]);
 }, selector).then((list) => list.map(([src, done]) => `${src}${done ? "" : t(" (not loaded within 10 s)", "（10 秒内没加载完）")}`));
 
-// ---------- 压在图片或渐变上的文字：只隐藏字形（-webkit-text-fill-color，currentColor 画的线和底不受影响），
+// ---------- 压在图片或渐变上的文字：只隐藏字形（-webkit-text-fill-color，currentColor 画的底不受影响），被量的元素自己的边框、outline 和 box-shadow 也藏掉（链接常用它们画下划线，颜色就是字色），
 // 截下文字框的像素，拿最差的一点和文字颜色比。最多量 40 处，量不了的（框太大、尺寸为 0）仍报 WARN ----------
 async function pixelContrast(b) {
   const boxes = await b.evaluate(() => {
@@ -252,7 +252,7 @@ async function pixelContrast(b) {
   });
   if (!boxes.length) return { failed: [], unknown: 0 };
   await b.evaluate(() => new Promise((r) => {
-    document.head.append(Object.assign(document.createElement("style"), { id: "sm-px-hide", textContent: "*, *::before, *::after { -webkit-text-fill-color: transparent !important; text-shadow: none !important; -webkit-text-stroke-width: 0 !important; text-decoration-line: none !important; caret-color: transparent !important; }" }));
+    document.head.append(Object.assign(document.createElement("style"), { id: "sm-px-hide", textContent: "*, *::before, *::after { -webkit-text-fill-color: transparent !important; text-shadow: none !important; -webkit-text-stroke-width: 0 !important; text-decoration-line: none !important; caret-color: transparent !important; } [data-sm-px] { border-color: transparent !important; outline: none !important; box-shadow: none !important; }" }));
     requestAnimationFrame(() => requestAnimationFrame(r));
   }));
   const failed = [];
@@ -452,16 +452,42 @@ function audit(spec) {
   const abs = (el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top + scrollY, bottom: r.bottom + scrollY }; };
   // 质感层这类半透明或带遮罩的层不算底色
   const layer = (n) => { const cs = getComputedStyle(n); return Number(cs.opacity) >= 0.99 && cs.maskImage === "none" && (cs.webkitMaskImage ?? "none") === "none"; };
-  // ::before / ::after 画的底（比如 skewX 斜切的平行四边形）不在元素栈里：盖住宿主一半以上、带底色或背景图的伪元素，改按像素量
-  const paintsUnder = (n) => ["::before", "::after"].some((p) => {
+  // ::before / ::after 画的底（比如 skewX 斜切的平行四边形）不在元素栈里：带底色或背景图、变换和裁剪之后真的盖住文字中心的伪元素，改按像素量。
+  // 平时停在框外的光带（translateX(-100%) 加 overflow: hidden）不算
+  const px = (v) => (/px$/.test(v) ? parseFloat(v) : null);
+  const pseudoBox = (n, ps) => {
+    const r = n.getBoundingClientRect();
+    const abs = /^(absolute|fixed)$/.test(ps.position);
+    const span = (size, a, b, full) => px(size) ?? (abs && px(a) != null && px(b) != null ? full - px(a) - px(b) : null);
+    const w = span(ps.width, ps.left, ps.right, r.width), h = span(ps.height, ps.top, ps.bottom, r.height);
+    if (w == null || h == null) return null;
+    const x = r.left + (abs ? px(ps.left) ?? (px(ps.right) != null ? r.width - px(ps.right) - w : 0) : 0);
+    const y = r.top + (abs ? px(ps.top) ?? (px(ps.bottom) != null ? r.height - px(ps.bottom) - h : 0) : 0);
+    let pts = [[x, y], [x + w, y], [x, y + h], [x + w, y + h]];
+    if (ps.transform !== "none") {
+      const m = new DOMMatrix(ps.transform);
+      const [ox, oy] = ps.transformOrigin.split(" ").map(parseFloat);
+      pts = pts.map(([px0, py0]) => { const q = m.transformPoint(new DOMPoint(px0 - x - ox, py0 - y - oy)); return [q.x + x + ox, q.y + y + oy]; });
+    }
+    let box = { left: Math.min(...pts.map((p) => p[0])), right: Math.max(...pts.map((p) => p[0])), top: Math.min(...pts.map((p) => p[1])), bottom: Math.max(...pts.map((p) => p[1])) };
+    // 宿主和祖先的 overflow 裁剪
+    for (let c = n; c && c !== document.documentElement; c = c.parentElement) {
+      const cs = getComputedStyle(c);
+      if (cs.overflowX === "visible" && cs.overflowY === "visible") continue;
+      const cr = c.getBoundingClientRect();
+      box = { left: Math.max(box.left, cr.left), right: Math.min(box.right, cr.right), top: Math.max(box.top, cr.top), bottom: Math.min(box.bottom, cr.bottom) };
+    }
+    return box;
+  };
+  const paintsUnder = (n, el) => ["::before", "::after"].some((p) => {
     const ps = getComputedStyle(n, p);
-    if (ps.content === "none" || ps.display === "none" || Number(ps.opacity) < 0.99 || ps.maskImage !== "none") return false;
+    if (ps.content === "none" || ps.display === "none" || ps.visibility === "hidden" || Number(ps.opacity) < 0.99 || ps.maskImage !== "none") return false;
     const c = parse(ps.backgroundColor);
     if (!(ps.backgroundImage !== "none" || (c && c[3] > 0))) return false;
-    const r = n.getBoundingClientRect();
-    const size = (v, a, b, full) => (/px$/.test(v) ? parseFloat(v) : /^(absolute|fixed)$/.test(ps.position) && /px$/.test(a) && /px$/.test(b) ? full - parseFloat(a) - parseFloat(b) : null);
-    const w = size(ps.width, ps.left, ps.right, r.width), h = size(ps.height, ps.top, ps.bottom, r.height);
-    return w != null && h != null && r.width * r.height > 0 && (w * h) / (r.width * r.height) >= 0.5;
+    const box = pseudoBox(n, ps);
+    const t = el.getBoundingClientRect();
+    const [cx, cy] = [t.left + t.width / 2, t.top + t.height / 2];
+    return !!box && cx >= box.left && cx <= box.right && cy >= box.top && cy <= box.bottom;
   });
   const backdrop = (el) => {
     // 元素栈里要真有这个元素本身才用它（只命中祖先说明点没落在元素上，比如移到屏幕外的跳转链接）；
@@ -479,7 +505,7 @@ function audit(spec) {
       }
       const cs = getComputedStyle(n);
       if (cs.backgroundImage !== "none") return null;
-      if (paintsUnder(n)) { el.setAttribute("data-sm-pseudo", ""); return null; }
+      if (paintsUnder(n, el)) { el.setAttribute("data-sm-pseudo", ""); return null; }
       const c = parse(cs.backgroundColor);
       if (c && c[3] > 0) { layers.push(c); if (c[3] >= 0.99) break; }
     }

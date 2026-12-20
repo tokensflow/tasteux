@@ -124,6 +124,7 @@ test("trimmed accents are named, every skeleton says how it narrows, and dapple 
   assert.doesNotMatch(zhDoc, /整套写在 @media/);
   // 项目数变了也要补满最后一行
   assert.match(doc("de-stijl", "fauvism", "zh"), /最后一行补满，空位做成白格（--bg）或一个彩色格，不能露出栅格底色/);
+  assert.match(doc("de-stijl", "fauvism", "zh"), /窄屏要重写每格的跨度，最后一行照样补满/);
 });
 
 test("each skeleton says how buttons and quiet reading pages look", async () => {

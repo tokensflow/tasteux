@@ -1351,7 +1351,7 @@
           "exception": "一根黑线不画到头",
           "imperfect": "格子大小各不相同，不做等分网格"
         },
-        "narrow": "改成 6 栏细网格，格子跨 2、3、4 或 6 栏往下堆叠，仍然大小不一；粗线减到 4–6px，保留一两条停在中途的短线；彩色格比例不变，文字只在白格"
+        "narrow": "改成 6 栏细网格，格子跨 2、3、4 或 6 栏往下堆叠，仍然大小不一；粗线减到 4–6px，保留一两条停在中途的短线；彩色格比例不变，文字只在白格；宽屏上写死 grid-column 的格子在窄屏会被挤到下一行、留下空格，窄屏要重写每格的跨度，最后一行照样补满"
       },
       "frames": [],
       "works": [
@@ -1439,7 +1439,7 @@
               "exception": "one black line stops before it reaches the edge or another line",
               "imperfect": "cell sizes vary; never an evenly divided grid"
             },
-            "narrow": "Switch to a fine 6-column grid and stack cells spanning 2, 3, 4 or 6 columns, still unequal; thin the heavy lines to 4–6px and keep one or two lines that stop mid-cell; the colored-cell share stays the same, text stays in white cells"
+            "narrow": "Switch to a fine 6-column grid and stack cells spanning 2, 3, 4 or 6 columns, still unequal; thin the heavy lines to 4–6px and keep one or two lines that stop mid-cell; the colored-cell share stays the same, text stays in white cells; cells with a fixed grid-column from the wide layout get pushed to the next row on narrow screens and leave holes, so restate every cell span for narrow screens and still fill the last row"
           },
           "works": [
             {
@@ -1598,7 +1598,7 @@
           "exception": "每屏只有一个几何形不对齐栏线",
           "imperfect": "界面保持对齐；只有插图里的线条可以长短不一"
         },
-        "narrow": "12 栏收成 4 栏；竖放的标题转回水平；圆、方、三角缩小成区块标记；粗黑条保留，至少 4px"
+        "narrow": "12 栏收成 4 栏；竖放的标题转回水平；圆、方、三角缩小成区块标记；粗黑条保留，至少 4px；宽屏上写死 grid-column 的格子在窄屏会被挤到下一行、留下空格，窄屏要重写每格的跨度，最后一行照样补满"
       },
       "frames": [],
       "works": [
@@ -1673,7 +1673,7 @@
               "exception": "one geometric shape per screen breaks off the column lines",
               "imperfect": "the interface stays aligned; only lines in illustrations may vary in length"
             },
-            "narrow": "Collapse 12 columns to 4; rotate vertical headlines back to horizontal; shrink circle, square and triangle into section markers; keep the heavy bars at 4px or more"
+            "narrow": "Collapse 12 columns to 4; rotate vertical headlines back to horizontal; shrink circle, square and triangle into section markers; keep the heavy bars at 4px or more; cells with a fixed grid-column from the wide layout get pushed to the next row on narrow screens and leave holes, so restate every cell span for narrow screens and still fill the last row"
           },
           "works": [
             {

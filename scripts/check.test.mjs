@@ -76,6 +76,10 @@ const dash = (fast) => page(`${base} .lane { grid-column: 1 / -1; margin: 1600px
 const entering = page(`${base} .wrap { grid-column: 1 / -1; overflow: clip; } .fall { height: 80px; background: var(--surface); } @media (prefers-reduced-motion: no-preference) { .fall { animation: fall 4s linear both; } } @keyframes fall { from { translate: 0 -20000px; } }`, `<div class="wrap"><div class="fall"></div></div>`);
 // 卡片的底是 ::before 画的斜切平行四边形：按实际画出来的像素量，不能按 --bg 算；底色不够时报告指出是伪元素
 const skewed = (ok) => page(`${base} .sk { grid-column: 1 / -1; position: relative; isolation: isolate; padding: 24px 64px; color: var(--bg); } .sk::before { content: ""; position: absolute; inset: 0; background: ${ok ? "var(--ink)" : "var(--surface)"}; transform: skewX(-12deg); z-index: -1; }`, `<div class="sk"><p>Text on a slanted card</p></div>`);
+// tasteux.com 首页的复制光带：::after 平时用 translateX(-100%) 停在框外、被 overflow: hidden 裁掉，不在文字下面，不能按像素量（按钮的描边会被当成最差底色）；光带停在框里时才算
+const sweep = (parked) => page(`${base} .sheet { grid-column: 1 / -1; position: relative; overflow: hidden; background: var(--ink); color: var(--bg); padding: 16px; } .sheet::after { content: ""; position: absolute; inset: 0; background: var(--bg); ${parked ? "transform: translateX(-100%);" : ""} } .sheet button { background: none; color: var(--bg); border: 1px solid var(--bg); min-width: 44px; min-height: 44px; padding: 0 12px; }`, `<div class="sheet"><code>npx skills add tokensflow/tasteux</code> <button type="button">Copy</button></div>`);
+// 未来主义那版：卡片的底是 ::before 的平行四边形，链接用 border-bottom / box-shadow 画下划线，颜色就是字色；按像素量时这两条线不算底色
+const underlined = page(`${base} .pg { grid-column: 1 / -1; position: relative; isolation: isolate; padding: 24px 64px; } .pg::before { content: ""; position: absolute; inset: 0; background: var(--surface); transform: skewX(-12deg); z-index: -1; } .pg a { color: var(--ink); display: inline-block; min-height: 32px; line-height: 32px; }`, `<div class="pg"><a href="/a" style="border-bottom: 2px solid currentColor">GitHub</a> <a href="/b" style="box-shadow: inset 0 -2px currentColor">GitHub</a></div>`);
 // 超过 1s 或循环的动画：减少动态效果时首屏要有"播放动效"按钮，按了要真的动。
 // 动效写在媒体查询里时按钮打不开它；挂在 html.motion 下、用 DESIGN.md 的动效开关脚本时不报
 const looping = (kind, script = "") => kind === "switch"
@@ -296,6 +300,10 @@ test("browser check passes a page that follows DESIGN.md and fails each broken r
     assert.ok(!failed(await check(dir, "skew-ok", skewed(true), "--design", design)).has("contrast"));
     const skewBad = (await check(dir, "skew-bad", skewed(false), "--design", design)).findings.filter((f) => f.check === "contrast");
     assert.ok(skewBad.length && /::before or ::after/.test(skewBad[0].samples[0]), JSON.stringify(skewBad));
+    assert.ok(!failed(await check(dir, "sweep-parked", sweep(true), "--design", design)).has("contrast"));
+    const swept = (await check(dir, "sweep-over", sweep(false), "--design", design)).findings.filter((f) => f.check === "contrast");
+    assert.ok(swept.length && /::before or ::after/.test(swept[0].samples.join(" ")), JSON.stringify(swept));
+    assert.ok(!failed(await check(dir, "underlined", underlined, "--design", design)).has("contrast"));
     const play = async (name, html) => (await check(dir, name, html, "--design", design)).findings.filter((f) => f.check === "motion");
     const noButton = await play("loop", looping("none"));
     assert.ok(noButton.length === 1 && noButton[0].level === "WARN" && noButton[0].samples[0] === "bob on h1" && /no "Play motion" button/.test(noButton[0].msg), JSON.stringify(noButton));
