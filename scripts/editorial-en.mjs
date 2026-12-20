@@ -124,6 +124,19 @@ export const GRID_EN = {
 
 // Color sections on four school pages (SEO request 2026-12-20, viki approved): a lead sentence, a palette table and one Q&A.
 // Answers describe only the values already in schools.json. Art Nouveau uses British "colour" for its query; the others use "color".
+// Font suggestions on surface pages (2026-12-20, viki approved): pairings taken from structures in schools.json, never invented.
+// Font names and links are read from the structure's data at build time; only the reason is written here.
+export const FONT_PICKS_EN = {
+  impressionism: {
+    picks: [
+      { structure: "dunhuang", why: "Both are classical Garamonds with fine strokes and an even, light texture, so the type stays quiet next to soft broken color instead of competing with it." },
+      { structure: "cubism", why: "Abril Fatface follows the heavy poster titling of 19th-century France and Britain, the decades Impressionism belongs to, and a plain Libre Franklin body keeps long copy easy to read." },
+    ],
+    q: "What font fits Impressionism?",
+    a: "A classical serif. Cormorant Garamond for headings with EB Garamond for body copy stays light enough for soft broken color. For a louder, poster-style headline, use Abril Fatface over Libre Franklin.",
+  },
+};
+
 export const PALETTE_NOTES_EN = {
   "art-nouveau": {
     lead: "This is the Art Nouveau colour palette as nine CSS variables, each with its hex and OKLCH value; click a hex code to copy it.",
