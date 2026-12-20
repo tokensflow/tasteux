@@ -122,6 +122,31 @@ export const GRID_EN = {
   minimalism: "a single flush-left column with body text capped at 60 characters per line",
 };
 
+// Color sections on four school pages (SEO request 2026-12-20, viki approved): a lead sentence, a palette table and one Q&A.
+// Answers describe only the values already in schools.json. Art Nouveau uses British "colour" for its query; the others use "color".
+export const PALETTE_NOTES_EN = {
+  "art-nouveau": {
+    lead: "This is the Art Nouveau colour palette as nine CSS variables, each with its hex and OKLCH value; click a hex code to copy it.",
+    q: "What is the Art Nouveau colour palette?",
+    a: "A parchment ground (#f3ebd5), olive-black text (#132717), sage green as the main accent (#226043), antique gold for hairlines and frames (#cd995c), and a touch of dusty rose (#bb6d6d).",
+  },
+  "art-deco": {
+    lead: "This is the Art Deco color palette as nine CSS variables, each with its hex and OKLCH value; click a hex code to copy it.",
+    q: "What is the Art Deco color palette?",
+    a: "A near-black navy ground (#0a1018) with cream text (#f1e7d2). Gold (#ddb049) carries the buttons, a deeper gold (#d4ab4f) the hairlines and frames, and emerald (#1c7b5a) appears only as a sparing accent.",
+  },
+  pop: {
+    lead: "This is the Pop Art color palette as nine CSS variables, each with its hex and OKLCH value; click a hex code to copy it.",
+    q: "What is the Pop Art color palette?",
+    a: "An off-white ground (#faf8f1), black (#0b0b0b) for text and outlines, and three flat printing colors: red (#db0016), yellow (#fadf27) and blue (#0079c4), with a pale yellow (#f7e785) for panels.",
+  },
+  bauhaus: {
+    lead: "This is the Bauhaus color palette as nine CSS variables, each with its hex and OKLCH value; click a hex code to copy it.",
+    q: "What is the Bauhaus color palette?",
+    a: "A warm off-white ground (#f5f2e9), near-black (#0f1216) for text and heavy dividing bars, and the three primaries as solid planes: red (#c9120d), yellow (#f9cc21) and blue (#1e4eac).",
+  },
+};
+
 export const enSchoolNotes = {
   bauhaus: {
     era: "1919–1933 · Germany",

@@ -731,6 +731,10 @@ html:not(.js) .quick-install .btn { display: none; }
 .article-body .plate-original { margin: 0 0 16px; }
 
 .palette-swatch { width: 28px; height: 28px; border: 1px solid var(--c-rule); flex: none; }
+.palette-table { min-width: 560px; }
+.palette-table th, .palette-table td { vertical-align: middle; }
+.palette-table code { white-space: nowrap; }
+.palette-table .palette-swatch { display: inline-block; vertical-align: middle; margin-right: 10px; }
 .mix-recommendations p { margin-top: 6px; color: var(--c-muted); }
 .mix-recommendations a, .article-facts dd a { display: inline-flex; align-items: center; min-width: 32px; min-height: 32px; }
 .related-links { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-block: 20px; }
