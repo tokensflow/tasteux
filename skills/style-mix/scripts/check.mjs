@@ -244,15 +244,22 @@ const loadImages = (b, selector) => b.evaluate(async (s) => {
 async function pixelContrast(b) {
   const boxes = await b.evaluate(() => {
     const name = (n) => `${n.tagName.toLowerCase()}${n.id ? `#${n.id}` : n.classList.length ? `.${[...n.classList].slice(0, 2).join(".")}` : ""}`;
+    // 只量元素自己的文字占的范围（直接子文本节点的 Range），框里同色的图标、下划线、边框不算底色
+    const textBox = (el) => {
+      const rects = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).map((n) => { const g = document.createRange(); g.selectNodeContents(n); return g.getBoundingClientRect(); }).filter((q) => q.width > 0 && q.height > 0);
+      if (!rects.length) return el.getBoundingClientRect();
+      const left = Math.min(...rects.map((q) => q.left)), top = Math.min(...rects.map((q) => q.top));
+      return { left, top, width: Math.max(...rects.map((q) => q.right)) - left, height: Math.max(...rects.map((q) => q.bottom)) - top };
+    };
     return [...document.querySelectorAll("[data-sm-px]")].map((el) => {
-      const r = el.getBoundingClientRect();
+      const r = textBox(el);
       return { need: Number(el.dataset.smPx), fg: getComputedStyle(el).color, label: `${name(el)} "${el.textContent.trim().replace(/\s+/g, " ").slice(0, 16)}"`, pseudo: el.hasAttribute("data-sm-pseudo"),
         clip: { x: Math.max(0, r.left + scrollX), y: Math.max(0, r.top + scrollY), width: Math.ceil(r.width), height: Math.ceil(r.height), scale: 1 } };
     });
   });
   if (!boxes.length) return { failed: [], unknown: 0 };
   await b.evaluate(() => new Promise((r) => {
-    document.head.append(Object.assign(document.createElement("style"), { id: "sm-px-hide", textContent: "*, *::before, *::after { -webkit-text-fill-color: transparent !important; text-shadow: none !important; -webkit-text-stroke-width: 0 !important; text-decoration-line: none !important; caret-color: transparent !important; } [data-sm-px] { border-color: transparent !important; outline: none !important; box-shadow: none !important; }" }));
+    document.head.append(Object.assign(document.createElement("style"), { id: "sm-px-hide", textContent: "*, *::before, *::after { -webkit-text-fill-color: transparent !important; text-shadow: none !important; -webkit-text-stroke-width: 0 !important; text-decoration-line: none !important; caret-color: transparent !important; } [data-sm-px] { border-color: transparent !important; outline: none !important; box-shadow: none !important; } [data-sm-px] :is(svg, img, picture, video, canvas) { visibility: hidden !important; }" }));
     requestAnimationFrame(() => requestAnimationFrame(r));
   }));
   const failed = [];

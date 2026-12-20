@@ -78,8 +78,8 @@ const entering = page(`${base} .wrap { grid-column: 1 / -1; overflow: clip; } .f
 const skewed = (ok) => page(`${base} .sk { grid-column: 1 / -1; position: relative; isolation: isolate; padding: 24px 64px; color: var(--bg); } .sk::before { content: ""; position: absolute; inset: 0; background: ${ok ? "var(--ink)" : "var(--surface)"}; transform: skewX(-12deg); z-index: -1; }`, `<div class="sk"><p>Text on a slanted card</p></div>`);
 // tasteux.com 首页的复制光带：::after 平时用 translateX(-100%) 停在框外、被 overflow: hidden 裁掉，不在文字下面，不能按像素量（按钮的描边会被当成最差底色）；光带停在框里时才算
 const sweep = (parked) => page(`${base} .sheet { grid-column: 1 / -1; position: relative; overflow: hidden; background: var(--ink); color: var(--bg); padding: 16px; } .sheet::after { content: ""; position: absolute; inset: 0; background: var(--bg); ${parked ? "transform: translateX(-100%);" : ""} } .sheet button { background: none; color: var(--bg); border: 1px solid var(--bg); min-width: 44px; min-height: 44px; padding: 0 12px; }`, `<div class="sheet"><code>npx skills add tokensflow/tasteux</code> <button type="button">Copy</button></div>`);
-// 未来主义那版：卡片的底是 ::before 的平行四边形，链接用 border-bottom / box-shadow 画下划线，颜色就是字色；按像素量时这两条线不算底色
-const underlined = page(`${base} .pg { grid-column: 1 / -1; position: relative; isolation: isolate; padding: 24px 64px; } .pg::before { content: ""; position: absolute; inset: 0; background: var(--surface); transform: skewX(-12deg); z-index: -1; } .pg a { color: var(--ink); display: inline-block; min-height: 32px; line-height: 32px; }`, `<div class="pg"><a href="/a" style="border-bottom: 2px solid currentColor">GitHub</a> <a href="/b" style="box-shadow: inset 0 -2px currentColor">GitHub</a></div>`);
+// 未来主义那版：卡片的底是 ::before 的平行四边形，链接用 border-bottom / box-shadow 画下划线、带一个 currentColor 的 SVG 箭头，颜色都是字色；按像素量时它们都不算底色
+const underlined = page(`${base} .pg { grid-column: 1 / -1; position: relative; isolation: isolate; padding: 24px 64px; } .pg::before { content: ""; position: absolute; inset: 0; background: var(--surface); transform: skewX(-12deg); z-index: -1; } .pg a { color: var(--ink); display: inline-block; min-height: 32px; line-height: 32px; }`, `<div class="pg"><a href="/a" style="border-bottom: 2px solid currentColor">GitHub</a> <a href="/b" style="box-shadow: inset 0 -2px currentColor">GitHub</a> <a href="/c">GitHub <svg class="ico" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path d="M2 12 12 2M5 2h7v7" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div>`);
 // 超过 1s 或循环的动画：减少动态效果时首屏要有"播放动效"按钮，按了要真的动。
 // 动效写在媒体查询里时按钮打不开它；挂在 html.motion 下、用 DESIGN.md 的动效开关脚本时不报
 const looping = (kind, script = "") => kind === "switch"
@@ -236,7 +236,7 @@ test("browser check passes a page that follows DESIGN.md and fails each broken r
       },
       async () => { // gradient
         const grad = (await check(dir, "grad-bad", overGrad(false), "--design", design)).findings.filter((f) => f.check === "contrast");
-        assert.ok(grad.some((f) => f.level === "FAIL" && f.samples.some((x) => /^p "Text over a grad" worst background pixel 1\.\d\d:1 \(needs 4\.5\)$/.test(x))), JSON.stringify(grad));
+        assert.ok(grad.some((f) => f.level === "FAIL" && f.samples.some((x) => /^p "Text over a grad" worst background pixel [0-3]\.\d\d:1 \(needs 4\.5\)$/.test(x))), JSON.stringify(grad));
         const gradOk = (await check(dir, "grad-ok", overGrad(true), "--design", design)).findings.filter((f) => f.check === "contrast");
         assert.deepEqual(gradOk, [], JSON.stringify(gradOk));
       },
