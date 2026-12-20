@@ -560,8 +560,8 @@ function audit(spec) {
     const cols = cs.gridTemplateColumns.split(" ").map(parseFloat), rows = cs.gridTemplateRows.split(" ").map(parseFloat);
     if (cols.some(isNaN) || rows.some(isNaN) || cols.length * rows.length > 400) continue;
     const r = el.getBoundingClientRect();
-    // 吸顶（sticky）的子元素会跟着滚动滑过自己所在的整段，按它往下能滑到容器底来算覆盖
-    const kids = [...el.children].filter((k) => { const ks = getComputedStyle(k); return ks.display !== "none" && !/^(absolute|fixed)$/.test(ks.position); }).map((k) => { const kr = k.getBoundingClientRect(); return getComputedStyle(k).position === "sticky" ? { left: kr.left, right: kr.right, top: kr.top, bottom: Math.max(kr.bottom, r.bottom) } : kr; });
+    // 吸顶（sticky）的子元素会跟着滚动滑过自己所在的整段；量的时候页面可能已经滚到别处、它停在格子的任一端，所以按容器顶到容器底整段算覆盖
+    const kids = [...el.children].filter((k) => { const ks = getComputedStyle(k); return ks.display !== "none" && !/^(absolute|fixed)$/.test(ks.position); }).map((k) => { const kr = k.getBoundingClientRect(); return getComputedStyle(k).position === "sticky" ? { left: kr.left, right: kr.right, top: Math.min(kr.top, r.top), bottom: Math.max(kr.bottom, r.bottom) } : kr; });
     const cg = parseFloat(cs.columnGap) || 0, rg = parseFloat(cs.rowGap) || 0;
     let empty = 0;
     let y = r.top + parseFloat(cs.borderTopWidth) + parseFloat(cs.paddingTop);
