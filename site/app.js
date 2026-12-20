@@ -2,7 +2,7 @@ import { plateMarkup, structurePickerMarkup, surfacePickerMarkup, groupPickerMar
 import { imageUrls, setImageSource, clearImageSource, fallbackImage } from "./images.mjs";
 import { createFontLoader, fontsHref } from "./fonts.mjs";
 import { heroMarkup, enhanceHero } from "./hero.mjs";
-import { contrast, paletteVars } from "./palette.mjs";
+import { contrast, paletteVars, texAngle } from "./palette.mjs";
 import { createStyle } from "./style.mjs";
 import { UI, clause as clauseIn, joinList } from "./i18n.mjs";
 import { INSTALL_TARGETS as TARGETS, installCommand, targetButtonsMarkup, skillVersionsMarkup, localTarget } from "./install.mjs";
@@ -62,6 +62,8 @@ function paint(el, S, F) {
   el.style.setProperty("--display-transform", t.display.transform);
   el.style.setProperty("--display-tracking", t.display.tracking);
   el.style.setProperty("--tex-level", m.level);
+  const angle = texAngle(S, m.kind);
+  if (angle) el.style.setProperty("--tex-angle", angle); else el.style.removeProperty("--tex-angle");
   el.dataset.structure = S.id;
   el.dataset.texture = m.kind;
   const img = el.querySelector(".pv-img img");

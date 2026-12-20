@@ -9,7 +9,7 @@ import { imageMarkup } from "../site/images.mjs";
 import { buildAssets, versionPage } from "./assets.mjs";
 import { heroMarkup } from "../site/hero.mjs";
 import { writeShowcase } from "./showcase.mjs";
-import { paletteVars, oklchToHex } from "../site/palette.mjs";
+import { paletteVars, oklchToHex, texAngle } from "../site/palette.mjs";
 import { fontsHref } from "../site/fonts.mjs";
 import { skillVersionsMarkup } from "../site/install.mjs";
 import { buildSkillPackages } from "./skill-packages.mjs";
@@ -121,6 +121,7 @@ function previewMarkup(template, S, F, imageBase, en = false) {
     "--display-transform": st.type.display.transform,
     "--display-tracking": st.type.display.tracking,
     "--tex-level": level,
+    ...(level && texAngle(S, F.texture.kind) && { "--tex-angle": texAngle(S, F.texture.kind) }),
   };
   const style = Object.entries(vars).map(([k, v]) => `${k}:${v}`).join(";");
   const tpl = template.match(/<template id="pv-tpl">\s*([\s\S]*?)\s*<\/template>/)[1];

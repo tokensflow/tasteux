@@ -453,7 +453,7 @@
 .pv[data-texture="dapple"] .pv-tex {
   inset: -30%;
   opacity: calc(var(--tex-level) * 0.25); /* 色斑用的是饱和的强调色，同样强度下比噪点抢眼得多，系数压低 */
-  transform: rotate(-24deg);
+  transform: rotate(var(--tex-angle, -24deg)); /* 骨架禁止斜线时 app.js / 构建写 --tex-angle: 0deg，和 skill 的 textures.css 一致 */
   background:
     radial-gradient(24px 7px at 30% 40%, var(--accent2) 0 80%, transparent 100%) 0 0 / 92px 68px,
     radial-gradient(19px 6px at 70% 22%, var(--accent3) 0 80%, transparent 100%) 0 0 / 113px 83px,

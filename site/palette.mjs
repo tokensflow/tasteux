@@ -58,3 +58,6 @@ export function paletteVars(palette, slots) {
     "--accent-text": contrast(p.accent, p.bg) >= 3 ? p.accent : p.ink,
   };
 }
+
+// 色斑层默认斜铺 -24deg；骨架禁止斜线（风格派、敦煌）时放平。和 skill 的 style.mjs（flatTexture）同一条规则，DESIGN.md 里写的也是 --tex-angle: 0deg。
+export const texAngle = (S, kind) => (kind === "dapple" && S.structure.dont.some((d) => /斜线|diagonal/i.test(d)) ? "0deg" : null);
