@@ -1,6 +1,7 @@
 ---
 name: style-mix
 description: "Mixes two art movements (Bauhaus, Ukiyo-e, Fauvism, Dunhuang murals, ...) into a web design system: one movement sets the structure (layout, type, motion), the other the surface (color, texture, motifs). Outputs DESIGN.md, a coding-agent prompt, an image-generation prompt, and optionally builds a page, or restyles and iterates an existing site against its DESIGN.md. Use when the user names a painting school or art movement for a web page or image, says X × Y, X structure with Y colors, restyle my site as an art movement, keep iterating the site from DESIGN.md, or in Chinese 流派混合, 画派风格, 包豪斯风格, 浮世绘风格, 敦煌壁画风格, 水墨风格, X 的骨架配 Y 的颜色, 用艺术流派改版网站, 按 DESIGN.md 继续迭代官网."
+allowed-tools: Bash(node "${CLAUDE_SKILL_DIR}/scripts/mix.mjs" *) Bash(node "${CLAUDE_SKILL_DIR}/scripts/check.mjs" *)
 license: MIT. LICENSE has the full terms; artworks and fonts keep their own licenses.
 metadata:
   keywords: "style mix, art movement style, art movement web design, Bauhaus page, Ukiyo-e website, Constructivism, De Stijl, Mondrian, Art Deco, Memphis, Minimalism, Fauvism, Pop art, Art Nouveau, Baroque, Rococo, Impressionism, Pointillism, Expressionism, Surrealism, Dada, Cubism, Futurism, Suprematism, Dunhuang murals, blue-green landscape, Chinese ink wash, gongbi, X × Y, restyle website, iterate website, 流派混合, 画派风格, 艺术流派, 立体主义, 未来主义, 至上主义, 构成主义, 达达, 风格派, 蒙德里安, 包豪斯, 装饰艺术, 极简主义, 孟菲斯, 敦煌壁画, 青绿山水, 水墨, 宋画, 工笔花鸟, 浮世绘, 巴洛克, 洛可可, 印象派, 点彩派, 新艺术运动, 野兽派, 表现主义, 超现实主义, 波普, X 风格的网页, 网站改版, 迭代官网"
@@ -8,7 +9,7 @@ metadata:
 
 # Style Mix: mix two art movements into one web style
 
-The movement data is `schools.json` in this directory; the mixing rules are in `references/mixing.md`. Never describe a movement from memory: every color, font and rule comes from the data.
+`${CLAUDE_SKILL_DIR}` below is this skill's directory (Claude Code fills it in; in other agents use the path of the folder that holds this file). The movement data is `schools.json` in this directory; the mixing rules are in `references/mixing.md`. Never describe a movement from memory: every color, font and rule comes from the data.
 
 ## Output language
 
@@ -24,8 +25,8 @@ Two scripts, both need only Node 22+ and no dependencies (`scripts/style.mjs` is
 Whenever Node is available, use mix.mjs; do not compute by hand:
 
 ```
-node <this directory>/scripts/mix.mjs bauhaus fauvism --subject "a poster for an independent bookstore"
-node <this directory>/scripts/mix.mjs 包豪斯 野兽派 --subject "a poster for an independent bookstore" --lang zh
+node "${CLAUDE_SKILL_DIR}/scripts/mix.mjs" bauhaus fauvism --subject "a poster for an independent bookstore"
+node "${CLAUDE_SKILL_DIR}/scripts/mix.mjs" 包豪斯 野兽派 --subject "a poster for an independent bookstore" --lang zh
 ```
 
 - Argument order is structure, then surface: first the movement that owns layout, then the one that owns color. Movements can be given by English name, Chinese name or id. One movement gives the pure form; a third one only contributes motifs.
@@ -78,7 +79,7 @@ Whenever a page is built or changed, actually open it. Do not call it done from 
 1. **Run the check** whenever the page opens in a browser (local preview URL or HTML file):
 
    ```
-   node <this directory>/scripts/check.mjs http://localhost:3000/ [more page URLs...] --design DESIGN.md --shot "#hero"
+   node "${CLAUDE_SKILL_DIR}/scripts/check.mjs" http://localhost:3000/ [more page URLs...] --design DESIGN.md --shot "#hero"
    ```
 
    It screenshots at 1440px and 390px and checks: text contrast (against whatever is actually painted behind the text, including absolutely positioned color planes; text over an image or gradient is measured against the worst background pixel with the glyphs hidden), radius, shadow, buttons (bevels, double borders), texture tile seams, gradient text, glass effects, extra accents and off-palette colors, heading and body fonts, one font family loaded with two font-display values, horizontal overflow, tap target size on phones (the threshold comes from the "Tap targets" line under DESIGN.md "Accessibility": 32px in new files, 24px for old files without that line; `--min-target 32` overrides it; inline links inside body sentences are exempt), `lang` / `title` / h1 / image alt, originals (`[data-original]` gets no filter or transparency, nothing is drawn over it or its caption, and the caption links the source), Tab focus rings, animations still running with reduced motion, horizontal overflow at any scroll position (the page is scrolled in half-viewport steps, so scroll-driven camera zooms are caught), and emoji-capable characters in rendered text (Unicode Emoji=Yes characters render as color emoji on iPhone; use inline SVG icons), and elements inside main that scroll on their own. Tension WARNs (only on the first page passed, so put the showcase page first): largest type below the structure's ratio to body text, more than two large high-contrast blocks competing, 8+ identical ornament copies (icons inside buttons and forms are exempt), scattered accent color over the structure's cap (the single largest accent-filled shape, the lead, is exempt). Contrast and originals overlap are measured with reduced motion emulated, so scroll-driven animations are at rest. The first line is `CHECK: PASS` or `CHECK: FAIL`; the exit code is 1 when anything fails. The report is in English for an English DESIGN.md and in Chinese for a Chinese one; `--lang en|zh` overrides that.

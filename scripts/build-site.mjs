@@ -289,9 +289,9 @@ export let lastBuildDates = {};
 
 export async function buildSite(output) {
   output = path.resolve(output);
-  const protectedPaths = [root, ...["site", "skill", "scripts"].map((dir) => path.join(root, dir))];
+  const protectedPaths = [root, ...["site", "skill", "skills", "scripts"].map((dir) => path.join(root, dir))];
   if (output === path.parse(output).root || protectedPaths.some((dir) => output === path.resolve(dir)) || root.startsWith(output + path.sep) || ["site", "skill", "scripts"].some((dir) => output.startsWith(path.join(root, dir) + path.sep))) throw new Error("生成目录不能覆盖源码或仓库根目录");
-  const data = JSON.parse(await fs.readFile(path.join(root, "skill/schools.json"), "utf8"));
+  const data = JSON.parse(await fs.readFile(path.join(root, "skills/style-mix/schools.json"), "utf8"));
   const byId = Object.fromEntries(data.schools.map((s) => [s.id, s]));
   for (const id of FEATURED_IDS) {
     if (!byId[id] || !schoolNotes[id]) throw new Error(`缺少流派或编辑内容：${id}`);
@@ -303,7 +303,8 @@ export async function buildSite(output) {
   const legacyAssets = path.join(output, "site/assets");
   if ((await fs.stat(legacyAssets).catch(() => null))?.isDirectory()) await fs.cp(legacyAssets, path.join(output, "assets"), { recursive: true, filter });
   await fs.cp(path.join(root, "site"), output, { recursive: true, filter });
-  await fs.cp(path.join(root, "skill"), path.join(output, "skill"), { recursive: true, filter });
+  // 技能的真身在 skills/style-mix（skills.sh、Claude Code 和目录站爬虫都找这里）；根目录的 skill 只是指向它的软链接，复制真身，网站路径仍是 /skill/
+  await fs.cp(path.join(root, "skills/style-mix"), path.join(output, "skill"), { recursive: true, filter });
   await buildSkillPackages(output);
   await writeShowcase(output, data.schools);
   const assets = await buildAssets(output, data);

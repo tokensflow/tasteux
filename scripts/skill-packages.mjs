@@ -7,7 +7,7 @@ import { promisify } from "node:util";
 import { INSTALL_TARGETS, SKILL_FILES } from "../site/install.mjs";
 
 const exec = promisify(execFile);
-const source = fileURLToPath(new URL("../skill/", import.meta.url));
+const source = fileURLToPath(new URL("../skills/style-mix/", import.meta.url));
 // 压缩包要每次构建字节一致：文件顺序按 SKILL_FILES，时间戳固定，zip -X 不写 uid/gid 和扩展时间，时区固定 UTC
 const FIXED_TIME = new Date("2026-01-01T00:00:00Z");
 

@@ -4,6 +4,7 @@
 
 ## 结构
 
+- 技能的真身在 `skills/style-mix/`（skills.sh、Claude Code 和 Cult of Claude 这类目录站的爬虫只在 `skills/`、`.claude/skills/` 下找）；根目录的 `skill` 是指向它的软链接，下文和脚本里的 `skill/` 路径都经它生效，只改 `skills/style-mix/` 这一份。构建复制真身，网站上的路径仍是 `/skill/`。SKILL.md 的 `allowed-tools` 只预先批准 `node "${CLAUDE_SKILL_DIR}/scripts/mix.mjs"` 和 `check.mjs` 两条命令，不批准整个 node。
 - `skill/schools.json`：唯一数据源。24 个流派按年代排序，每个都有 `group`（east / classic / modern）、调色板（OKLCH）、质感、母题、生图媒介和色彩禁忌；能当骨架（主流派）的 10 个另有 `structure`（栅格、规则、字体、动效、布局禁忌、`accentSlots`、`textureCap`）。
 - `skill/SKILL.md`：技能入口，英文写成（description 和 keywords 保留中文触发词），规定输出格式（展签、DESIGN.md、代码提示词、生图提示词）和输出语言：跟随用户对话语言，中文用户用 `--lang zh`，英文或判断不了时默认英文。
 - `skill/references/mixing.md`：混合规则。骨架管布局、字体和动效，表皮管颜色、质感和母题，不取平均。
