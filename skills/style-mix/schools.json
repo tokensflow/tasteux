@@ -102,7 +102,8 @@
           "区块用 clip-path 切成不规则四边形，相邻区块互相压住一角",
           "标题出现两次：一次正常，一次错位做成残影；残影是加了 aria-hidden 的副本，用描边空心字，不用半透明的实心字",
           "用细直线做素描辅助线，穿过多个区块",
-          "碎面叠在一起时用半透明，叠出第三种颜色"
+          "碎面叠在一起时用半透明，叠出第三种颜色",
+          "项目数会变：最后一排的碎面互相压满，不留露出底色的空洞"
         ],
         "radius": "0",
         "border": "1px 直线",
@@ -207,7 +208,8 @@
               "Clip sections into irregular quadrilaterals with clip-path so neighboring blocks overlap at one corner",
               "Set the headline twice—once straight, once offset as an echo; the echo is an aria-hidden copy in outlined hollow type, never a translucent solid copy",
               "Draw thin, straight construction lines across multiple sections like layout guides",
-              "Keep overlapping facets translucent so they blend into a third color"
+              "Keep overlapping facets translucent so they blend into a third color",
+              "The item count changes: let the last row of facets overlap until it is full, with no holes showing the background"
             ],
             "radius": "0",
             "border": "1px straight rules",
@@ -1304,7 +1306,8 @@
           "只有水平和垂直方向，禁止斜线和曲线",
           "彩色格子约占一成，不超过两成；其余是白格和 --surface 格",
           "黑线不一定画到边，可以停在格子中间，也可以两条平行成对出现",
-          "文字放在白格里，靠格子大小表达层级"
+          "文字放在白格里，靠格子大小表达层级",
+          "项目数会变：最后一行补满，空位做成白格（--bg）或一个彩色格，不能露出栅格底色"
         ],
         "radius": "0",
         "border": "6–10px 黑线，格子之间的间隙就是线",
@@ -1411,7 +1414,8 @@
               "Horizontals and verticals only—no diagonals, no curves",
               "Colored cells cover roughly 10% of the page, never more than 20%; the rest are white cells and --surface cells",
               "Grid lines need not reach the edge: they may terminate mid-cell or run in parallel pairs",
-              "Place body text inside white cells and let cell proportions establish hierarchy"
+              "Place body text inside white cells and let cell proportions establish hierarchy",
+              "The item count changes: fill the last row, turning empty slots into white (--bg) cells or one colored cell, so the grid background never shows through"
             ],
             "radius": "0",
             "border": "6–10px black grid lines forming the cell gaps",
@@ -1550,7 +1554,8 @@
           "标题巨大、左对齐，可以旋转 90° 竖放在侧边",
           "用圆、方、三角三种基本形划分区域",
           "色块直接承载内容，不靠阴影区分层级",
-          "4–8px 粗黑条做分隔"
+          "4–8px 粗黑条做分隔",
+          "项目数会变：最后一行补满，空位放一个基本形色块或 --bg 格，不留半行空、不露出栅格底色"
         ],
         "radius": "0（几何圆形作为图形可用）",
         "border": "无描边，用色块和粗黑条分区",
@@ -1643,7 +1648,8 @@
               "Set an oversized flush-left headline; it may rotate 90° along the vertical edge",
               "Partition zones with the three geometric primitives: circle, square, and triangle",
               "Let solid color blocks carry content directly—never rely on shadows for hierarchy",
-              "Divide sections with heavy 4–8px black bars"
+              "Divide sections with heavy 4–8px black bars",
+              "The item count changes: fill the last row with a primary-shape block or a --bg cell, never leaving half a row empty or the grid background showing"
             ],
             "radius": "0 (pure geometric circles permitted as graphic accents)",
             "border": "No outlines; zone layouts with solid color blocks and heavy black bars",

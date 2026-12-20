@@ -280,8 +280,31 @@ export function createStyle(data) {
     ? `Use motifs primarily in hero visuals and illustrations. ${m.pure ? "They" : "Where they don't conflict with the structure rules, they"} may also appear as isolated graphic accents in the UI, but never as repeating background patterns. If a motif clashes with the structure, confine it to illustrations (mixing.md §4).`
     : `母题首先用在主视觉和插图里。${m.pure ? "" : "和骨架规则不冲突时，"}也可以做成界面上的单个图形，但不要铺成重复的底纹。有冲突时按 mixing.md 第 4 条只放进插图。`;
   const motion = (st, en) => en
-    ? `${st.motion.desc} (${st.motion.duration} ${st.motion.easing}). Hover on cards, links and images: ${st.motion.hover}; 150–250ms, transform and color only, and the same feedback on :focus-visible; touch screens have no hover, so give :active the press feedback. Skip transitions for keyboard-shortcut state changes, and respect prefers-reduced-motion. Showcase pages play one entrance on the first screen (or the showcase area) as soon as it loads, without waiting for scroll, then rest; a visitor who never scrolls still sees the page come alive. Under reduced motion show the settled frame. Only an entrance longer than about 1s or a looping animation also needs a small \"Play motion\" button and one line saying motion is paused because the device asked for less motion (it plays only when pressed); a short entrance that rests within 1s just shows its last frame.`
-    : `${st.motion.desc}，${st.motion.duration} ${st.motion.easing}。卡片、链接和图片的悬停：${st.motion.hover}；150–250ms，只动 transform 和颜色，:focus-visible 给同样的反馈；触屏没有悬停，按下的反馈放在 :active 上。用键盘快捷键触发的状态切换不加过渡，遵守 prefers-reduced-motion。展示页的首屏（或展示区）一打开就自己放一段进场，不等滚动，放完停住；访客不滚动也能看到页面活起来。减少动态效果时显示定格画面。只有超过约 1s 的进场或会循环的动画，才另配一个小的\"播放动效\"按钮和一行说明（设备要求减少动态效果，所以暂停了），按了才播放；1s 以内放完就停的进场直接显示最后一帧。`;
+    ? `${st.motion.desc} (${st.motion.duration} ${st.motion.easing}). Hover on cards, links and images: ${st.motion.hover}; 150–250ms, transform and color only, and the same feedback on :focus-visible; touch screens have no hover, so give :active the press feedback. Skip transitions for keyboard-shortcut state changes, and respect prefers-reduced-motion. Showcase pages play one entrance on the first screen (or the showcase area) as soon as it loads, without waiting for scroll, then rest; a visitor who never scrolls still sees the page come alive. Under reduced motion show the settled frame. Only an entrance longer than about 1s or a looping animation also needs a small \"Play motion\" button and one line saying motion is paused because the device asked for less motion (it plays only when pressed); a short entrance that rests within 1s just shows its last frame. Hang every animation, transition and scroll camera under the html.motion class, never inside @media (prefers-reduced-motion: no-preference): a media query cannot be switched on by a button. The motion switch script below adds the class when the device allows motion and follows changes to that setting; on pages that need the button, mark the first-screen lede with data-motion-note and the script inserts the note and the button after it.`
+    : `${st.motion.desc}，${st.motion.duration} ${st.motion.easing}。卡片、链接和图片的悬停：${st.motion.hover}；150–250ms，只动 transform 和颜色，:focus-visible 给同样的反馈；触屏没有悬停，按下的反馈放在 :active 上。用键盘快捷键触发的状态切换不加过渡，遵守 prefers-reduced-motion。展示页的首屏（或展示区）一打开就自己放一段进场，不等滚动，放完停住；访客不滚动也能看到页面活起来。减少动态效果时显示定格画面。只有超过约 1s 的进场或会循环的动画，才另配一个小的\"播放动效\"按钮和一行说明（设备要求减少动态效果，所以暂停了），按了才播放；1s 以内放完就停的进场直接显示最后一帧。所有动画、过渡和滚动镜头都挂在 html.motion 这个类下面，不写进 @media (prefers-reduced-motion: no-preference)：媒体查询没法被按钮打开。下面的动效开关脚本在设备允许动效时加上这个类，并跟着这项设置的变化走；需要按钮的页面给首屏导语加 data-motion-note，脚本会在它后面插入说明和按钮。`;
+  // 动效开关：动效挂在 html.motion 下，按钮才打得开；跟着 matchMedia 的变化走，check.mjs 切换减少动态效果时页面照样静下来
+  const motionSwitch = (en) => [
+    "<script>",
+    en ? "// Motion switch: put it in <head>; every animation, transition and scroll camera hangs under html.motion" : "// 动效开关：放在 <head> 里；所有动画、过渡和滚动镜头都挂在 html.motion 下面",
+    "(() => {",
+    "  const root = document.documentElement;",
+    "  const mq = matchMedia(\"(prefers-reduced-motion: reduce)\");",
+    "  let asked = false;",
+    "  const sync = () => root.classList.toggle(\"motion\", asked || !mq.matches);",
+    "  mq.addEventListener(\"change\", sync);",
+    "  sync();",
+    "  addEventListener(\"DOMContentLoaded\", () => {",
+    "    const spot = document.querySelector(\"[data-motion-note]\");",
+    "    if (!spot || !mq.matches) return;",
+    `    const note = Object.assign(document.createElement("p"), { className: "motion-note", textContent: "${en ? "Motion is paused because your device asks for less motion. " : "设备要求减少动态效果，所以动效暂停了。"}" });`,
+    `    const play = Object.assign(document.createElement("button"), { type: "button", textContent: "${en ? "Play motion" : "播放动效"}" });`,
+    "    play.addEventListener(\"click\", () => { asked = true; sync(); note.remove(); });",
+    "    note.append(play);",
+    "    spot.after(note);",
+    "  });",
+    "})();",
+    "</script>",
+  ];
   // 滚动镜头：展示页随滚动运动的镜头。每个骨架在 structure.motion.camera 里定方式（glide / pullback / split / jolt / none），cameraMove 写具体怎么动
   const CAMERA = {
     glide: {
@@ -303,7 +326,7 @@ export function createStyle(data) {
       "- Scale only images and ornament, never a block holding body text: text blurs while it scales, so text blocks translate and fade only.",
       "- Animate only transform and opacity (or the scale and translate properties) with CSS animation-timeline: scroll() / view(), plus a requestAnimationFrame fallback that writes 0–1 progress variables.",
       "- Originals (figure[data-original]) may only scale and translate, via the scale and translate properties so they compose with other transforms; never fade them.",
-      "- Wrap it all in @media (prefers-reduced-motion: no-preference) so the page is static under reduced motion. Give every section with moving or scaled children overflow-x: clip (not hidden, which breaks sticky children).",
+      "- Hang it all under html.motion (the motion switch in Motion), so the page is static under reduced motion until the visitor presses Play motion. Give every section with moving or scaled children overflow-x: clip (not hidden, which breaks sticky children).",
     ];
     return [
       `- 滚动镜头（只在展示页，${mode}）：${mo.cameraMove}。幅度：${CAMERA[mode].zh}。`,
@@ -312,7 +335,7 @@ export function createStyle(data) {
       "- 缩放只作用在图片和装饰上，不作用在带正文的块上：缩放中的文字会糊，带正文的块只平移和淡入。",
       "- 只动 transform 和 opacity（或 scale、translate 属性），用 CSS animation-timeline: scroll() / view()，再加一个 requestAnimationFrame 兜底，写 0–1 的进度变量。",
       "- 原作（figure[data-original]）只能缩放和平移，用 scale、translate 属性以便和别的变换叠加；不能淡入淡出。",
-      "- 整套写在 @media (prefers-reduced-motion: no-preference) 里，减少动态效果时页面静止。含运动或缩放子元素的区块加 overflow-x: clip（不用 hidden，否则 sticky 子元素失效）。",
+      "- 整套挂在 html.motion 下面（见\"动效\"里的动效开关），减少动态效果时页面静止，访客按了\"播放动效\"才动。含运动或缩放子元素的区块加 overflow-x: clip（不用 hidden，否则 sticky 子元素失效）。",
     ];
   }
   // 这几种质感在 references/textures.css 里用 data: URI 的 SVG 遮罩；CSP 的 img-src 不放行 data: 时浏览器静默挡掉，页面上什么都看不到（mix.test 核对这份名单和 textures.css 一致）
@@ -430,7 +453,7 @@ export function createStyle(data) {
         `[Motifs] ${m.motifs.join(", ")}. ${motifRule(m, true)}`,
         ...(F.frames?.length ? [`[UI frames] ${F.frames.join("; ")}`] : []),
         ...(F.works?.length ? [`[Hero visual] ${OWN(m, true)} Otherwise prefer public-domain ${F.name} originals (see "Originals" in DESIGN.md), credited with source and license; no filters, texture, or cropped inscriptions.`] : [`[Hero visual] ${OWN(m, true)} Otherwise ${S.works?.length && !m.pure ? `generate the hero with the image prompt, since ${F.name} has no public-domain originals. Do not use ${S.name} originals instead: the surface movement owns the visuals.` : "generate the hero with the image prompt."}`]),
-        `[Motion] ${motion(st, true)}`, ...camera(m, true),
+        `[Motion] ${motion(st, true)}`, ...motionSwitch(true), ...camera(m, true),
         `[Icons] ${T.en.icons}`,
         `[Don't] ${m.dont.join(", ")}. Avoid gradient text, default glassmorphic cards, or generic rounded card grids with soft drop shadows.`,
         "[Accessibility]", ...a11y(m, "en"), L.target,
@@ -455,7 +478,7 @@ export function createStyle(data) {
       `【母题】${m.motifs.join("、")}。${motifRule(m)}`,
       ...(F.frames?.length ? [`【界面框式】${F.frames.join("；")}`] : []),
       ...(F.works?.length ? [`【主视觉】${OWN(m, false)}其他网站优先用${F.name}的公有领域原作（见 DESIGN.md「原作」），写明出处和许可，不加滤镜、不铺质感、不裁题款。`] : [`【主视觉】${OWN(m, false)}${S.works?.length && !m.pure ? `其他网站用生图提示词生成：${F.name}没有公有领域原作，不要拿${S.name}的原作代替，画面归表皮流派管。` : "其他网站用生图提示词生成。"}`]),
-      `【动效】${motion(st)}`, ...camera(m, false),
+      `【动效】${motion(st)}`, ...motionSwitch(false), ...camera(m, false),
       `【图标】${T.zh.icons}`,
       `【禁止】${m.dont.join("、")}。不要使用渐变文字、默认玻璃卡片、通用圆角阴影卡片网格。`,
       "【无障碍】", ...a11y(m, "zh"), L.target,
@@ -603,7 +626,7 @@ export function createStyle(data) {
       "## Motifs", m.motifs.join(", "), motifRule(m, true), "",
       ...(F.frames?.length ? ["UI frames (apply directly to header bars, card borders, or image frames; omit from image prompts):", ...F.frames.map((x) => `- ${x}`), ""] : []),
       ...originals(m, true),
-      "## Motion", motion(st, true), ...camera(m, true), "",
+      "## Motion", motion(st, true), "```html", ...motionSwitch(true), "```", ...camera(m, true), "",
       "## Icons", T.en.icons, "",
       "## Don't", ...m.dont.map((d) => `- ${d}`), "- Gradient text, default glassmorphic cards, or generic rounded card grids with soft drop shadows", "",
       "## Accessibility", ...a11y(m, "en"), L.target, "",
@@ -655,7 +678,7 @@ export function createStyle(data) {
       "## 母题", m.motifs.join("、"), motifRule(m), "",
       ...(F.frames?.length ? ["界面框式（可以直接做成顶栏、卡片边框、图片框，不进生图提示词）：", ...F.frames.map((x) => `- ${x}`), ""] : []),
       ...originals(m),
-      "## 动效", motion(st), ...camera(m, false), "",
+      "## 动效", motion(st), "```html", ...motionSwitch(false), "```", ...camera(m, false), "",
       "## 图标", T.zh.icons, "",
       "## 禁止", ...m.dont.map((d) => `- ${d}`), "- 渐变文字、默认玻璃卡片、通用圆角阴影卡片网格", "",
       "## 无障碍", ...a11y(m, "zh"), L.target, "",

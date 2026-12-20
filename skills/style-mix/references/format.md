@@ -70,7 +70,7 @@ x-style-mix: "{主.id}+{副.id}"
 母题首先用在主视觉和插图里。纯粹形态或没有冲突时，母题也可以做成界面上的单个图形（比如包豪斯的圆、方、三角），但不要铺成重复的底纹。有冲突时按 mixing.md 第 4 条只放进插图。
 
 ## 动效
-{motion.desc}，{duration} {easing}。卡片、链接和图片的悬停：{motion.hover}；150–250ms，只动 transform 和颜色，:focus-visible 给同样的反馈；触屏没有悬停，按下的反馈放在 :active 上。用键盘快捷键触发的状态切换不加过渡，遵守 prefers-reduced-motion。展示页的首屏（或展示区）一打开就自己放一段进场，不等滚动，放完停住；访客不滚动也能看到页面活起来。减少动态效果时显示定格画面。只有超过约 1s 的进场或会循环的动画，才另配一个小的"播放动效"按钮和一行说明（设备要求减少动态效果，所以暂停了），按了才播放；1s 以内放完就停的进场直接显示最后一帧。
+{motion.desc}，{duration} {easing}。卡片、链接和图片的悬停：{motion.hover}；150–250ms，只动 transform 和颜色，:focus-visible 给同样的反馈；触屏没有悬停，按下的反馈放在 :active 上。用键盘快捷键触发的状态切换不加过渡，遵守 prefers-reduced-motion。展示页的首屏（或展示区）一打开就自己放一段进场，不等滚动，放完停住；访客不滚动也能看到页面活起来。减少动态效果时显示定格画面。只有超过约 1s 的进场或会循环的动画，才另配一个小的"播放动效"按钮和一行说明（设备要求减少动态效果，所以暂停了），按了才播放；1s 以内放完就停的进场直接显示最后一帧。所有动效挂在 html.motion 下面，不写进 @media (prefers-reduced-motion: no-preference)；后面照抄 mix.mjs 输出的动效开关脚本（十几行，放在 <head>）。
 - 滚动镜头：按 `structure.motion.camera` 和 mixing.md 第 9 条写（写 cameraMove 和对应幅度，none 写不用），后面跟停稳、只动 transform/opacity、原作只缩放平移、减少动态效果时静止、overflow-x: clip 几条。
 
 ## 图标

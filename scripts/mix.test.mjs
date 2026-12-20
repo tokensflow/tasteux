@@ -117,6 +117,13 @@ test("trimmed accents are named, every skeleton says how it narrows, and dapple 
   assert.match(doc("bauhaus", "baroque", "zh"), /巴洛克是深底，项目有深色模式就用深色模式的截图/);
   assert.doesNotMatch(doc("bauhaus", "fauvism"), /dark-mode screenshots/);
   assert.match(doc("cubism", "gongbi", "zh"), /残影是加了 aria-hidden 的副本，用描边空心字/);
+  // 动效挂在 html.motion 下，按钮才打得开；脚本跟着 matchMedia 变化走；不再要求包进 no-preference 媒体查询
+  const zhDoc = doc("bauhaus", "fauvism", "zh");
+  assert.match(zhDoc, /## 动效[\s\S]*```html\n<script>\n\/\/ 动效开关[\s\S]*mq\.addEventListener\("change", sync\)[\s\S]*textContent: "播放动效"[\s\S]*<\/script>\n```/);
+  assert.match(style.codePrompt(style.resolve(["bauhaus", "fauvism"], "en")), /^\/\/ Motion switch/m);
+  assert.doesNotMatch(zhDoc, /整套写在 @media/);
+  // 项目数变了也要补满最后一行
+  assert.match(doc("de-stijl", "fauvism", "zh"), /最后一行补满，空位做成白格（--bg）或一个彩色格，不能露出栅格底色/);
 });
 
 test("each skeleton says how buttons and quiet reading pages look", async () => {
@@ -276,7 +283,7 @@ test("each structure decides its scroll camera, and every output says icons are 
   assert.match(motion, /at most 14vw sideways.*same lean.*at most 3°/);
   assert.match(doc("futurism", "ukiyo-e", "zh"), /每滚动 1px 最多移动 1px.*进场横移不超过 14vw.*最多 3°/);
   assert.match(motion, /Originals \(figure\[data-original\]\) may only scale and translate.*never fade them/);
-  assert.match(motion, /prefers-reduced-motion: no-preference.*overflow-x: clip/);
+  assert.match(motion, /Hang it all under html\.motion.*overflow-x: clip/);
   // 图标：DESIGN.md 和代码提示词都写内联 SVG，输出里没有任何能显示成 emoji 的字符（规则用码位写）
   const emoji = /(?![0-9#*])\p{Emoji}/u;
   for (const lang of ["en", "zh"]) for (const S of data.schools) for (const F of data.schools) {

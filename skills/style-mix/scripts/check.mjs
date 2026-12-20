@@ -23,7 +23,7 @@ const WIDTHS = [
   { width: 1440, height: 900, mobile: false },
   { width: 390, height: 844, mobile: true },
 ];
-const CHECKS = ["contrast", "radius", "shadow", "gradient", "glass", "palette", "fonts", "overflow", "targets", "structure", "images", "originals", "focus", "motion", "baseline", "buttons", "nav", "texture", "emoji", "scroll", "camera", "tension", "scope", "entrance"];
+const CHECKS = ["contrast", "radius", "shadow", "gradient", "glass", "palette", "fonts", "overflow", "targets", "structure", "images", "originals", "focus", "motion", "baseline", "buttons", "nav", "texture", "emoji", "scroll", "camera", "tension", "scope", "entrance", "grid"];
 
 // ---------- 参数 ----------
 const USAGE = () => t("Usage: node scripts/check.mjs <url or HTML file>... [--design DESIGN.md | --mix structure+surface] [--out dir] [--ignore selector] [--shot selector] [--save-baseline file | --baseline file] [--allow checks] [--min-target 32] [--lang en|zh] [--json]", "用法：node scripts/check.mjs <网址或 HTML 文件>... [--design DESIGN.md | --mix 主+副] [--out 目录] [--ignore 选择器] [--shot 选择器] [--save-baseline 文件 | --baseline 文件] [--allow 项目] [--min-target 32] [--lang zh] [--json]");
@@ -503,6 +503,36 @@ function audit(spec) {
   }
   if (lowContrast.length) add("contrast", "FAIL", t(`${lowContrast.length} text elements lack contrast`, `${lowContrast.length} 处文字对比度不够`), lowContrast);
 
+  // 栅格空位：格子之间的线靠栅格容器的底色显出来时（风格派、包豪斯），项目数一变，最后一行的空位就露出整块底色。
+  // 按算出来的轨道把容器切成格，格子中心没有子元素盖住的就是空位
+  const under = (n) => { for (let p = n.parentElement; p && p !== document.documentElement; p = p.parentElement) { const c = parse(getComputedStyle(p).backgroundColor); if (c && c[3] > 0) return c; } return page; };
+  const holes = [];
+  for (const el of shown) {
+    const cs = styles.get(el);
+    if (!/grid/.test(cs.display) || inArt(el)) continue;
+    const c = parse(cs.backgroundColor);
+    const u = under(el);
+    if (!c || c[3] < 0.99 || cs.backgroundImage !== "none" || c.slice(0, 3).every((v, i) => Math.abs(v - u[i]) < 2)) continue;
+    const cols = cs.gridTemplateColumns.split(" ").map(parseFloat), rows = cs.gridTemplateRows.split(" ").map(parseFloat);
+    if (cols.some(isNaN) || rows.some(isNaN) || cols.length * rows.length > 400) continue;
+    const r = el.getBoundingClientRect();
+    const kids = [...el.children].filter((k) => { const ks = getComputedStyle(k); return ks.display !== "none" && !/^(absolute|fixed)$/.test(ks.position); }).map((k) => k.getBoundingClientRect());
+    const cg = parseFloat(cs.columnGap) || 0, rg = parseFloat(cs.rowGap) || 0;
+    let empty = 0;
+    let y = r.top + parseFloat(cs.borderTopWidth) + parseFloat(cs.paddingTop);
+    for (const h of rows) {
+      let x = r.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft);
+      for (const w of cols) {
+        const [cx, cy] = [x + w / 2, y + h / 2];
+        if (w >= 8 && h >= 8 && !kids.some((k) => cx >= k.left && cx <= k.right && cy >= k.top && cy <= k.bottom)) empty++;
+        x += w + cg;
+      }
+      y += h + rg;
+    }
+    if (empty) holes.push(t(`${sel(el)}: ${empty} empty cells`, `${sel(el)}：${empty} 个空格`));
+  }
+  if (holes.length) add("grid", "WARN", t("Empty grid cells show the grid's background color (the color that draws the lines between cells); fill the last row with --bg cells or one colored cell", "栅格里有空位，露出了栅格容器的底色（格子之间那道线的颜色）；最后一行补满，空位做成 --bg 格或一个彩色格"), holes);
+
   // 圆角：只允许 0，或者整个元素就是一个圆 / 胶囊（几何图形）
   const rounded = shown.filter((el) => {
     const cs = styles.get(el);
@@ -938,12 +968,20 @@ async function checkPage(b, target, opts, spec, out, baseline, saved) {
   // 减少动态效果：模拟 prefers-reduced-motion: reduce，页面上不应该还有在跑的动画
   const long = await b.evaluate(() => [...(window.__smLong ?? [])]);
   await open(b, url, WIDTHS[0], true);
-  if (long.length) {
-    const play = await b.evaluate(() => [...document.querySelectorAll("button, [role='button']")].some((el) => el.checkVisibility?.() !== false && /play|motion|animation|播放|动效|动画/i.test(`${el.textContent} ${el.getAttribute("aria-label") ?? ""}`)));
-    if (!play) findings.push({ check: "motion", level: "WARN", msg: t("Animations longer than 1s or looping play here, but with reduced motion the page has no \"Play motion\" button (DESIGN.md Motion)", "这一页有超过 1s 或循环的动画，减少动态效果时却没有\"播放动效\"按钮（DESIGN.md\"动效\"）"), samples: long.slice(0, 5), width: 1440 });
-  }
   const moving = await b.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && (a.effect?.getComputedTiming().duration ?? 0) > 50).map((a) => `${a.animationName ?? a.constructor.name} on ${a.effect?.target?.tagName?.toLowerCase() ?? "?"}`));
   if (moving.length) findings.push({ check: "motion", level: "FAIL", msg: t(`${moving.length} animations still run with reduced motion`, `减少动态效果时还有 ${moving.length} 个动画在跑`), samples: [...new Set(moving)], width: 1440 });
+  // 超过 1s 或循环的动画：减少动态效果时首屏要有"播放动效"按钮，按了要真的动起来（动效挂在 html.motion 下才打得开）
+  if (long.length && !moving.length) {
+    const play = await b.evaluate(async () => {
+      const btn = [...document.querySelectorAll("button, [role='button']")].find((el) => { const r = el.getBoundingClientRect(); return el.checkVisibility?.() !== false && r.top < innerHeight && r.bottom > 0 && /play|motion|animation|播放|动效|动画/i.test(`${el.textContent} ${el.getAttribute("aria-label") ?? ""}`); });
+      if (!btn) return "none";
+      btn.click();
+      await new Promise((r) => setTimeout(r, 300));
+      return document.getAnimations().length ? "ok" : "dead";
+    });
+    if (play === "none") findings.push({ check: "motion", level: "WARN", msg: t("Animations longer than 1s or looping play here, but with reduced motion the first screen has no \"Play motion\" button (DESIGN.md Motion)", "这一页有超过 1s 或循环的动画，减少动态效果时首屏却没有\"播放动效\"按钮（DESIGN.md\"动效\"）"), samples: long.slice(0, 5), width: 1440 });
+    if (play === "dead") findings.push({ check: "motion", level: "WARN", msg: t("Pressing \"Play motion\" starts no animation; hang the motion under html.motion and let the button add the class (DESIGN.md Motion switch), not inside @media (prefers-reduced-motion: no-preference)", "按了\"播放动效\"没有任何动画；动效要挂在 html.motion 下，由按钮加上这个类（DESIGN.md 动效开关），不能写在 @media (prefers-reduced-motion: no-preference) 里"), samples: long.slice(0, 5), width: 1440 });
+  }
   return { findings: findings.map((f) => ({ ...f, page: key })), shots, nav };
 }
 

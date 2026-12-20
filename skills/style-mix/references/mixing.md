@@ -113,7 +113,7 @@
 - 只动 transform 和 opacity，用 `animation-timeline: scroll()` / `view()` 加 rAF 兜底写 0–1 进度变量。
 - 原作只能缩放和平移（用 `scale`、`translate` 属性），不能淡入淡出：原作不加半透明。
 - 镜头之外，展示页首屏（或展示区）要有一段不靠滚动、打开就自己播放的进场，放完停住：访客不滚动也要看到页面在动。check.mjs 在第一个页面 1440 首屏、滚动之前量（CSS 动画、过渡、document 时间线上的动画、自动播放的视频），一个都没有就报 entrance WARN。减少动态效果时显示定格画面，配"播放动效"按钮和一行说明为什么没动，按了才播放。
-- 全部包在 `prefers-reduced-motion: no-preference` 里。含运动或缩放子元素的区块加 `overflow-x: clip`（不是 hidden，sticky 子元素要继续工作）；check.mjs 分段滚动整页，任何位置出现横向溢出都报 overflow FAIL。
+- 全部挂在 `html.motion` 下面，由 DESIGN.md"动效"里的动效开关脚本加类（设备允许动效时自动加，减少动态效果时按了"播放动效"才加）；不写进 `@media (prefers-reduced-motion: no-preference)`，媒体查询没法被按钮打开。含运动或缩放子元素的区块加 `overflow-x: clip`（不是 hidden，sticky 子元素要继续工作）；check.mjs 分段滚动整页，任何位置出现横向溢出都报 overflow FAIL。
 
 ## 10. 图标
 

@@ -76,8 +76,13 @@ const dash = (fast) => page(`${base} .lane { grid-column: 1 / -1; margin: 1600px
 const entering = page(`${base} .wrap { grid-column: 1 / -1; overflow: clip; } .fall { height: 80px; background: var(--surface); } @media (prefers-reduced-motion: no-preference) { .fall { animation: fall 4s linear both; } } @keyframes fall { from { translate: 0 -20000px; } }`, `<div class="wrap"><div class="fall"></div></div>`);
 // 卡片的底是 ::before 画的斜切平行四边形：按实际画出来的像素量，不能按 --bg 算；底色不够时报告指出是伪元素
 const skewed = (ok) => page(`${base} .sk { grid-column: 1 / -1; position: relative; isolation: isolate; padding: 24px 64px; color: var(--bg); } .sk::before { content: ""; position: absolute; inset: 0; background: ${ok ? "var(--ink)" : "var(--surface)"}; transform: skewX(-12deg); z-index: -1; }`, `<div class="sk"><p>Text on a slanted card</p></div>`);
-// 超过 1s 或循环的动画：减少动态效果时要有"播放动效"按钮；有按钮就不报
-const looping = (button) => page(`${base} @media (prefers-reduced-motion: no-preference) { h1 { animation: bob 2s ease-in-out infinite; } } @keyframes bob { 50% { translate: 0 6px; } } .play { min-width: 44px; min-height: 44px; }`, button ? '<button class="play" type="button">播放动效</button>' : "");
+// 超过 1s 或循环的动画：减少动态效果时首屏要有"播放动效"按钮，按了要真的动。
+// 动效写在媒体查询里时按钮打不开它；挂在 html.motion 下、用 DESIGN.md 的动效开关脚本时不报
+const looping = (kind, script = "") => kind === "switch"
+  ? page(`${base} html.motion h1 { animation: bob 2s ease-in-out infinite; } @keyframes bob { 50% { translate: 0 6px; } } .motion-note button { min-width: 44px; min-height: 44px; }`, "").replace("</title>", `</title>${script}`).replace("<h1>", "<h1 data-motion-note>")
+  : page(`${base} @media (prefers-reduced-motion: no-preference) { h1 { animation: bob 2s ease-in-out infinite; } } @keyframes bob { 50% { translate: 0 6px; } } .play { min-width: 44px; min-height: 44px; }`, kind === "media" ? '<button class="play" type="button">播放动效</button>' : "");
+// 项目数变了：格线靠栅格底色（--line）显出来，4 个项目排进 3 栏，最后一行露出两格底色；补成 6 个就不报
+const cells = (n) => page(`${base} .grid { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--line); border: 6px solid var(--line); } .grid div { background: var(--bg); min-height: 80px; }`, `<div class="grid">${"<div></div>".repeat(n)}</div>`);
 // 张力（只报 WARN）：48px 标题只有正文 3 倍、12 条一模一样的放射线要提醒；包豪斯要 5 倍
 const rays = (same) => Array.from({ length: 12 }, (_, i) => `<line x1="100" y1="100" x2="${100 + (same ? 90 : 50 + (i % 2) * 40) * Math.cos(i / 2)}" y2="${100 + (same ? 90 : 50 + (i % 2) * 40) * Math.sin(i / 2)}" stroke="currentColor" stroke-width="${same ? 1.5 : 1 + (i % 2)}"/>`).join("");
 // 强调色：铺开的条纹（零散强调色，占首屏三成多）要提醒；一个大圆当主角不算，按钮里线框图标的 13 条一样的线也不算装饰
@@ -292,9 +297,15 @@ test("browser check passes a page that follows DESIGN.md and fails each broken r
     const skewBad = (await check(dir, "skew-bad", skewed(false), "--design", design)).findings.filter((f) => f.check === "contrast");
     assert.ok(skewBad.length && /::before or ::after/.test(skewBad[0].samples[0]), JSON.stringify(skewBad));
     const play = async (name, html) => (await check(dir, name, html, "--design", design)).findings.filter((f) => f.check === "motion");
-    const noButton = await play("loop", looping(false));
-    assert.ok(noButton.length === 1 && noButton[0].level === "WARN" && noButton[0].samples[0] === "bob on h1", JSON.stringify(noButton));
-    assert.deepEqual(await play("loop-button", looping(true)), []);
+    const noButton = await play("loop", looping("none"));
+    assert.ok(noButton.length === 1 && noButton[0].level === "WARN" && noButton[0].samples[0] === "bob on h1" && /no "Play motion" button/.test(noButton[0].msg), JSON.stringify(noButton));
+    const dead = await play("loop-media", looping("media"));
+    assert.ok(dead.length === 1 && /starts no animation/.test(dead[0].msg), JSON.stringify(dead));
+    const motionSwitch = (await fs.readFile(design, "utf8")).match(/<script>\n\/\/ Motion switch[\s\S]*?<\/script>/)[0];
+    assert.deepEqual(await play("loop-switch", looping("switch", motionSwitch)), []);
+    const holes = (await check(dir, "cells-4", cells(4), "--design", design)).findings.filter((f) => f.check === "grid");
+    assert.ok(holes.length && holes.every((f) => f.level === "WARN") && /2 empty cells/.test(holes[0].samples[0]), JSON.stringify(holes));
+    assert.ok(!(await check(dir, "cells-6", cells(6), "--design", design)).findings.some((f) => f.check === "grid"));
     const drift = await check(dir, "drift", drifting, "--design", design);
     assert.ok(!failed(drift).has("originals"), JSON.stringify(drift.findings.filter((f) => f.check === "originals")));
   } finally {
