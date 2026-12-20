@@ -14,8 +14,9 @@ const PV_WIDTH = 900;
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const behavior = reduceMotion ? "auto" : "smooth";
+// 动效开关（DESIGN.md 动效）：<head> 里的脚本管 html.motion，减少动态效果时访客按了"播放动效"才加上；页面上要不要动都看这个类
+const still = () => !document.documentElement.classList.contains("motion");
+const behavior = () => (still() ? "auto" : "smooth");
 
 // 页面语言：英文首页（/）的 <html lang="en"> 让工作台界面和导出都用英文
 const LANG = document.documentElement.lang === "en" ? "en" : "zh";
@@ -209,7 +210,7 @@ const stripLeft = (strip, el) => el.getBoundingClientRect().left - strip.getBoun
 function scrollGroup(g) {
   const strip = $("pick-surface");
   const first = strip.querySelector(`.skin-group[data-group="${g}"] .skin`);
-  if (first) strip.scrollTo({ left: stripLeft(strip, first) - parseFloat(getComputedStyle(strip).paddingLeft), behavior });
+  if (first) strip.scrollTo({ left: stripLeft(strip, first) - parseFloat(getComputedStyle(strip).paddingLeft), behavior: behavior() });
 }
 
 function markGroup() {
@@ -402,7 +403,7 @@ function apply() {
   document.querySelectorAll("[data-role][aria-pressed]").forEach((el) => {
     const on = el.dataset.id === (el.dataset.role === "s" ? state.s : state.f);
     el.setAttribute("aria-pressed", String(on));
-    if (on) reveal1(el.closest(".skels, .skins"), el, last ? behavior : "auto");
+    if (on) reveal1(el.closest(".skels, .skins"), el, last ? behavior() : "auto");
   });
 
   $("note").textContent = noteText();
@@ -655,7 +656,7 @@ function reveal() {
   document.querySelectorAll(".reveal").forEach((el) => io.observe(el));
   // 安装区“装好以后这样说”：滚到眼前时四句话轮流打出来，一次就停。文字一直在 DOM 里，只用 clip-path 盖住。
   const say = document.querySelector("#install .say ul");
-  if (!say || reduceMotion) return;
+  if (!say || still()) return;
   say.querySelectorAll("li").forEach((li, i) => {
     li.style.setProperty("--n", li.textContent.trim().length + 2);
     li.style.setProperty("--i", i);
@@ -684,7 +685,7 @@ function bind() {
     if (el.dataset.role) {
       pick(el.dataset.role, el.dataset.id);
       if (!el.closest(".plate")) return;
-      $("workbench").scrollIntoView({ behavior, block: "start" });
+      $("workbench").scrollIntoView({ behavior: behavior(), block: "start" });
       document.querySelector(`.bench [data-role="${el.dataset.role}"][data-id="${el.dataset.id}"]`)?.focus({ preventScroll: true });
     }
   });
@@ -789,8 +790,13 @@ async function main() {
   apply();
   const hero = $("showcase");
   if (!hero.querySelector(".hero-slide")) $("hero-carousel").innerHTML = heroMarkup(schools, undefined, LANG);
+  // 轮播和预告片也跟着 html.motion 走：按了"播放动效"，预告片和自动轮播就能放
+  const media = Object.assign(new EventTarget(), { get matches() { return still(); } });
+  let was = still();
+  new MutationObserver(() => { if (still() !== was) { was = still(); media.dispatchEvent(new Event("change")); } }).observe(document.documentElement, { attributeFilter: ["class"] });
   enhanceHero(hero, {
     lang: LANG,
+    media,
     onShow: (slide) => {
       // 当前这张和下一张的原作一起加载，轮到下一张时画已经在了
       [slide, slide.nextElementSibling].forEach((s) => s?.querySelectorAll("[data-src], [data-srcset]").forEach((el) => {
@@ -805,7 +811,7 @@ async function main() {
     onSelect: (s, f) => {
       if (s === state.s && f === state.f) apply();
       else commit({ s, f }, "hero");
-      $("workbench").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+      $("workbench").scrollIntoView({ behavior: behavior(), block: "start" });
       $("bench-title").focus({ preventScroll: true });
     },
   });
@@ -822,7 +828,7 @@ main();
 
 // 滚动镜头兜底：浏览器不支持 CSS scroll-driven animations 时，按滚动位置写 0–1 的进度变量。
 (() => {
-  if (CSS.supports("animation-timeline: scroll()") || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (CSS.supports("animation-timeline: scroll()") || still()) return;
   const root = document.documentElement;
   const bench = document.getElementById("workbench");
   const plates = document.getElementById("plates");

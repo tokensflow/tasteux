@@ -315,10 +315,14 @@ export async function buildSite(output) {
   // 语言路由（viki 2026-12-09）：英文在 /，中文在 /zh/。浏览器语言里有中文的访客第一次打开英文页，在 <head> 里直接 location.replace 到对应中文页；
   // 点过语言切换链接（a[hreflang]）就记进 localStorage，以后按这个选择走、不再自动跳。爬虫、无头浏览器和拿不到语言信息的访问不跳。
   // 只在浏览器里跳，服务端照常返回 200，hreflang、canonical 和 sitemap 都不变，不产生服务器重定向。
+  // 动效开关（skill 的 DESIGN.md"动效"，viki 2026-12-20 同意按新规则改）：所有动效挂在 html.motion 下；设备允许动效时自动加上，
+  // 减少动态效果时在 [data-motion-note]（首页首屏导语）后面插一行说明和"播放动效"按钮，按了才加。文字按页面语言取。
+  const MOTION_SWITCH = `
+  <script>(() => { const root = document.documentElement; const mq = matchMedia("(prefers-reduced-motion: reduce)"); let asked = false; const sync = () => root.classList.toggle("motion", asked || !mq.matches); mq.addEventListener("change", sync); sync(); addEventListener("DOMContentLoaded", () => { const spot = document.querySelector("[data-motion-note]"); if (!spot || !mq.matches) return; const en = root.lang === "en"; const note = Object.assign(document.createElement("p"), { className: "motion-note", textContent: en ? "Motion is paused because your device asks for less motion. " : "设备要求减少动态效果，所以动效暂停了。" }); const play = Object.assign(document.createElement("button"), { type: "button", textContent: en ? "Play motion" : "播放动效" }); play.addEventListener("click", () => { asked = true; sync(); note.remove(); }); note.append(play); spot.after(note); }); })();</script>`;
   const langRoute = (html) => {
     const zh = html.includes('<html lang="en"') && html.match(/hreflang="zh-CN" href="https:\/\/tasteux\.com([^"]+)"/)?.[1];
     const go = zh ? `if (p === "en") return; if (!p) { if (/bot|crawl|spider|slurp|preview|lighthouse|headless|google|mediapartners|inspection/i.test(navigator.userAgent)) return; var l = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ""]; if (!l.some(function (x) { return /^zh/i.test(x); })) return; } location.replace(${JSON.stringify(zh)} + location.search + location.hash);` : "";
-    return html.replace(/<meta charset="utf-8">/, (m) => `${m}
+    return html.replace(/<meta charset="utf-8">/, (m) => `${m}${MOTION_SWITCH}
   <script>(function () { var k = "tasteux-lang", p; try { p = localStorage.getItem(k); } catch (e) {} document.addEventListener("click", function (e) { var a = e.target.closest && e.target.closest("a[hreflang]"); if (a) try { localStorage.setItem(k, /^zh/i.test(a.hreflang) ? "zh" : "en"); } catch (x) {} }); ${go} })();</script>`);
   };
   const stored = JSON.parse(await fs.readFile(LASTMOD_FILE, "utf8").catch(() => "{}"));

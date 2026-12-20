@@ -157,7 +157,7 @@ components:
 - 不只限幅度，还要限速度：任何元素每滚动 1px 最多移动 1px（位移除以它 animation-range 对应的滚动距离）。进场横移不超过 14vw。过冲保持同一个倾斜方向（不能像 −26° → +7° 那样斜切或旋转换号），超出落定位置最多 3°；否则滚轮一快就像在抖。
 - 只动 transform 和 opacity（或 scale、translate 属性），用 CSS animation-timeline: scroll() / view()，再加一个 requestAnimationFrame 兜底，写 0–1 的进度变量。
 - 原作（figure[data-original]）只能缩放和平移，用 scale、translate 属性以便和别的变换叠加；不能淡入淡出。
-- 整套写在 @media (prefers-reduced-motion: no-preference) 里，减少动态效果时页面静止。含运动或缩放子元素的区块加 overflow-x: clip（不用 hidden，否则 sticky 子元素失效）。
+- 整套挂在 html.motion 下面（<head> 里的动效开关脚本在设备允许动效时加上这个类）；减少动态效果时页面静止，首屏导语（data-motion-note）下出现一行说明和"播放动效"按钮，按了才加 html.motion，轮播预告片和自动轮播也跟着这个类走。含运动或缩放子元素的区块加 overflow-x: clip（不用 hidden，否则 sticky 子元素失效）。
 - 本站首页的镜头（中英文首页同一套，写在 style.css 末尾，兜底在 app.js 末尾）：① 首屏：地平线以上的景物在前 110vh 里从 1 推到 2.4，巴比耶原作 scale 1 → 1.35、上移 38%，标题和导语在 10–80vh 上移 18vh 并淡出；② 进工作台：工作台导语从 1.18 落定，在 cover 60vh 以内停稳（不拉幕，2026-12-01 起）；工作台里的控件、预览和代码提示词不动；③ 图鉴：章节标题从 1.9 拉回 1（entry 0–70%），第一排图版从下方 12vh、0.82 依次排开（entry 90% 落定）。不支持 scroll-driven animations 时 app.js 写 --cam-hero / --cam-words / --cam-bench / --cam-plates 兜底。
 
 ## 图标
@@ -244,7 +244,7 @@ Google Fonts：Poiret One / Josefin Sans:wght@400;600
 - 不只限幅度，还要限速度：任何元素每滚动 1px 最多移动 1px（位移除以它 animation-range 对应的滚动距离）。进场横移不超过 14vw。过冲保持同一个倾斜方向（不能像 −26° → +7° 那样斜切或旋转换号），超出落定位置最多 3°；否则滚轮一快就像在抖。
 - 只动 transform 和 opacity（或 scale、translate 属性），用 CSS animation-timeline: scroll() / view()，再加一个 requestAnimationFrame 兜底，写 0–1 的进度变量。
 - 原作（figure[data-original]）只能缩放和平移，用 scale、translate 属性以便和别的变换叠加；不能淡入淡出。
-- 整套写在 @media (prefers-reduced-motion: no-preference) 里，减少动态效果时页面静止。含运动或缩放子元素的区块加 overflow-x: clip（不用 hidden，否则 sticky 子元素失效）。
+- 整套挂在 html.motion 下面（<head> 里的动效开关脚本在设备允许动效时加上这个类）；减少动态效果时页面静止，首屏导语（data-motion-note）下出现一行说明和"播放动效"按钮，按了才加 html.motion，轮播预告片和自动轮播也跟着这个类走。含运动或缩放子元素的区块加 overflow-x: clip（不用 hidden，否则 sticky 子元素失效）。
 【图标】图标一律用内联 SVG（stroke 或 fill 用 currentColor），不用 Unicode 里 Emoji=Yes 的字符（比如 U+00A9, U+00AE, U+203C, U+2049, U+2122, U+2139, U+2194–U+2199, U+21A9, U+21AA, U+25B6, U+25C0, U+2600, U+26A0, U+2714, U+2716, U+2764, U+27A1, U+2B05–U+2B07 里的箭头、播放键、对勾、版权和商标符号）：它们在 iPhone 上会变成彩色 emoji 方块，加 U+FE0E 也不可靠。→ ← ↑ ↓ ✓ ★ 不是 Emoji=Yes，可以当文字用。
 【禁止】不对称散乱布局、大圆角、杂乱拼贴、粗糙笔触、平面装饰。不要使用渐变文字、默认玻璃卡片、通用圆角阴影卡片网格。
 【无障碍】
@@ -375,3 +375,4 @@ Negative: asymmetry, messy layout, collage, rough brushwork, flat pattern, carto
 | 2026-12-20 | 四个流派页配色段（viki 同意 SEO 分析）：/schools/art-nouveau/、/schools/art-deco/、/schools/pop/、/schools/bauhaus/ 的「What colors does … use?」段只改内容和呈现：段首加一句含「Art Nouveau colour palette」（英式，仅此一页）/「Art Deco / Pop Art / Bauhaus color palette」的导语，说明下面是 hex 和 OKLCH、点色号可复制；9 个变量的列表换成表格（Variable / Hex / OKLCH / Use，色板、复制按钮照旧，Use 列是各变量在混合时的通用用途）；段末加一组问答「What is the … colo(u)r palette?」，40 词内只用现有色值。数据放在 PALETTE_NOTES_EN，模板按它判断，其余 20 个英文流派页和全部中文页不变。色值、Title、Description、H1、canonical、hreflang、结构化数据都没动。表格沿用 compare-table 样式，手机上在自己的滚动框里横滑（页面宽 390 不溢出）。测试 64/64；四页 check PASS（2 条旧提醒）。 | 无 |
 | 2026-12-20 | 印象派页字体段（viki 同意，受保护页只加不改）：/schools/impressionism/「Which fonts fit Impressionism?」保留原句和默认 Instrument Sans 两行，下面加字体建议和一组问答「What font fits Impressionism?」（32 词）。字体只从 schools.json 骨架配对里挑：有衬线或手写感、又适合印象派表层的只有两组，按实际写 2 组：敦煌骨架的 Cormorant Garamond + EB Garamond、立体主义骨架的 Abril Fatface + Libre Franklin；库里没有手写体，没凑第 3 组。每组链到混合器对应组合和 Google Fonts 字体页，字体名和链接构建时从 schools.json 读（FONT_PICKS_EN 只写理由）。Title、Description、H1、结构化数据不动；其他流派页不变。测试 64/64；check PASS（2 条旧提醒），1440 / 390 截图正常。 | 无 |
 | 2026-12-20 | 工作台预览同步 skill 的平铺色斑（skill 线程 ea02473 之后）：site/preview.css 的 dapple 从写死 rotate(-24deg) 改成 rotate(var(--tex-angle, -24deg))；site/palette.mjs 加 texAngle(S, kind)，规则和 style.mjs 的 flatTexture 一致（骨架 dont 里有「斜线 / Diagonals」且表层是 dapple 时为 0deg），app.js 的 paint 和构建时的流派页预览按它写 --tex-angle。实测：工作台「风格派 × 野兽派」色斑层 transform 为单位矩阵（放平），「包豪斯 × 野兽派」仍是 -24°。页面文案、SEO 不动。测试 66/66。 | 无 |
+| 2026-12-20 | 动效开关（viki："改后上线"，按 skill 新规则）：style.css 和 preview.css 里的 @media (prefers-reduced-motion: no-preference / reduce) 全部改成 html.motion / html:not(.motion)；build-site 在每页 <head> 注入 skill 的动效开关脚本（说明和按钮文字按页面语言取）；中英文首页的首屏导语加 data-motion-note，减少动态效果时出现"播放动效"按钮；app.js 的平滑滚动、打字动画、镜头兜底和轮播都改看 html.motion。Title、Description、H1 不动。#workbench .bench 的"1 个空格"没改：那格是吸顶的预览比它所在的高栏短，访客滚动时预览一直跟着，看不到空位，已报给 skill 线程按误报处理。 |

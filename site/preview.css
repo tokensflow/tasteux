@@ -565,9 +565,7 @@
   .pv[data-structure="dunhuang"] .pv-cell + .pv-cell { border-left: 0; border-top: 1px solid var(--line); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .pv { transition: none; }
-}
+html:not(.motion) .pv { transition: none; }
 
 /* ---------- 往下读的两块：店员书单、一句引语（每种骨架都有，字体颜色跟着骨架和表皮） ---------- */
 .pv-page > .pv-shelf, .pv-page > .pv-quote { grid-column: 1 / -1; }
@@ -610,22 +608,20 @@
 .pv[data-structure="dunhuang"] { --pv-enter: pv-band; --pv-dur: 800ms; }
 .pv[data-structure="dada"], .pv[data-structure="memphis"] { --pv-enter: pv-stamp; --pv-ease: steps(4, end); --pv-dur: 360ms; }
 .pv[data-structure="cubism"] { --pv-enter: pv-split; --pv-ease: cubic-bezier(0.16, 1, 0.3, 1); }
-@media (prefers-reduced-motion: no-preference) {
-  .pv.pv-in :is(.pv-title span, .pv-lede, .pv-cta, .pv-img, .pv-art > i, .pv-cell) {
-    animation: var(--pv-enter) var(--pv-dur) var(--pv-ease) both;
-    animation-delay: calc(var(--d, 0) * 110ms);
-  }
-  .pv.pv-in .pv-title span + span { --d: 1; --sx: -1; }
-  .pv.pv-in .pv-img { --d: 2; }
-  .pv.pv-in .pv-art > i:nth-child(1) { --d: 2; } .pv.pv-in .pv-art > i:nth-child(2) { --d: 3; --sx: -1; }
-  .pv.pv-in .pv-art > i:nth-child(3) { --d: 4; } .pv.pv-in .pv-art > i:nth-child(4) { --d: 5; --sx: -1; }
-  .pv.pv-in :is(.pv-lede, .pv-cta) { --d: 3; }
-  .pv.pv-in .pv-cell.c1 { --d: 4; } .pv.pv-in .pv-cell.c2 { --d: 5; --sx: -1; } .pv.pv-in .pv-cell.c3 { --d: 6; }
-  /* 下载的示例页：书单和引语滚进视口时再按同一个镜头进场，落定后不动 */
-  @supports (animation-timeline: view()) {
-    .pv.pv-scroll :is(.pv-books li, .pv-quote) { animation: var(--pv-enter) linear both; animation-timeline: view(); animation-range: cover 0% cover 40%; }
-    .pv.pv-scroll .pv-books li:nth-child(2) { --sx: -1; }
-  }
+html.motion .pv.pv-in :is(.pv-title span, .pv-lede, .pv-cta, .pv-img, .pv-art > i, .pv-cell) {
+  animation: var(--pv-enter) var(--pv-dur) var(--pv-ease) both;
+  animation-delay: calc(var(--d, 0) * 110ms);
+}
+html.motion .pv.pv-in .pv-title span + span { --d: 1; --sx: -1; }
+html.motion .pv.pv-in .pv-img { --d: 2; }
+html.motion .pv.pv-in .pv-art > i:nth-child(1) { --d: 2; } html.motion .pv.pv-in .pv-art > i:nth-child(2) { --d: 3; --sx: -1; }
+html.motion .pv.pv-in .pv-art > i:nth-child(3) { --d: 4; } html.motion .pv.pv-in .pv-art > i:nth-child(4) { --d: 5; --sx: -1; }
+html.motion .pv.pv-in :is(.pv-lede, .pv-cta) { --d: 3; }
+html.motion .pv.pv-in .pv-cell.c1 { --d: 4; } html.motion .pv.pv-in .pv-cell.c2 { --d: 5; --sx: -1; } html.motion .pv.pv-in .pv-cell.c3 { --d: 6; }
+/* 下载的示例页：书单和引语滚进视口时再按同一个镜头进场，落定后不动 */
+@supports (animation-timeline: view()) {
+  html.motion .pv.pv-scroll :is(.pv-books li, .pv-quote) { animation: var(--pv-enter) linear both; animation-timeline: view(); animation-range: cover 0% cover 40%; }
+  html.motion .pv.pv-scroll .pv-books li:nth-child(2) { --sx: -1; }
 }
 @keyframes pv-pull { from { opacity: 0; transform: scale(1.12); } }
 @keyframes pv-fade { from { opacity: 0; } }
