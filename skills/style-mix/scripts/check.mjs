@@ -170,7 +170,11 @@ for (const type of ["animationstart", "transitionstart"]) addEventListener(type,
   const a = e.target.getAnimations?.().find((x) => x.animationName === e.animationName);
   if (a && !(a.timeline instanceof DocumentTimeline)) return;
   window.__smMoves.add(e.target);
-}, true);`;
+  // 超过约 1s 的进场或循环动画：减少动态效果时要有"播放动效"按钮
+  const ms = a?.effect?.getComputedTiming?.().activeDuration;
+  if (ms > 1000) window.__smLong.add(\`\${a.animationName} on \${e.target.tagName.toLowerCase()}\`);
+}, true);
+window.__smLong = new Set();`;
 async function open(b, url, view, reduceMotion = false) {
   if (!b.moves) b.moves = await b.send("Page.addScriptToEvaluateOnNewDocument", { source: MOVES });
   await b.send("Emulation.setDeviceMetricsOverride", { width: view.width, height: view.height, deviceScaleFactor: 1, mobile: view.mobile });
@@ -184,12 +188,14 @@ async function open(b, url, view, reduceMotion = false) {
   await loaded;
   // 等字体加载完，再等两帧让布局和首帧动画落定；不再固定等 600ms
   await b.evaluate(() => document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))));
-  // 打开就播放的进场动画放完再截图和量：只等跑在文档时间线上、有限次的动画（无限循环和跟滚动走的不等），最多 5 秒
-  await b.evaluate(() => {
-    const finite = document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline && Number.isFinite(a.effect?.getComputedTiming?.().endTime) && a.playState === "running");
-    return Promise.race([Promise.all(finite.map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 5000))]).then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-  });
+  await settle(b);
 }
+// 打开就播放的进场动画放完再截图和量：只等跑在文档时间线上、有限次的动画（无限循环和跟滚动走的不等），最多 5 秒。
+// 从减少动态效果切回来时，写在 @media (prefers-reduced-motion: no-preference) 里的进场会从头再放一遍，所以切回来后也要等
+const settle = (b) => b.evaluate(() => {
+  const finite = document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline && Number.isFinite(a.effect?.getComputedTiming?.().endTime) && a.playState === "running");
+  return Promise.race([Promise.all(finite.map((a) => a.finished.catch(() => {}))), new Promise((r) => setTimeout(r, 5000))]).then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+});
 
 // 首屏原尺寸；整页切成最多 8 段、每段 2000px 高的缩小图，只用来查布局有没有断裂；区块按选择器原尺寸截
 async function shoot(b, file, clip) {
@@ -240,7 +246,7 @@ async function pixelContrast(b) {
     const name = (n) => `${n.tagName.toLowerCase()}${n.id ? `#${n.id}` : n.classList.length ? `.${[...n.classList].slice(0, 2).join(".")}` : ""}`;
     return [...document.querySelectorAll("[data-sm-px]")].map((el) => {
       const r = el.getBoundingClientRect();
-      return { need: Number(el.dataset.smPx), fg: getComputedStyle(el).color, label: `${name(el)} "${el.textContent.trim().replace(/\s+/g, " ").slice(0, 16)}"`,
+      return { need: Number(el.dataset.smPx), fg: getComputedStyle(el).color, label: `${name(el)} "${el.textContent.trim().replace(/\s+/g, " ").slice(0, 16)}"`, pseudo: el.hasAttribute("data-sm-pseudo"),
         clip: { x: Math.max(0, r.left + scrollX), y: Math.max(0, r.top + scrollY), width: Math.ceil(r.width), height: Math.ceil(r.height), scale: 1 } };
     });
   });
@@ -275,9 +281,9 @@ async function pixelContrast(b) {
       }
       return min;
     }, { png: data, fg: box.fg });
-    if (worst < box.need) failed.push(t(`${box.label} worst background pixel ${worst.toFixed(2)}:1 (needs ${box.need})`, `${box.label} 最差的底色像素 ${worst.toFixed(2)}:1（需要 ${box.need}）`));
+    if (worst < box.need) failed.push(t(`${box.label} worst background pixel ${worst.toFixed(2)}:1 (needs ${box.need})${box.pseudo ? "; its background is painted by ::before or ::after" : ""}`, `${box.label} 最差的底色像素 ${worst.toFixed(2)}:1（需要 ${box.need}）${box.pseudo ? "；底是 ::before 或 ::after 画的" : ""}`));
   }
-  await b.evaluate(() => { document.getElementById("sm-px-hide")?.remove(); for (const el of document.querySelectorAll("[data-sm-px]")) el.removeAttribute("data-sm-px"); });
+  await b.evaluate(() => { document.getElementById("sm-px-hide")?.remove(); for (const el of document.querySelectorAll("[data-sm-px], [data-sm-pseudo]")) { el.removeAttribute("data-sm-px"); el.removeAttribute("data-sm-pseudo"); } });
   return { failed, unknown };
 }
 
@@ -446,6 +452,17 @@ function audit(spec) {
   const abs = (el) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top + scrollY, bottom: r.bottom + scrollY }; };
   // 质感层这类半透明或带遮罩的层不算底色
   const layer = (n) => { const cs = getComputedStyle(n); return Number(cs.opacity) >= 0.99 && cs.maskImage === "none" && (cs.webkitMaskImage ?? "none") === "none"; };
+  // ::before / ::after 画的底（比如 skewX 斜切的平行四边形）不在元素栈里：盖住宿主一半以上、带底色或背景图的伪元素，改按像素量
+  const paintsUnder = (n) => ["::before", "::after"].some((p) => {
+    const ps = getComputedStyle(n, p);
+    if (ps.content === "none" || ps.display === "none" || Number(ps.opacity) < 0.99 || ps.maskImage !== "none") return false;
+    const c = parse(ps.backgroundColor);
+    if (!(ps.backgroundImage !== "none" || (c && c[3] > 0))) return false;
+    const r = n.getBoundingClientRect();
+    const size = (v, a, b, full) => (/px$/.test(v) ? parseFloat(v) : /^(absolute|fixed)$/.test(ps.position) && /px$/.test(a) && /px$/.test(b) ? full - parseFloat(a) - parseFloat(b) : null);
+    const w = size(ps.width, ps.left, ps.right, r.width), h = size(ps.height, ps.top, ps.bottom, r.height);
+    return w != null && h != null && r.width * r.height > 0 && (w * h) / (r.width * r.height) >= 0.5;
+  });
   const backdrop = (el) => {
     // 元素栈里要真有这个元素本身才用它（只命中祖先说明点没落在元素上，比如移到屏幕外的跳转链接）；
     // 栈里在它下面的 fixed / sticky 层（吸顶导航）不是它的底色，跳过。否则退回祖先链
@@ -462,6 +479,7 @@ function audit(spec) {
       }
       const cs = getComputedStyle(n);
       if (cs.backgroundImage !== "none") return null;
+      if (paintsUnder(n)) { el.setAttribute("data-sm-pseudo", ""); return null; }
       const c = parse(cs.backgroundColor);
       if (c && c[3] > 0) { layers.push(c); if (c[3] >= 0.99) break; }
     }
@@ -802,6 +820,7 @@ async function checkPage(b, target, opts, spec, out, baseline, saved) {
     if (px.failed.length) audited.push({ check: "contrast", level: "FAIL", msg: t(`${px.failed.length} text elements over an image or gradient lack contrast (worst background pixel, text hidden)`, `${px.failed.length} 处压在图片或渐变上的文字对比度不够（隐藏文字后按最差的底色像素算）`), samples: px.failed.slice(0, 5) });
     if (px.unknown) audited.push({ check: "contrast", level: "WARN", msg: t(`${px.unknown} text elements sit on an image or gradient and could not be measured; check the screenshots`, `${px.unknown} 处文字压在图片或渐变上，没法自动量，请看截图`), samples: [] });
     await b.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
+    await settle(b);
     for (const f of audited) findings.push({ ...f, width: view.width });
     // 滚动途中的横向溢出：滚动驱动的镜头、视差会在页面中段把元素放大撑出视口，首屏量不到。按半屏一步滚完整页，每一步都量
     if (!audited.some((f) => f.check === "overflow")) {
@@ -838,6 +857,9 @@ async function checkPage(b, target, opts, spec, out, baseline, saved) {
         return fx && (/steps\(/.test(fx.getTiming?.().easing ?? "") || (fx.getKeyframes?.() ?? []).some((k) => /steps\(/.test(k.easing ?? "")));
       }).map((a) => a.effect.target).filter(Boolean);
       const jolting = (n) => stepped.some((x) => x === n || x.contains(n));
+      // 滚到某处才触发的进场（IntersectionObserver 加类名、CSS 过渡）是有限次的文档时间线动画，不是镜头：这一步或上一步还在放的元素不量
+      const entering = () => document.getAnimations().filter((a) => a.timeline instanceof DocumentTimeline && a.playState === "running" && Number.isFinite(a.effect?.getComputedTiming?.().endTime)).map((a) => a.effect?.target).filter(Boolean);
+      let wasEntering = [];
       const out = new Map();
       let prev = new Map(), prevY = null;
       const max = Math.min(document.documentElement.scrollHeight, 30000);
@@ -845,8 +867,10 @@ async function checkPage(b, target, opts, spec, out, baseline, saved) {
         scrollTo(0, y);
         await frame();
         const now = new Map();
+        const isEntering = entering();
+        const inEntrance = (n) => [...isEntering, ...wasEntering].some((x) => x === n || x.contains(n));
         for (const n of document.body.querySelectorAll("*")) {
-          if (!moving(n) || (skip && n.closest(skip)) || jolting(n)) continue;
+          if (!moving(n) || (skip && n.closest(skip)) || jolting(n) || inEntrance(n)) continue;
           const r = n.getBoundingClientRect();
           if (r.width < 2 || r.height < 2) continue;
           now.set(n, [r.left, r.top + scrollY]);
@@ -858,7 +882,7 @@ async function checkPage(b, target, opts, spec, out, baseline, saved) {
           const per100 = (Math.hypot(x1 - p[0], y1 - p[1]) * 100) / d;
           if (per100 > 120 && !(out.get(n)?.px >= per100)) out.set(n, { px: Math.round(per100), at: Math.round(scrollY) });
         }
-        prev = now; prevY = scrollY;
+        prev = now; prevY = scrollY; wasEntering = isEntering;
       }
       scrollTo(0, 0);
       await frame();
@@ -912,7 +936,12 @@ async function checkPage(b, target, opts, spec, out, baseline, saved) {
     }
   }
   // 减少动态效果：模拟 prefers-reduced-motion: reduce，页面上不应该还有在跑的动画
+  const long = await b.evaluate(() => [...(window.__smLong ?? [])]);
   await open(b, url, WIDTHS[0], true);
+  if (long.length) {
+    const play = await b.evaluate(() => [...document.querySelectorAll("button, [role='button']")].some((el) => el.checkVisibility?.() !== false && /play|motion|animation|播放|动效|动画/i.test(`${el.textContent} ${el.getAttribute("aria-label") ?? ""}`)));
+    if (!play) findings.push({ check: "motion", level: "WARN", msg: t("Animations longer than 1s or looping play here, but with reduced motion the page has no \"Play motion\" button (DESIGN.md Motion)", "这一页有超过 1s 或循环的动画，减少动态效果时却没有\"播放动效\"按钮（DESIGN.md\"动效\"）"), samples: long.slice(0, 5), width: 1440 });
+  }
   const moving = await b.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && (a.effect?.getComputedTiming().duration ?? 0) > 50).map((a) => `${a.animationName ?? a.constructor.name} on ${a.effect?.target?.tagName?.toLowerCase() ?? "?"}`));
   if (moving.length) findings.push({ check: "motion", level: "FAIL", msg: t(`${moving.length} animations still run with reduced motion`, `减少动态效果时还有 ${moving.length} 个动画在跑`), samples: [...new Set(moving)], width: 1440 });
   return { findings: findings.map((f) => ({ ...f, page: key })), shots, nav };

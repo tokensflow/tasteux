@@ -27,6 +27,7 @@ for (const s of data.schools) {
   if (s.structure && (!["diagonal", "axial", "horizontal", "balance", "offset", "clash", "multi-view"].includes(tn?.vector) || !(tn.displayToBody >= 2) || !(tn.accentMax > 0 && tn.accentMax < 1) || ["source", "breathe", "exception", "imperfect"].some((k) => !tn[k]))) { console.log(`${s.id}: structure.tension needs vector, displayToBody, accentMax, source, breathe, exception, imperfect`); fail++; }
   const cam = s.structure?.motion;
   if (cam && !["glide", "pullback", "split", "jolt", "none"].includes(cam.camera)) { console.log(`${s.id}: structure.motion.camera must be glide, pullback, split, jolt or none`); fail++; }
+  if (cam && !cam.hover) { console.log(`${s.id}: structure.motion.hover says how cards, links and images react on hover`); fail++; }
   if (cam && (cam.camera !== "none") !== Boolean(cam.cameraMove)) { console.log(`${s.id}: structure.motion.cameraMove is required unless camera is "none"`); fail++; }
   // Google Fonts 只请求用得到的字重：只当标题字体的族只要标题字重；document.fonts.check 在多请求的字重没加载时会误报
   const t = s.structure?.type;
@@ -40,7 +41,7 @@ for (const s of data.schools) {
   const en = s.i18n?.en;
   const han = /[\u4e00-\u9fff]/;
   const enReq = [["tension"], ["era"], ["essence"], ["intro"], ["colorUsage"], ["motifs"], ["dont"], ["frames"], ["texture", "desc"], ["works"], ["accentNames"]];
-  const enStruct = [["grid"], ["rules"], ["radius"], ["border"], ["shadow"], ["density"], ["button"], ["reading"], ["dont"], ["narrow"], ["motion", "desc"]];
+  const enStruct = [["grid"], ["rules"], ["radius"], ["border"], ["shadow"], ["density"], ["button"], ["reading"], ["dont"], ["narrow"], ["motion", "desc"], ["motion", "hover"]];
   const get = (o, path) => path.reduce((x, k) => x?.[k], o);
   const pairs = [...enReq.map((k) => [k, k]), ...(s.roles.includes("structure") ? [...enStruct, ...(cam?.cameraMove ? [["motion", "cameraMove"]] : []), ...(tn ? [["tension", "source"], ["tension", "breathe"], ["tension", "exception"], ["tension", "imperfect"]] : [])].map((k) => [["structure", ...k], ["structure", ...k]]) : [])];
   for (const [path] of pairs) {

@@ -72,6 +72,12 @@ const nested = (panel) => page(`${base} .panel { grid-column: 1 / -1; max-height
 // 同样的冲入换成 steps(6)：按 jolt 规则一步一跳，不报 camera
 const jolt = page(`${base} .lane { grid-column: 1 / -1; margin: 1600px 0 1600px; overflow-x: clip; } .dash { width: 200px; height: 60px; background: var(--surface); animation: dash steps(6) both; animation-timeline: view(); animation-range: entry 0% entry 90%; } @keyframes dash { from { translate: -75vw 0; } to { translate: 0 0; } }`, `<div class="lane"><div class="dash"></div></div>`);
 const dash = (fast) => page(`${base} .lane { grid-column: 1 / -1; margin: 1600px 0 1600px; overflow-x: clip; } .dash { width: 200px; height: 60px; background: var(--surface); animation: dash linear both; animation-timeline: view(); animation-range: ${fast ? "entry 0% entry 90%" : "cover 0% cover 45%"}; } @keyframes dash { from { translate: ${fast ? "-75vw" : "-14vw"} 0; } to { translate: 0 0; } }`, `<div class="lane"><div class="dash"></div></div>`);
+// 进场不是镜头：写在 no-preference 里的有限次进场，检查切回正常动效时会从头再放；camera 采样要等它放完、并跳过正在放的元素
+const entering = page(`${base} .wrap { grid-column: 1 / -1; overflow: clip; } .fall { height: 80px; background: var(--surface); } @media (prefers-reduced-motion: no-preference) { .fall { animation: fall 4s linear both; } } @keyframes fall { from { translate: 0 -20000px; } }`, `<div class="wrap"><div class="fall"></div></div>`);
+// 卡片的底是 ::before 画的斜切平行四边形：按实际画出来的像素量，不能按 --bg 算；底色不够时报告指出是伪元素
+const skewed = (ok) => page(`${base} .sk { grid-column: 1 / -1; position: relative; isolation: isolate; padding: 24px 64px; color: var(--bg); } .sk::before { content: ""; position: absolute; inset: 0; background: ${ok ? "var(--ink)" : "var(--surface)"}; transform: skewX(-12deg); z-index: -1; }`, `<div class="sk"><p>Text on a slanted card</p></div>`);
+// 超过 1s 或循环的动画：减少动态效果时要有"播放动效"按钮；有按钮就不报
+const looping = (button) => page(`${base} @media (prefers-reduced-motion: no-preference) { h1 { animation: bob 2s ease-in-out infinite; } } @keyframes bob { 50% { translate: 0 6px; } } .play { min-width: 44px; min-height: 44px; }`, button ? '<button class="play" type="button">播放动效</button>' : "");
 // 张力（只报 WARN）：48px 标题只有正文 3 倍、12 条一模一样的放射线要提醒；包豪斯要 5 倍
 const rays = (same) => Array.from({ length: 12 }, (_, i) => `<line x1="100" y1="100" x2="${100 + (same ? 90 : 50 + (i % 2) * 40) * Math.cos(i / 2)}" y2="${100 + (same ? 90 : 50 + (i % 2) * 40) * Math.sin(i / 2)}" stroke="currentColor" stroke-width="${same ? 1.5 : 1 + (i % 2)}"/>`).join("");
 // 强调色：铺开的条纹（零散强调色，占首屏三成多）要提醒；一个大圆当主角不算，按钮里线框图标的 13 条一样的线也不算装饰
@@ -280,6 +286,15 @@ test("browser check passes a page that follows DESIGN.md and fails each broken r
     assert.deepEqual(await moves("entrance-self", entrance(true)), []);
     const scrollOnly = await moves("entrance-scroll", entrance(false));
     assert.ok(scrollOnly.length === 1 && scrollOnly[0].level === "WARN" && scrollOnly[0].width === 1440, JSON.stringify(scrollOnly));
+    const settled = await check(dir, "entering", entering, "--design", design);
+    assert.ok(!settled.findings.some((f) => f.check === "camera"), JSON.stringify(settled.findings.filter((f) => f.check === "camera")));
+    assert.ok(!failed(await check(dir, "skew-ok", skewed(true), "--design", design)).has("contrast"));
+    const skewBad = (await check(dir, "skew-bad", skewed(false), "--design", design)).findings.filter((f) => f.check === "contrast");
+    assert.ok(skewBad.length && /::before or ::after/.test(skewBad[0].samples[0]), JSON.stringify(skewBad));
+    const play = async (name, html) => (await check(dir, name, html, "--design", design)).findings.filter((f) => f.check === "motion");
+    const noButton = await play("loop", looping(false));
+    assert.ok(noButton.length === 1 && noButton[0].level === "WARN" && noButton[0].samples[0] === "bob on h1", JSON.stringify(noButton));
+    assert.deepEqual(await play("loop-button", looping(true)), []);
     const drift = await check(dir, "drift", drifting, "--design", design);
     assert.ok(!failed(drift).has("originals"), JSON.stringify(drift.findings.filter((f) => f.check === "originals")));
   } finally {

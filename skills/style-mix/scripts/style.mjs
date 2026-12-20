@@ -280,15 +280,15 @@ export function createStyle(data) {
     ? `Use motifs primarily in hero visuals and illustrations. ${m.pure ? "They" : "Where they don't conflict with the structure rules, they"} may also appear as isolated graphic accents in the UI, but never as repeating background patterns. If a motif clashes with the structure, confine it to illustrations (mixing.md §4).`
     : `母题首先用在主视觉和插图里。${m.pure ? "" : "和骨架规则不冲突时，"}也可以做成界面上的单个图形，但不要铺成重复的底纹。有冲突时按 mixing.md 第 4 条只放进插图。`;
   const motion = (st, en) => en
-    ? `${st.motion.desc} (${st.motion.duration} ${st.motion.easing}). Provide tactile feedback on press. Skip transitions for keyboard-shortcut state changes, and respect prefers-reduced-motion. Showcase pages play one entrance on the first screen (or the showcase area) as soon as it loads, without waiting for scroll, then rest; a visitor who never scrolls still sees the page come alive. Under reduced motion show the settled frame with a small \"Play motion\" button and one line saying motion is paused because the device asked for less motion; it plays only when pressed.`
-    : `${st.motion.desc}，${st.motion.duration} ${st.motion.easing}。按下时也要有反馈。用键盘快捷键触发的状态切换不加过渡，遵守 prefers-reduced-motion。展示页的首屏（或展示区）一打开就自己放一段进场，不等滚动，放完停住；访客不滚动也能看到页面活起来。减少动态效果时显示定格画面，配一个小的\"播放动效\"按钮和一行说明（设备要求减少动态效果，所以暂停了），按了才播放。`;
+    ? `${st.motion.desc} (${st.motion.duration} ${st.motion.easing}). Hover on cards, links and images: ${st.motion.hover}; 150–250ms, transform and color only, and the same feedback on :focus-visible; touch screens have no hover, so give :active the press feedback. Skip transitions for keyboard-shortcut state changes, and respect prefers-reduced-motion. Showcase pages play one entrance on the first screen (or the showcase area) as soon as it loads, without waiting for scroll, then rest; a visitor who never scrolls still sees the page come alive. Under reduced motion show the settled frame. Only an entrance longer than about 1s or a looping animation also needs a small \"Play motion\" button and one line saying motion is paused because the device asked for less motion (it plays only when pressed); a short entrance that rests within 1s just shows its last frame.`
+    : `${st.motion.desc}，${st.motion.duration} ${st.motion.easing}。卡片、链接和图片的悬停：${st.motion.hover}；150–250ms，只动 transform 和颜色，:focus-visible 给同样的反馈；触屏没有悬停，按下的反馈放在 :active 上。用键盘快捷键触发的状态切换不加过渡，遵守 prefers-reduced-motion。展示页的首屏（或展示区）一打开就自己放一段进场，不等滚动，放完停住；访客不滚动也能看到页面活起来。减少动态效果时显示定格画面。只有超过约 1s 的进场或会循环的动画，才另配一个小的\"播放动效\"按钮和一行说明（设备要求减少动态效果，所以暂停了），按了才播放；1s 以内放完就停的进场直接显示最后一帧。`;
   // 滚动镜头：展示页随滚动运动的镜头。每个骨架在 structure.motion.camera 里定方式（glide / pullback / split / jolt / none），cameraMove 写具体怎么动
   const CAMERA = {
     glide: {
-      en: "hero scenery scales 1 → 2.4 over the first 110vh, with linear or ease-in timing and its edge kept within the speed cap ((scale − 1) × half its width ≤ the scroll length; a front-loaded ease-out breaks this at the start); section headings pull back from 1.9 → 1; sections enter at scale 0.82 → 1 with up to 12vh translate; door or curtain reveals at most one viewport tall",
-      zh: "主视觉景物在前 110vh 里从 1 放大到 2.4，用 linear 或 ease-in 计时，边缘也要守住速度上限（(缩放 − 1) × 一半宽度 ≤ 滚动距离；ease-out 这类前快后慢的缓动会在一开头超速）；区块标题从 1.9 拉回 1；区块进场 0.82 → 1 缩放，位移不超过 12vh；开门、拉幕这类揭开最多一屏高",
+      en: "hero scenery scales 1 → 2.4 over the first 110vh, with linear or ease-in timing and its edge kept within the speed cap ((scale − 1) × half its width ≤ the scroll length; a front-loaded ease-out breaks this at the start); section headings pull back from 1.9 → 1; images and ornament in a section enter at scale 0.82 → 1 while blocks with body text only translate, up to 12vh; door or curtain reveals at most one viewport tall",
+      zh: "主视觉景物在前 110vh 里从 1 放大到 2.4，用 linear 或 ease-in 计时，边缘也要守住速度上限（(缩放 − 1) × 一半宽度 ≤ 滚动距离；ease-out 这类前快后慢的缓动会在一开头超速）；区块标题从 1.9 拉回 1；区块进场时图片和装饰 0.82 → 1 缩放，带正文的块只平移，位移不超过 12vh；开门、拉幕这类揭开最多一屏高",
     },
-    pullback: { en: "scale 1.06 → 1 and at most 4vh translate per section; the grid itself never moves", zh: "每个区块 1.06 → 1 缩放、位移不超过 4vh；网格本身不动" },
+    pullback: { en: "images and ornament in each section scale 1.06 → 1; the section itself only translates, at most 4vh; the grid itself never moves", zh: "每个区块里的图片和装饰 1.06 → 1 缩放，区块本身只平移、不超过 4vh；网格本身不动" },
     split: { en: "facets part by at most 8vh, alternating direction from one section to the next, with no zoom", zh: "碎面错开不超过 8vh，相邻区块方向交替，不做缩放" },
     jolt: { en: "steps() timing, each step moving at most 40px, rotation within ±6°, no smooth zoom or glide; stepped moves are exempt from the 1px-per-px speed cap below, the step size caps them instead", zh: "用 steps() 计时，每一步移动不超过 40px，旋转不超过 ±6°，不做平滑的推拉和滑行；分步动画不受下面每滚 1px 最多 1px 的限制，改由每步 40px 管住" },
   };
@@ -300,6 +300,7 @@ export function createStyle(data) {
       `- Scroll camera (showcase pages only, ${mode}): ${mo.cameraMove}. Amplitude: ${CAMERA[mode].en}.`,
       "- It moves only between sections and settles before anything is read or used. Elements shorter than about 40vh use a fixed range such as animation-range: cover 0% cover 45% (never entry 0% entry 90%, which squeezes the move into a few dozen pixels of scroll on small cards); a section taller than the viewport settles within 60vh of scrolling (a length range such as cover 0vh cover 60vh; entry % breaks on tall sections). Nothing inside forms, tools or other controls moves. Reading pages stay still.",
       "- Speed, not just size: nothing moves more than 1px per px of scroll (divide the travel by the scroll length of its animation-range). Entrances travel at most 14vw sideways. An overshoot keeps the same lean (no skew or rotation sign flip such as −26° → +7°) and goes at most 3° past rest; otherwise fast wheel scrolling reads as shaking.",
+      "- Scale only images and ornament, never a block holding body text: text blurs while it scales, so text blocks translate and fade only.",
       "- Animate only transform and opacity (or the scale and translate properties) with CSS animation-timeline: scroll() / view(), plus a requestAnimationFrame fallback that writes 0–1 progress variables.",
       "- Originals (figure[data-original]) may only scale and translate, via the scale and translate properties so they compose with other transforms; never fade them.",
       "- Wrap it all in @media (prefers-reduced-motion: no-preference) so the page is static under reduced motion. Give every section with moving or scaled children overflow-x: clip (not hidden, which breaks sticky children).",
@@ -308,6 +309,7 @@ export function createStyle(data) {
       `- 滚动镜头（只在展示页，${mode}）：${mo.cameraMove}。幅度：${CAMERA[mode].zh}。`,
       "- 镜头只在区块之间运动，读文字、用控件之前必须停稳。矮于约 40vh 的元素用固定区间，比如 animation-range: cover 0% cover 45%（不要用 entry 0% entry 90%：小卡片上整个位移会挤进几十像素的滚动里）；比视口高的区块在滚动 60vh 以内落定（用长度区间，比如 cover 0vh cover 60vh；entry 百分比在长区块上会失效）。表单、工具等可操作区域里面什么都不动。阅读页完全静止。",
       "- 不只限幅度，还要限速度：任何元素每滚动 1px 最多移动 1px（位移除以它 animation-range 对应的滚动距离）。进场横移不超过 14vw。过冲保持同一个倾斜方向（不能像 −26° → +7° 那样斜切或旋转换号），超出落定位置最多 3°；否则滚轮一快就像在抖。",
+      "- 缩放只作用在图片和装饰上，不作用在带正文的块上：缩放中的文字会糊，带正文的块只平移和淡入。",
       "- 只动 transform 和 opacity（或 scale、translate 属性），用 CSS animation-timeline: scroll() / view()，再加一个 requestAnimationFrame 兜底，写 0–1 的进度变量。",
       "- 原作（figure[data-original]）只能缩放和平移，用 scale、translate 属性以便和别的变换叠加；不能淡入淡出。",
       "- 整套写在 @media (prefers-reduced-motion: no-preference) 里，减少动态效果时页面静止。含运动或缩放子元素的区块加 overflow-x: clip（不用 hidden，否则 sticky 子元素失效）。",
@@ -328,17 +330,18 @@ export function createStyle(data) {
     : (m.kind === "none" ? "无，纯平面" : `${m.F.texture.desc}，强度 ${m.level}${m.capped ? `（${m.F.name} ${m.F.texture.level} 被${m.S.name}上限 ${m.S.structure.textureCap} 截断）` : ""}`);
 
   // 作品集、产品站的主视觉先用用户自己的东西，原作和生图排在后面
-  const OWN = {
-    en: "Portfolios and product sites first use the user's own work or screenshots, arranged by the structure's image rules.",
-    zh: "作品集、产品站先用用户自己的作品或截图，按骨架的图片规则排；",
-  };
+  // 表皮是深底（--bg 比 --ink 暗，比如巴洛克、装饰艺术）时，截图也要用深色的
+  const dark = (m) => contrast(m.F.palette.bg, "oklch(0 0 0)") < contrast(m.F.palette.ink, "oklch(0 0 0)");
+  const OWN = (m, en) => en
+    ? `Portfolios and product sites first use the user's own work or screenshots, arranged by the structure's image rules.${dark(m) ? ` ${m.F.name} has a dark ground: use the project's dark-mode screenshots; if it has no dark mode, say so in the report.` : ""}`
+    : `作品集、产品站先用用户自己的作品或截图，按骨架的图片规则排${dark(m) ? `；${m.F.name}是深底，项目有深色模式就用深色模式的截图，没有就在报告里标出来` : ""}；`;
   // 表皮流派的公有领域原作：主视觉优先用它们，没有合适的才生图
   function originals(m, en) {
     const works = m.F.works ?? [];
     if (!works.length) return [];
     if (en) return [
       "## Originals",
-      `For the hero visual, portfolios and product sites first use the user's own work or screenshots, arranged by the structure's image rules. Otherwise prefer public-domain ${m.F.name} originals; fall back to the image prompt below only when none fits the subject. Rules for originals:`,
+      `For the hero visual: ${OWN(m, true)} Otherwise prefer public-domain ${m.F.name} originals; fall back to the image prompt below only when none fits the subject. Rules for originals:`,
       "- Wrap each artwork in `<figure data-original>` with `<picture>` or `<img>`; include artist, title, date, collection, license, and a source link in `<figcaption>`.",
       "- Never crop out inscriptions or seals, and never apply filters, blend modes, opacity, texture, or overlaid text. Scaling the full work is fine; a handscroll may show a single section if noted as a detail in the caption.",
       "- Download files into the project rather than hotlinking museum servers. For Art Institute of Chicago images, request the IIIF URL at width 843 (`.../full/843,/0/default.jpg`); wider requests return a Cloudflare challenge page (HTML) instead of an image. After downloading, confirm with `file` that each one is really a JPEG.",
@@ -348,7 +351,7 @@ export function createStyle(data) {
     ];
     return [
       "## 原作",
-      `主视觉：作品集、产品站先用用户自己的作品或截图，按骨架的图片规则排；其他网站优先用${m.F.name}的公有领域原作，没有合适的才用下面的生图提示词。原作的规则：`,
+      `主视觉：${OWN(m, false)}其他网站优先用${m.F.name}的公有领域原作，没有合适的才用下面的生图提示词。原作的规则：`,
       "- 放在 `<figure data-original>` 里，图片用 `<picture>` 或 `<img>`，`<figcaption>` 写作者、标题、年代、收藏方和许可，并链接到出处页。",
       "- 不裁掉题款和印章，不加滤镜、混合模式或半透明，不铺质感，不在画面上压文字。可以整幅缩放，横卷可以只取一段，但要在图注里写明是局部。",
       "- 下载后存进项目，不要直接热链博物馆的图片地址。芝加哥艺术博物馆的图用 IIIF 地址、宽 843 取（`.../full/843,/0/default.jpg`），更宽会返回 Cloudflare 验证页（HTML）而不是图片；下载后用 `file` 确认拿到的是 JPEG。",
@@ -426,7 +429,7 @@ export function createStyle(data) {
         `[Texture] ${texture(m, true)}${m.kind === "none" ? "" : "; background only, never over text"}${textureCsp(m, true)}`,
         `[Motifs] ${m.motifs.join(", ")}. ${motifRule(m, true)}`,
         ...(F.frames?.length ? [`[UI frames] ${F.frames.join("; ")}`] : []),
-        ...(F.works?.length ? [`[Hero visual] ${OWN.en} Otherwise prefer public-domain ${F.name} originals (see "Originals" in DESIGN.md), credited with source and license; no filters, texture, or cropped inscriptions.`] : [`[Hero visual] ${OWN.en} Otherwise ${S.works?.length && !m.pure ? `generate the hero with the image prompt, since ${F.name} has no public-domain originals. Do not use ${S.name} originals instead: the surface movement owns the visuals.` : "generate the hero with the image prompt."}`]),
+        ...(F.works?.length ? [`[Hero visual] ${OWN(m, true)} Otherwise prefer public-domain ${F.name} originals (see "Originals" in DESIGN.md), credited with source and license; no filters, texture, or cropped inscriptions.`] : [`[Hero visual] ${OWN(m, true)} Otherwise ${S.works?.length && !m.pure ? `generate the hero with the image prompt, since ${F.name} has no public-domain originals. Do not use ${S.name} originals instead: the surface movement owns the visuals.` : "generate the hero with the image prompt."}`]),
         `[Motion] ${motion(st, true)}`, ...camera(m, true),
         `[Icons] ${T.en.icons}`,
         `[Don't] ${m.dont.join(", ")}. Avoid gradient text, default glassmorphic cards, or generic rounded card grids with soft drop shadows.`,
@@ -451,7 +454,7 @@ export function createStyle(data) {
       `【质感】${texture(m)}${m.kind === "none" ? "" : "，只铺在背景上，不盖住文字"}${textureCsp(m, false)}`,
       `【母题】${m.motifs.join("、")}。${motifRule(m)}`,
       ...(F.frames?.length ? [`【界面框式】${F.frames.join("；")}`] : []),
-      ...(F.works?.length ? [`【主视觉】${OWN.zh}其他网站优先用${F.name}的公有领域原作（见 DESIGN.md「原作」），写明出处和许可，不加滤镜、不铺质感、不裁题款。`] : [`【主视觉】${OWN.zh}${S.works?.length && !m.pure ? `其他网站用生图提示词生成：${F.name}没有公有领域原作，不要拿${S.name}的原作代替，画面归表皮流派管。` : "其他网站用生图提示词生成。"}`]),
+      ...(F.works?.length ? [`【主视觉】${OWN(m, false)}其他网站优先用${F.name}的公有领域原作（见 DESIGN.md「原作」），写明出处和许可，不加滤镜、不铺质感、不裁题款。`] : [`【主视觉】${OWN(m, false)}${S.works?.length && !m.pure ? `其他网站用生图提示词生成：${F.name}没有公有领域原作，不要拿${S.name}的原作代替，画面归表皮流派管。` : "其他网站用生图提示词生成。"}`]),
       `【动效】${motion(st)}`, ...camera(m, false),
       `【图标】${T.zh.icons}`,
       `【禁止】${m.dont.join("、")}。不要使用渐变文字、默认玻璃卡片、通用圆角阴影卡片网格。`,

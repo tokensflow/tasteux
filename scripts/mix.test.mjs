@@ -109,6 +109,14 @@ test("trimmed accents are named, every skeleton says how it narrows, and dapple 
   // 风格派的灰格写成角色词；中文倾斜标题有上限
   assert.match(doc("de-stijl", "fauvism", "zh"), /其余是白格和 --surface 格/);
   assert.match(doc("constructivism", "pop", "zh"), /中文标题最多转 6°/);
+  // 悬停按骨架写；播放按钮只给长进场和循环；缩放只作用在图片和装饰上；深底表皮用深色截图
+  assert.match(doc("memphis", "rococo", "zh"), /卡片、链接和图片的悬停：卡片往上抬 4px，硬投影从 6px 加到 10px/);
+  assert.match(doc("de-stijl", "fauvism"), /Only an entrance longer than about 1s or a looping animation also needs a small "Play motion" button/);
+  assert.match(doc("bauhaus", "fauvism"), /images and ornament in each section scale 1\.06 → 1; the section itself only translates/);
+  assert.match(doc("bauhaus", "fauvism"), /^- Scale only images and ornament, never a block holding body text/m);
+  assert.match(doc("bauhaus", "baroque", "zh"), /巴洛克是深底，项目有深色模式就用深色模式的截图/);
+  assert.doesNotMatch(doc("bauhaus", "fauvism"), /dark-mode screenshots/);
+  assert.match(doc("cubism", "gongbi", "zh"), /残影是加了 aria-hidden 的副本，用描边空心字/);
 });
 
 test("each skeleton says how buttons and quiet reading pages look", async () => {
