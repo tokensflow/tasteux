@@ -190,6 +190,12 @@ async function open(b, url, view, reduceMotion = false) {
   await b.evaluate(() => document.fonts.ready.then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))));
   await settle(b);
 }
+// 切换减少动态效果后等两帧再量：按 DESIGN.md 动效开关写的页面在 matchMedia 的 change 事件里加减 html.motion，这个事件到下一帧才触发，
+// 不等的话滚动镜头还停在半途（比如标题停在 scale(1.9) 压住原作）
+async function emulateMotion(b, value) {
+  await b.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value }] });
+  await b.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+}
 // 打开就播放的进场动画放完再截图和量：只等跑在文档时间线上、有限次的动画（无限循环和跟滚动走的不等），最多 5 秒。
 // 从减少动态效果切回来时，写在 @media (prefers-reduced-motion: no-preference) 里的进场会从头再放一遍，所以切回来后也要等
 const settle = (b) => b.evaluate(() => {
@@ -250,14 +256,14 @@ async function pixelContrast(b) {
   });
   if (!boxes.length) return { failed: [], unknown: 0 };
   await b.evaluate(() => new Promise((r) => {
-    document.head.append(Object.assign(document.createElement("style"), { id: "sm-px-hide", textContent: "*, *::before, *::after { -webkit-text-fill-color: transparent !important; text-shadow: none !important; -webkit-text-stroke-width: 0 !important; text-decoration-line: none !important; caret-color: transparent !important; } [data-sm-px] { border-color: transparent !important; outline: none !important; box-shadow: none !important; } [data-sm-px] :is(svg, img, picture, video, canvas) { visibility: hidden !important; }" }));
+    document.head.append(Object.assign(document.createElement("style"), { id: "sm-px-hide", textContent: "html { scroll-behavior: auto !important; } *, *::before, *::after { -webkit-text-fill-color: transparent !important; text-shadow: none !important; -webkit-text-stroke-width: 0 !important; text-decoration-line: none !important; caret-color: transparent !important; } [data-sm-px] { border-color: transparent !important; outline: none !important; box-shadow: none !important; } [data-sm-px] :is(svg, img, picture, video, canvas) { visibility: hidden !important; }" }));
     requestAnimationFrame(() => requestAnimationFrame(r));
   }));
   // 每个元素先滚到视口中间、等两帧，再量它自己的文字范围（直接子文本节点的 Range），马上截这一块：
   // 量位置和截图之间不再隔着整页截图的重排或滚动驱动的位移，框里同色的图标、下划线、边框不算底色
   const clipOf = (i) => b.evaluate(async (i) => {
     const el = document.querySelectorAll("[data-sm-px]")[i];
-    el.scrollIntoView({ block: "center", inline: "nearest" });
+    el.scrollIntoView({ block: "center", inline: "nearest", behavior: "instant" });
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     const rects = [...el.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).map((n) => { const g = document.createRange(); g.selectNodeContents(n); return g.getBoundingClientRect(); }).filter((q) => q.width > 0 && q.height > 0);
     const r = rects.length ? { left: Math.min(...rects.map((q) => q.left)), top: Math.min(...rects.map((q) => q.top)), right: Math.max(...rects.map((q) => q.right)), bottom: Math.max(...rects.map((q) => q.bottom)) } : el.getBoundingClientRect();
@@ -271,7 +277,7 @@ async function pixelContrast(b) {
     box.clip = await clipOf(i);
     if (box.clip.width < 1 || box.clip.height < 1 || box.clip.width * box.clip.height > 2e6) { unknown++; continue; }
     const { data } = await b.send("Page.captureScreenshot", { format: "png", clip: box.clip });
-    if (process.env.STYLE_MIX_PX_DEBUG) await fs.writeFile(path.join(process.env.STYLE_MIX_PX_DEBUG, `px-${String(++pxShots).padStart(3, "0")}-${box.label.replace(/[^\w]+/g, "_").slice(0, 40)}.png`), Buffer.from(data, "base64"));
+    if (process.env.STYLE_MIX_PX_DEBUG) await fs.mkdir(process.env.STYLE_MIX_PX_DEBUG, { recursive: true }).then(() => fs.writeFile(path.join(process.env.STYLE_MIX_PX_DEBUG, `px-${String(++pxShots).padStart(3, "0")}-${box.label.replace(/[^\w]+/g, "_").slice(0, 40)}.png`), Buffer.from(data, "base64")));
     const worst = await b.evaluate(async ({ png, fg }) => {
       const img = new Image();
       await new Promise((r) => { img.onload = r; img.src = `data:image/png;base64,${png}`; });
@@ -554,7 +560,8 @@ function audit(spec) {
     const cols = cs.gridTemplateColumns.split(" ").map(parseFloat), rows = cs.gridTemplateRows.split(" ").map(parseFloat);
     if (cols.some(isNaN) || rows.some(isNaN) || cols.length * rows.length > 400) continue;
     const r = el.getBoundingClientRect();
-    const kids = [...el.children].filter((k) => { const ks = getComputedStyle(k); return ks.display !== "none" && !/^(absolute|fixed)$/.test(ks.position); }).map((k) => k.getBoundingClientRect());
+    // 吸顶（sticky）的子元素会跟着滚动滑过自己所在的整段，按它往下能滑到容器底来算覆盖
+    const kids = [...el.children].filter((k) => { const ks = getComputedStyle(k); return ks.display !== "none" && !/^(absolute|fixed)$/.test(ks.position); }).map((k) => { const kr = k.getBoundingClientRect(); return getComputedStyle(k).position === "sticky" ? { left: kr.left, right: kr.right, top: kr.top, bottom: Math.max(kr.bottom, r.bottom) } : kr; });
     const cg = parseFloat(cs.columnGap) || 0, rg = parseFloat(cs.rowGap) || 0;
     let empty = 0;
     let y = r.top + parseFloat(cs.borderTopWidth) + parseFloat(cs.paddingTop);
@@ -882,12 +889,12 @@ async function checkPage(b, target, opts, spec, out, baseline, saved) {
     }
     // 规则检查在静止状态下量：滚动驱动的镜头按规则只在 prefers-reduced-motion: no-preference 下运行，模拟 reduce 后元素都在落定的位置，
     // 对比度和原作压盖不会量到动画半途的位置。截图和滚动溢出仍按正常动效
-    await b.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+    await emulateMotion(b, "reduce");
     const audited = await b.evaluate(audit, { ...spec, mobile: view.mobile });
     const px = await pixelContrast(b);
     if (px.failed.length) audited.push({ check: "contrast", level: "FAIL", msg: t(`${px.failed.length} text elements over an image or gradient lack contrast (worst background pixel, text hidden)`, `${px.failed.length} 处压在图片或渐变上的文字对比度不够（隐藏文字后按最差的底色像素算）`), samples: px.failed.slice(0, 5) });
     if (px.unknown) audited.push({ check: "contrast", level: "WARN", msg: t(`${px.unknown} text elements sit on an image or gradient and could not be measured; check the screenshots`, `${px.unknown} 处文字压在图片或渐变上，没法自动量，请看截图`), samples: [] });
-    await b.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
+    await emulateMotion(b, "no-preference");
     await settle(b);
     for (const f of audited) findings.push({ ...f, width: view.width });
     // 滚动途中的横向溢出：滚动驱动的镜头、视差会在页面中段把元素放大撑出视口，首屏量不到。按半屏一步滚完整页，每一步都量
@@ -959,12 +966,12 @@ async function checkPage(b, target, opts, spec, out, baseline, saved) {
     if (fast.length) findings.push({ check: "camera", level: "WARN", msg: t(`${fast.length} elements move more than 120px per 100px of scroll and will look like shaking; cap travel at 1px per px of scroll (small elements: animation-range cover 0% cover 45%, entrances ≤ 14vw)`, `${fast.length} 个元素每滚 100px 移动超过 120px，滚轮一快就像在抖；每滚 1px 最多移动 1px（小元素用 animation-range: cover 0% cover 45%，进场横移 ≤ 14vw）`), samples: fast, width: view.width });
     if (!view.mobile && spec.tension && opts.targets[0] === target) {
       // 张力只量第一个页面（展示页放第一个）的 1440 首屏，在静止状态下（减少动态效果）量；阅读页本来就该安静，不量
-      await b.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+      await emulateMotion(b, "reduce");
       await b.evaluate(() => new Promise((r) => { scrollTo({ top: 0, left: 0, behavior: "instant" }); requestAnimationFrame(() => requestAnimationFrame(r)); }));
       const { data: png } = await b.send("Page.captureScreenshot", { format: "png" });
       const tn = spec.tension;
       const got = await b.evaluate(tensionProbe, { tn, accents: spec.accents, ignore: spec.ignore, png });
-      await b.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "no-preference" }] });
+      await emulateMotion(b, "no-preference");
       if (process.env.STYLE_MIX_TENSION_DEBUG) process.stderr.write(`TENSION ${key} ${JSON.stringify(got)}\n`);
       const warn = (msg, samples = []) => findings.push({ check: "tension", level: "WARN", msg, samples, width: view.width });
       if (got.scale.ratio < tn.displayToBody) warn(t(`The largest type on the first screen is only ${got.scale.ratio.toFixed(1)}× the body size (${got.scale.biggest}px / ${got.scale.body}px); DESIGN.md Tension asks for ${tn.displayToBody}×`, `首屏最大的字只有正文字号的 ${got.scale.ratio.toFixed(1)} 倍（${got.scale.biggest}px / ${got.scale.body}px），DESIGN.md“张力”要求 ${tn.displayToBody} 倍`), [got.scale.el]);

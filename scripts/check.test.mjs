@@ -65,6 +65,8 @@ const zoom = (clip) => page(`${base} .cam { grid-column: 1 / -1; margin-top: 240
 const glyph = (text, after = "") => page(`${base} .go::after { content: "${after}"; }`, `<p class="go">${text}</p>`);
 // 只在滚动驱动动画运行时才压在原作上的卡片：按规则写在 no-preference 里，静止状态下没有压盖，不能报
 const drifting = page(`${base} .hang { grid-column: 1 / -1; margin-bottom: 3000px; } .drift { height: 60px; background: var(--surface); } @media (prefers-reduced-motion: no-preference) { .drift { animation: drift linear both; animation-timeline: scroll(root); } } @keyframes drift { from, to { transform: translateY(140px); } }`, `<div class="hang"><div class="drift">Card</div>${art}</div>`);
+// 同一张漂移卡片，改用 DESIGN.md 的动效开关（html.motion）：切到减少动态效果后要等 change 事件把类去掉再量，否则卡片还压在原作上
+const driftingSwitch = (script) => page(`${base} .hang { grid-column: 1 / -1; margin-bottom: 3000px; } .drift { height: 60px; background: var(--surface); } html.motion .drift { animation: drift linear both; animation-timeline: scroll(root); } @keyframes drift { from, to { transform: translateY(140px); } }`, `<div class="hang"><div class="drift">Card</div>${art}</div>`).replace("</title>", `</title>${script}`);
 // 一页一个滚动：max-height 加 overflow-y: auto 的面板困住滚轮要报；只横向滚动的代码行和模态对话框不报
 const tall = "<p>line</p>".repeat(30);
 const nested = (panel) => page(`${base} .panel { grid-column: 1 / -1; max-height: 120px; overflow-y: auto; overscroll-behavior: contain; } pre { grid-column: 1 / -1; overflow-x: auto; white-space: pre; }`, `${panel ? `<div class="panel">${tall}</div>` : ""}<pre>${"x".repeat(400)}</pre><dialog open style="max-height: 120px; overflow-y: auto">${tall}</dialog>`);
@@ -78,14 +80,16 @@ const entering = page(`${base} .wrap { grid-column: 1 / -1; overflow: clip; } .f
 const skewed = (ok) => page(`${base} .sk { grid-column: 1 / -1; position: relative; isolation: isolate; padding: 24px 64px; color: var(--bg); } .sk::before { content: ""; position: absolute; inset: 0; background: ${ok ? "var(--ink)" : "var(--surface)"}; transform: skewX(-12deg); z-index: -1; }`, `<div class="sk"><p>Text on a slanted card</p></div>`);
 // tasteux.com 首页的复制光带：::after 平时用 translateX(-100%) 停在框外、被 overflow: hidden 裁掉，不在文字下面，不能按像素量（按钮的描边会被当成最差底色）；光带停在框里时才算
 const sweep = (parked) => page(`${base} .sheet { grid-column: 1 / -1; position: relative; overflow: hidden; background: var(--ink); color: var(--bg); padding: 16px; } .sheet::after { content: ""; position: absolute; inset: 0; background: var(--bg); ${parked ? "transform: translateX(-100%);" : ""} } .sheet button { background: none; color: var(--bg); border: 1px solid var(--bg); min-width: 44px; min-height: 44px; padding: 0 12px; }`, `<div class="sheet"><code>npx skills add tokensflow/tasteux</code> <button type="button">Copy</button></div>`);
-// 未来主义那版：卡片的底是 ::before 的平行四边形，链接用 border-bottom / box-shadow 画下划线、带一个 currentColor 的 SVG 箭头，颜色都是字色；按像素量时它们都不算底色
-const underlined = page(`${base} .pg { grid-column: 1 / -1; position: relative; isolation: isolate; padding: 24px 64px; } .pg::before { content: ""; position: absolute; inset: 0; background: var(--surface); transform: skewX(-12deg); z-index: -1; } .pg a { color: var(--ink); display: inline-block; min-height: 32px; line-height: 32px; }`, `<div class="pg"><a href="/a" style="border-bottom: 2px solid currentColor">GitHub</a> <a href="/b" style="box-shadow: inset 0 -2px currentColor">GitHub</a> <a href="/c">GitHub <svg class="ico" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path d="M2 12 12 2M5 2h7v7" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div>`);
+// 未来主义那版（页面带 scroll-behavior: smooth，卡片在首屏以下）：卡片的底是 ::before 的平行四边形，链接用 border-bottom / box-shadow 画下划线、带一个 currentColor 的 SVG 箭头，颜色都是字色；按像素量时它们都不算底色
+const underlined = page(`${base} html { scroll-behavior: smooth; } .pg { margin-top: 1800px; grid-column: 1 / -1; position: relative; isolation: isolate; padding: 24px 64px; } .pg::before { content: ""; position: absolute; inset: 0; background: var(--surface); transform: skewX(-12deg); z-index: -1; } .pg a { color: var(--ink); display: inline-block; min-height: 32px; line-height: 32px; }`, `<div class="pg"><a href="/a" style="border-bottom: 2px solid currentColor">GitHub</a> <a href="/b" style="box-shadow: inset 0 -2px currentColor">GitHub</a> <a href="/c">GitHub <svg class="ico" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path d="M2 12 12 2M5 2h7v7" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></div>`);
 // 超过 1s 或循环的动画：减少动态效果时首屏要有"播放动效"按钮，按了要真的动。
 // 动效写在媒体查询里时按钮打不开它；挂在 html.motion 下、用 DESIGN.md 的动效开关脚本时不报
 const looping = (kind, script = "") => kind === "switch"
   ? page(`${base} html.motion h1 { animation: bob 2s ease-in-out infinite; } @keyframes bob { 50% { translate: 0 6px; } } .motion-note button { min-width: 44px; min-height: 44px; }`, "").replace("</title>", `</title>${script}`).replace("<h1>", "<h1 data-motion-note>")
   : page(`${base} @media (prefers-reduced-motion: no-preference) { h1 { animation: bob 2s ease-in-out infinite; } } @keyframes bob { 50% { translate: 0 6px; } } .play { min-width: 44px; min-height: 44px; }`, kind === "media" ? '<button class="play" type="button">播放动效</button>' : "");
 // 项目数变了：格线靠栅格底色（--line）显出来，4 个项目排进 3 栏，最后一行露出两格底色；补成 6 个就不报
+// 吸顶的预览坐在高格子的顶上：访客往下滚时它一直跟着，格子不算空
+const stickyCells = page(`${base} .bench { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: var(--line); } .bench > div { background: var(--bg); } .stage { position: sticky; top: 0; align-self: start; height: 120px; } .tall { height: 900px; }`, `<div class="bench"><div class="stage"></div><div class="tall"></div></div>`);
 const cells = (n) => page(`${base} .grid { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--line); border: 6px solid var(--line); } .grid div { background: var(--bg); min-height: 80px; }`, `<div class="grid">${"<div></div>".repeat(n)}</div>`);
 // 张力（只报 WARN）：48px 标题只有正文 3 倍、12 条一模一样的放射线要提醒；包豪斯要 5 倍
 const rays = (same) => Array.from({ length: 12 }, (_, i) => `<line x1="100" y1="100" x2="${100 + (same ? 90 : 50 + (i % 2) * 40) * Math.cos(i / 2)}" y2="${100 + (same ? 90 : 50 + (i % 2) * 40) * Math.sin(i / 2)}" stroke="currentColor" stroke-width="${same ? 1.5 : 1 + (i % 2)}"/>`).join("");
@@ -303,7 +307,9 @@ test("browser check passes a page that follows DESIGN.md and fails each broken r
     assert.ok(!failed(await check(dir, "sweep-parked", sweep(true), "--design", design)).has("contrast"));
     const swept = (await check(dir, "sweep-over", sweep(false), "--design", design)).findings.filter((f) => f.check === "contrast");
     assert.ok(swept.length && /::before or ::after/.test(swept[0].samples.join(" ")), JSON.stringify(swept));
-    assert.ok(!failed(await check(dir, "underlined", underlined, "--design", design)).has("contrast"));
+    // 页面写了 scroll-behavior: smooth 时，量之前的滚动也要立刻到位，否则框在视口外，全记成"量不了"
+    const under = (await check(dir, "underlined", underlined, "--design", design)).findings.filter((f) => f.check === "contrast");
+    assert.deepEqual(under, [], JSON.stringify(under));
     const play = async (name, html) => (await check(dir, name, html, "--design", design)).findings.filter((f) => f.check === "motion");
     const noButton = await play("loop", looping("none"));
     assert.ok(noButton.length === 1 && noButton[0].level === "WARN" && noButton[0].samples[0] === "bob on h1" && /no "Play motion" button/.test(noButton[0].msg), JSON.stringify(noButton));
@@ -314,6 +320,9 @@ test("browser check passes a page that follows DESIGN.md and fails each broken r
     const holes = (await check(dir, "cells-4", cells(4), "--design", design)).findings.filter((f) => f.check === "grid");
     assert.ok(holes.length && holes.every((f) => f.level === "WARN") && /2 empty cells/.test(holes[0].samples[0]), JSON.stringify(holes));
     assert.ok(!(await check(dir, "cells-6", cells(6), "--design", design)).findings.some((f) => f.check === "grid"));
+    const driftSw = await check(dir, "drift-switch", driftingSwitch(motionSwitch), "--design", design);
+    assert.ok(!failed(driftSw).has("originals"), JSON.stringify(driftSw.findings.filter((f) => f.check === "originals")));
+    assert.ok(!(await check(dir, "sticky-cells", stickyCells, "--design", design)).findings.some((f) => f.check === "grid"));
     const drift = await check(dir, "drift", drifting, "--design", design);
     assert.ok(!failed(drift).has("originals"), JSON.stringify(drift.findings.filter((f) => f.check === "originals")));
   } finally {
